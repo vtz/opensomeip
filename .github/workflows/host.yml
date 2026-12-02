@@ -262,6 +262,86 @@ jobs:
           path: ${{ github.workspace }}/gtest_results/
           retention-days: 14
 
+  build-shared:
+    name: Shared library (gcc)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ccache
+        run: sudo apt-get update -qq && sudo apt-get install -y ccache
+
+      - name: Cache ccache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ccache
+          key: ccache-${{ runner.os }}-shared-gcc-Release-${{ github.sha }}
+          restore-keys: |
+            ccache-${{ runner.os }}-shared-gcc-Release-
+
+      - name: Cache CMake FetchContent
+        uses: actions/cache@v4
+        with:
+          path: build/_deps
+          key: fetchcontent-${{ runner.os }}-shared-gcc-${{ hashFiles('CMakeLists.txt') }}
+          restore-keys: |
+            fetchcontent-${{ runner.os }}-shared-gcc-
+
+      - name: Configure CMake (shared library)
+        run: >
+          cmake -B build
+          -DCMAKE_CXX_COMPILER=g++
+          -DCMAKE_C_COMPILER=gcc
+          -DCMAKE_C_COMPILER_LAUNCHER=ccache
+          -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+          -DCMAKE_BUILD_TYPE=Release
+          -DBUILD_SHARED_LIBS=ON
+          -DBUILD_CAPI=ON
+          -DBUILD_TESTS=ON
+          -DENABLE_WERROR=ON
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      - name: Test
+        working-directory: build
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/gtest_results"
+          export GTEST_OUTPUT="xml:$GITHUB_WORKSPACE/gtest_results/"
+          ctest --build-config Release --output-on-failure --timeout 30 --no-tests=error --output-junit junit_results.xml
+
+      - name: CMake package smoke (shared C++ API)
+        shell: bash
+        run: |
+          prefix="${{ github.workspace }}/install-opensomeip"
+          cmake --install build --prefix "$prefix"
+          cmake -S "${{ github.workspace }}/tests/cmake_package" \
+            -B "${{ github.workspace }}/build-pkg-smoke" \
+            -DCMAKE_PREFIX_PATH="$prefix" \
+            -DCMAKE_BUILD_TYPE=Release
+          cmake --build "${{ github.workspace }}/build-pkg-smoke"
+          libdir=$(dirname "$(find "$prefix" -name 'libopensomeip.so' -print -quit)")
+          test -n "$libdir"
+          LD_LIBRARY_PATH="$libdir${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+            "${{ github.workspace }}/build-pkg-smoke/opensomeip_cmake_package_smoke"
+
+      - name: Upload test results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results-host-shared-gcc
+          path: build/junit_results.xml
+          retention-days: 14
+
+      - name: Upload GTest detailed results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gtest-results-host-shared-gcc
+          path: ${{ github.workspace }}/gtest_results/
+          retention-days: 14
+
   coverage:
     runs-on: ubuntu-latest
     needs: build
@@ -452,7 +532,7 @@ jobs:
   publish-test-results:
     name: Publish Test Results
     runs-on: ubuntu-latest
-    needs: [build, build-fedora, build-static, coverage, sanitizers]
+    needs: [build, build-fedora, build-static, build-shared, coverage, sanitizers]
     if: always()
     permissions:
       checks: write
