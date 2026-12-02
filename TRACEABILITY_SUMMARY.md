@@ -28,18 +28,18 @@ to implementation and test coverage. No safety certification is claimed.
 
 | Metric | Value | Assessment |
 |--------|-------|------------|
-| Total requirements (RST) | 703 | - |
-| Fully traced (code + tests) | 650 (92.5%) | Good |
-| Requirements with code refs | 650 | Good |
-| Requirements with test coverage | 702 | Good |
+| Total requirements (RST) | 708 | - |
+| Fully traced (code + tests) | 655 (92.5%) | Good |
+| Requirements with code refs | 655 | Good |
+| Requirements with test coverage | 707 | Good |
 | Orphaned (no code annotation) | 53 | Needs improvement |
 | Missing spec links | 2 | REQ_MSG_150, REQ_TRANSPORT_026 known-unlinked (accepted); REQ_E2E_RECEIVE_001, REQ_TRANSPORT_030, REQ_MSG_151 exempt implementation-derived IDs with no spec ID |
-| Code references extracted | 650 | - |
-| Test references extracted | 781 | - |
+| Code references extracted | 655 | - |
+| Test references extracted | 786 | - |
 
 ### Status
 
-650 of 703 requirements are fully traced with both code implementation references
+655 of 708 requirements are fully traced with both code implementation references
 and test coverage annotations. 53 requirements remain without code annotations.
 The extraction script parses comma-separated requirement IDs from
 `@implements` and `@tests` annotations, including `.inc` files.
@@ -57,7 +57,7 @@ The extraction script parses comma-separated requirement IDs from
 | Message Header (REQ_MSG_*) | 131 |
 | Serialization (REQ_SER_*) | 115 |
 | Transport Protocol (REQ_TP_*) | 83 |
-| Platform (REQ_PLATFORM_*, REQ_PAL_*) | 75 |
+| Platform (REQ_PLATFORM_*, REQ_PAL_*) | 80 |
 | Transport (REQ_TRANSPORT_*) | 48 |
 | Compatibility (REQ_COMPAT_*) | 17 |
 | C ABI (REQ_CAPI_*) | 13 |
@@ -96,6 +96,7 @@ static-alloc integration 13, PAL static-alloc mock 24.
 | PAL FreeRTOS Mock | 25 | All passing |
 | PAL ThreadX Mock | 25 | All passing |
 | PAL Zephyr Mock | 25 | All passing |
+| PAL S-CORE Mock | 36 | All passing |
 | Session Manager Tests | 23 | All passing |
 | Platform Threading Tests | 21 | All passing |
 | RPC Tests | 16 | All passing |

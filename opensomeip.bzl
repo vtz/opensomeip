@@ -95,6 +95,33 @@ def opensomeip_targets():
         visibility = ["//visibility:private"],
     )
 
+    # Sources and headers for a downstream module that compiles this
+    # library against include/platform/score. //:opensomeip stays on
+    # include/platform/posix and does not depend on score_baselibs.
+    native.filegroup(
+        name = "opensomeip_sources",
+        srcs = OPENSOMEIP_SRCS,
+        visibility = ["//visibility:public"],
+    )
+    native.filegroup(
+        name = "opensomeip_headers",
+        srcs = native.glob([
+            "include/**/*.h",
+            "src/**/*.h",
+        ]),
+        visibility = ["//visibility:public"],
+    )
+    native.cc_library(
+        name = "opensomeip_header_includes",
+        hdrs = [":opensomeip_headers"],
+        includes = [
+            "include",
+            "include/platform/score",
+            "include/platform/dynamic",
+        ],
+        visibility = ["//visibility:public"],
+    )
+
     native.cc_library(
         name = "opensomeip_capi",
         srcs = [

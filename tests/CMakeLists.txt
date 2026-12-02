@@ -184,6 +184,14 @@ target_link_libraries(test_e2e someip-core gtest_main)
             ${CMAKE_CURRENT_SOURCE_DIR}/mocks/zephyr
             ${CMAKE_SOURCE_DIR}/include/platform/zephyr
         )
+
+        # S-CORE PAL via fake baselibs headers. The mock dir is first and does
+        # not replace include/platform/score/net_impl.h.
+        add_pal_mock_test(test_pal_score_mock
+            test_pal_score_mock.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/mocks/score
+            ${CMAKE_SOURCE_DIR}/include/platform/score
+        )
     endif()
 
     # ---- Static Allocation Tests ----

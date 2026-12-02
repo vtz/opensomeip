@@ -136,6 +136,7 @@ full architecture diagram.
 | FreeRTOS | lwIP | xTaskCreate / xSemaphore | Stable |
 | Eclipse ThreadX | lwIP | tx_thread / TX_MUTEX | Stable |
 | QNX Neutrino | POSIX sockets | std::thread / std::mutex | POSIX socket toolchain; not verified with an SDP in CI |
+| S-CORE / baselibs | Linux and QNX through baselibs | score::cpp::jthread / std::mutex | Selected only when SOMEIP_USE_SCORE is on. QNX SDP compile has not been run |
 
 ## Project Structure
 

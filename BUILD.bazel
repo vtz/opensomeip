@@ -78,6 +78,12 @@ pal_mock_cc_test(
     "tests/mocks/zephyr",
     "include/platform/zephyr",
 )
+pal_mock_cc_test(
+    "test_pal_score_mock",
+    "tests/test_pal_score_mock.cpp",
+    "tests/mocks/score",
+    "include/platform/score",
+)
 
 freertos_sleep_cc_test(
     "test_freertos_sleep",

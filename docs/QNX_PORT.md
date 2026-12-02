@@ -14,8 +14,15 @@ does not call `MsgSend`, `MsgReceive`, `MsgSendv`, `ChannelCreate`,
 would.
 
 `CMakeLists.txt` selects `include/platform/posix` for a build that is
-not FreeRTOS, ThreadX, or Windows. `cmake/toolchains/qnx-sdp.cmake` sets
-`CMAKE_SYSTEM_NAME` to `QNX`, so that branch applies. There is no new PAL.
+not FreeRTOS, ThreadX, or Windows. `cmake/toolchains/qnx-sdp.cmake`
+remains the POSIX toolchain. It sets `CMAKE_SYSTEM_NAME` to `QNX`, so
+that branch applies.
+
+## S-CORE QNX build
+
+The S-CORE QNX build is the gateway `--config=x86_64-qnx` graph using
+baselibs. `qnx-sdp.cmake` remains the POSIX toolchain. This change does
+not claim an SDP compile.
 
 ## SDP 8.0.0
 
