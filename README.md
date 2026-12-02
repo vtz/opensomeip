@@ -36,6 +36,7 @@ OpenSOME/IP provides a complete, standards-compliant C++ implementation of the S
 - **Transport Bindings**: UDP (configurable blocking/non-blocking, buffer sizes) and TCP socket implementations with connection management
 - **RPC & Events**: Request/response and publish/subscribe communication patterns
 - **End-to-End (E2E) Protection**: CRC-based message integrity with profile registry and standard profile
+- **C API**: Stable `extern "C"` ABI in `include/capi/opensomeip.h` for C callers and language bindings ([user guide](docs/api/capi.md))
 - **Safety-Oriented Design**: Patterns for error handling and validation (not certified)
 - **Multi-Platform**: Runs on POSIX/Linux, macOS, [Zephyr RTOS](docs/ZEPHYR_PORT.md), [FreeRTOS](docs/FREERTOS_PORT.md), and [Eclipse ThreadX](docs/THREADX_PORT.md)
 - **QNX Neutrino**: POSIX socket toolchain for SDP 8.0.0 ([port note](docs/QNX_PORT.md)). Not verified with an SDP in CI.
@@ -379,6 +380,7 @@ OpenSOME/IP follows a modular, layered architecture with clear separation of con
 │   └── requirements/             # Sphinx-Needs requirements docs
 ├──
 ├── include/                      # Public headers (API)
+│   ├── capi/                     # C ABI (opensomeip.h)
 │   ├── common/                   # Common utilities and types
 │   ├── core/                     # Core session management
 │   ├── e2e/                      # E2E protection headers
@@ -391,6 +393,7 @@ OpenSOME/IP follows a modular, layered architecture with clear separation of con
 │   └── transport/                # Transport layer
 ├──
 ├── src/                          # Implementation
+│   ├── capi/                     # C API wrappers
 │   ├── common/                   # Common implementations
 │   ├── core/                     # Session manager
 │   ├── e2e/                      # E2E protection, CRC, profiles
@@ -527,6 +530,13 @@ That `find_package` config is **not** generated when the host build defines
 `etl`, `freertos_kernel`, or `threadx` targets (static-allocation or RTOS
 FetchContent). Headers and libraries are still installed. See
 [CMake package export](docs/INTEGRATION_GUIDE.md#find-package).
+
+### C API
+
+C callers and language bindings use the `extern "C"` wrapper. A top-level
+build enables it (`-DBUILD_CAPI=ON`). Link `opensomeip::opensomeip_capi`.
+The [C API user guide](docs/api/capi.md) covers messages, serialization,
+UDP and TCP, RPC, service discovery, events, TP, and E2E.
 
 Platform backends (FreeRTOS, ThreadX, lwIP) are **never** fetched unless you explicitly enable them via `SOMEIP_USE_FREERTOS`, `SOMEIP_USE_THREADX`, or `SOMEIP_USE_LWIP`. The Zephyr port uses a separate West/Zephyr module build and is not part of the root CMake tree at all. See the [Integration Guide](docs/INTEGRATION_GUIDE.md) for full details.
 
