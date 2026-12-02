@@ -2113,19 +2113,26 @@ platform::ByteBuffer make_tp_datagram(uint16_t service, uint16_t method,
  * @tests REQ_TP_030_E03
  * @brief Static builds clamp max_message_size to the compile-time reassembly buffer.
  *
- * A segment that starts at the buffer capacity fits an unclamped config and
- * does not fit once construction or update_config reduces the limit.
+ * Construction clamps an oversized config: a segment past the buffer is
+ * rejected and a segment at offset 0 is accepted. update_config applies the
+ * same clamp. A segment whose end is past the previous 64-byte limit and
+ * inside the buffer is rejected before the update and accepted after it.
+ * A segment past the buffer stays rejected.
  */
 TEST_F(TpTest, StaticBuildClampsReassemblySize) {
     const auto cap = static_cast<uint32_t>(MAX_TP_REASSEMBLY_SIZE);
     const platform::ByteBuffer chunk(16, 0x11);
     const auto over_cap = make_tp_datagram(0x1234, 0x0001, 0x0001, 0x0001, cap, false, chunk);
     const auto within = make_tp_datagram(0x1234, 0x0001, 0x0001, 0x0002, 0, true, chunk);
+    const auto past_small = make_tp_datagram(0x1234, 0x0001, 0x0001, 0x0003, 64, false, chunk);
 
     TpSegment over_segment;
     TpSegment within_segment;
+    TpSegment past_small_segment;
+    ASSERT_GT(cap, 64U + static_cast<uint32_t>(chunk.size()));
     ASSERT_TRUE(parse_wire_segment(over_cap.data(), over_cap.size(), over_segment));
     ASSERT_TRUE(parse_wire_segment(within.data(), within.size(), within_segment));
+    ASSERT_TRUE(parse_wire_segment(past_small.data(), past_small.size(), past_small_segment));
 
     TpConfig oversized = config;
     oversized.max_message_size = cap + 1000U;
@@ -2137,9 +2144,12 @@ TEST_F(TpTest, StaticBuildClampsReassemblySize) {
     TpConfig small = config;
     small.max_message_size = 64U;
     TpReassembler updated(small);
+    EXPECT_FALSE(updated.process_segment(past_small_segment, complete));
+
     TpConfig raised = config;
     raised.max_message_size = cap + 1000U;
     updated.update_config(raised);
+    EXPECT_TRUE(updated.process_segment(past_small_segment, complete));
     EXPECT_FALSE(updated.process_segment(over_segment, complete));
 }
 #endif
