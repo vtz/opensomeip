@@ -9,14 +9,17 @@
 #
 # Usage:  bash scripts/run_host_bench.sh
 #
-# Output: build/perf/host-bench.json  (JSON report)
-#         stdout                       (table)
+# Output: build-bench/perf/host-bench.json  (JSON report)
+#         stdout                              (table)
+#
+# BUILD_DIR defaults to a dedicated tree so this script does not
+# reconfigure a developer's existing build/.
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-BUILD_DIR="$PROJECT_DIR/build"
+BUILD_DIR="${BUILD_DIR:-$PROJECT_DIR/build-bench}"
 
 REPORT="$BUILD_DIR/perf/host-bench.json"
 

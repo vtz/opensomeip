@@ -103,7 +103,7 @@ inline bool score_domain(int domain, score::os::Socket::Domain& out) {
     case AF_UNIX:
         out = score::os::Socket::Domain::kUnix;
         return true;
-#if defined(AF_ROUTE)
+#if defined(AF_ROUTE) && (!defined(AF_NETLINK) || AF_ROUTE != AF_NETLINK)
     case AF_ROUTE:
         out = score::os::Socket::Domain::kRoute;
         return true;

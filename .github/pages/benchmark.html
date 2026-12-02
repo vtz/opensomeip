@@ -226,8 +226,9 @@
 <script>
 function toggleTheme() {
   const root = document.documentElement;
-  const current = root.getAttribute('data-theme');
-  root.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+  const explicit = root.getAttribute('data-theme');
+  const effective = explicit || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  root.setAttribute('data-theme', effective === 'dark' ? 'light' : 'dark');
 }
 
 const SERIES_COLORS_LIGHT = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100'];
@@ -272,18 +273,14 @@ const CASE_GROUPS = [
 
 function caseKey(c) { return c.name + '/' + c.payload_bytes; }
 
-async function main() {
-  let runs;
-  try {
-    const resp = await fetch('data/benchmark-history.json');
-    if (!resp.ok) throw new Error(resp.status);
-    runs = await resp.json();
-  } catch {
-    document.getElementById('empty').style.display = '';
-    document.querySelectorAll('.chart-section, .kpi-row').forEach(el => el.style.display = 'none');
-    return;
-  }
+let cachedRuns = null;
 
+function showLoadError() {
+  document.getElementById('empty').style.display = '';
+  document.querySelectorAll('.chart-section, .kpi-row').forEach(el => el.style.display = 'none');
+}
+
+function render(runs) {
   if (!runs.length) {
     document.getElementById('empty').style.display = '';
     return;
@@ -328,9 +325,15 @@ async function main() {
   }
 
   // Charts — only if >1 run
-  if (runs.length < 2) {
-    document.querySelectorAll('.chart-section').forEach((el, i) => { if (i < 2) el.querySelector('.chart-desc').textContent += ' (need 2+ runs for a trend)'; });
-  }
+  const trendNote = ' (need 2+ runs for a trend)';
+  document.querySelectorAll('.chart-section').forEach((el, i) => {
+    if (i >= 2) return;
+    const desc = el.querySelector('.chart-desc');
+    if (desc.textContent.endsWith(trendNote)) {
+      desc.textContent = desc.textContent.slice(0, -trendNote.length);
+    }
+    if (runs.length < 2) desc.textContent += trendNote;
+  });
 
   drawLineChart('chart-ops', 'tooltip-ops', 'legend-ops', runs, CASE_GROUPS, (run, key) => {
     const c = run.cases.find(c => caseKey(c) === key);
@@ -343,8 +346,23 @@ async function main() {
   }, v => v.toFixed(1) + ' μs', 'p99 (μs)');
 }
 
+async function main() {
+  try {
+    const resp = await fetch('data/benchmark-history.json');
+    if (!resp.ok) throw new Error(resp.status);
+    cachedRuns = await resp.json();
+  } catch {
+    cachedRuns = null;
+    showLoadError();
+    return;
+  }
+  render(cachedRuns);
+}
+
 function drawLineChart(canvasId, tooltipId, legendId, runs, groups, valueFn, fmtVal, yLabel) {
   const canvas = document.getElementById(canvasId);
+  canvas.onmousemove = null;
+  canvas.onmouseleave = null;
   const ctx = canvas.getContext('2d');
   const dpr = window.devicePixelRatio || 1;
   const rect = canvas.parentElement.getBoundingClientRect();
@@ -465,7 +483,7 @@ function drawLineChart(canvasId, tooltipId, legendId, runs, groups, valueFn, fmt
 
   // Tooltip
   const tooltip = document.getElementById(tooltipId);
-  canvas.addEventListener('mousemove', e => {
+  canvas.onmousemove = e => {
     const rect = canvas.getBoundingClientRect();
     const mx = e.clientX - rect.left;
     const my = e.clientY - rect.top;
@@ -492,16 +510,15 @@ function drawLineChart(canvasId, tooltipId, legendId, runs, groups, valueFn, fmt
     } else {
       tooltip.style.display = 'none';
     }
-  });
-  canvas.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
+  };
+  canvas.onmouseleave = () => { tooltip.style.display = 'none'; };
 }
 
 main();
 
 // Redraw on theme change
 const observer = new MutationObserver(() => {
-  document.querySelectorAll('canvas').forEach(c => { c.getContext('2d').clearRect(0, 0, c.width, c.height); });
-  main();
+  if (cachedRuns) render(cachedRuns);
 });
 observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 </script>

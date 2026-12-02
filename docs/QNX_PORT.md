@@ -13,8 +13,9 @@ does not call `MsgSend`, `MsgReceive`, `MsgSendv`, `ChannelCreate`,
 `ConnectAttach`, or `name_attach`, and it does not add a transport that
 would.
 
-`CMakeLists.txt` selects `include/platform/posix` for a build that is
-not FreeRTOS, ThreadX, or Windows. `cmake/toolchains/qnx-sdp.cmake`
+`CMakeLists.txt` selects `include/platform/posix` when
+`SOMEIP_USE_SCORE` is off and the build is not FreeRTOS, ThreadX, or
+Windows. `cmake/toolchains/qnx-sdp.cmake`
 remains the POSIX toolchain. It sets `CMAKE_SYSTEM_NAME` to `QNX`, so
 that branch applies.
 

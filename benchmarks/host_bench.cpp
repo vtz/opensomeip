@@ -30,7 +30,7 @@
  *
  * Report
  * ------
- * Writes build/perf/host-bench.json and prints a table to stdout.
+ * Writes build-bench/perf/host-bench.json and prints a table to stdout.
  */
 
 #include "someip/message.h"
@@ -87,6 +87,7 @@ struct BenchResult {
     double bytes_per_sec{0};
     Latencies latency;
     bool timed_out{false};
+    int64_t errors{0};
 };
 
 static Latencies compute_latencies(std::vector<int64_t>& lat_ns) {
@@ -129,6 +130,7 @@ static BenchResult bench_serialize(int payload_bytes) {
     std::vector<int64_t> lat_ns;
     lat_ns.reserve(500000);
     int64_t samples = 0;
+    int64_t errors = 0;
 
     auto t0 = Clock::now();
     auto deadline = t0 + MEASURE;
@@ -139,8 +141,10 @@ static BenchResult bench_serialize(int payload_bytes) {
         auto r = dec.try_deserialize(wire);
         auto op_end = Clock::now();
 
-        if (r != someip::Result::SUCCESS) continue;
-        if (dec.get_payload() != payload) continue;
+        if (r != someip::Result::SUCCESS || dec.get_payload() != payload) {
+            ++errors;
+            continue;
+        }
 
         lat_ns.push_back(std::chrono::duration_cast<std::chrono::nanoseconds>(op_end - op_start).count());
         ++samples;
@@ -156,6 +160,7 @@ static BenchResult bench_serialize(int payload_bytes) {
     res.ops_per_sec = dur_ns > 0 ? static_cast<double>(samples) * 1e9 / static_cast<double>(dur_ns) : 0;
     res.bytes_per_sec = dur_ns > 0 ? static_cast<double>(samples) * static_cast<double>(payload_bytes) * 1e9 / static_cast<double>(dur_ns) : 0;
     res.latency = compute_latencies(lat_ns);
+    res.errors = errors;
     return res;
 }
 
@@ -192,6 +197,7 @@ static BenchResult bench_udp_rpc(int payload_bytes, uint16_t server_port) {
     std::vector<int64_t> lat_ns;
     lat_ns.reserve(100000);
     int64_t samples = 0;
+    int64_t errors = 0;
 
     auto t0 = Clock::now();
     auto deadline = t0 + MEASURE;
@@ -200,7 +206,10 @@ static BenchResult bench_udp_rpc(int payload_bytes, uint16_t server_port) {
         auto result = client.call_method_sync(service_id, method_id, payload);
         auto op_end = Clock::now();
 
-        if (result.result != RpcResult::SUCCESS) continue;
+        if (result.result != RpcResult::SUCCESS) {
+            ++errors;
+            continue;
+        }
 
         lat_ns.push_back(std::chrono::duration_cast<std::chrono::nanoseconds>(op_end - op_start).count());
         ++samples;
@@ -219,6 +228,7 @@ static BenchResult bench_udp_rpc(int payload_bytes, uint16_t server_port) {
     res.ops_per_sec = dur_ns > 0 ? static_cast<double>(samples) * 1e9 / static_cast<double>(dur_ns) : 0;
     res.bytes_per_sec = dur_ns > 0 ? static_cast<double>(samples) * static_cast<double>(payload_bytes) * 1e9 / static_cast<double>(dur_ns) : 0;
     res.latency = compute_latencies(lat_ns);
+    res.errors = errors;
     return res;
 }
 
@@ -372,6 +382,7 @@ static BenchResult bench_udp_rpc_demux(int payload_bytes, uint16_t demux_port) {
     std::vector<int64_t> lat_ns;
     lat_ns.reserve(100000);
     int64_t samples = 0;
+    int64_t errors = 0;
 
     auto t0 = Clock::now();
     auto deadline = t0 + MEASURE;
@@ -380,7 +391,10 @@ static BenchResult bench_udp_rpc_demux(int payload_bytes, uint16_t demux_port) {
         auto result = client.call_method_sync(service_id_a, method_id, payload);
         auto op_end = Clock::now();
 
-        if (result.result != RpcResult::SUCCESS) continue;
+        if (result.result != RpcResult::SUCCESS) {
+            ++errors;
+            continue;
+        }
 
         lat_ns.push_back(std::chrono::duration_cast<std::chrono::nanoseconds>(op_end - op_start).count());
         ++samples;
@@ -401,6 +415,7 @@ static BenchResult bench_udp_rpc_demux(int payload_bytes, uint16_t demux_port) {
     res.ops_per_sec = dur_ns > 0 ? static_cast<double>(samples) * 1e9 / static_cast<double>(dur_ns) : 0;
     res.bytes_per_sec = dur_ns > 0 ? static_cast<double>(samples) * static_cast<double>(payload_bytes) * 1e9 / static_cast<double>(dur_ns) : 0;
     res.latency = compute_latencies(lat_ns);
+    res.errors = errors;
     return res;
 }
 
@@ -528,6 +543,7 @@ static bool write_json(const std::string& path,
         f << R"(      "name": ")" << r.name << "\",\n";
         f << R"(      "payload_bytes": )" << r.payload_bytes << ",\n";
         f << R"(      "samples": )" << r.samples << ",\n";
+        f << R"(      "errors": )" << r.errors << ",\n";
         f << R"(      "duration_ns": )" << r.duration_ns << ",\n";
         f << R"(      "ops_per_sec": )" << static_cast<int64_t>(r.ops_per_sec) << ",\n";
         f << R"(      "bytes_per_sec": )" << static_cast<int64_t>(r.bytes_per_sec) << ",\n";
@@ -583,7 +599,7 @@ static void print_table(const std::vector<BenchResult>& results) {
 }
 
 int main(int argc, char* argv[]) {
-    std::string report_path = "build/perf/host-bench.json";
+    std::string report_path = "build-bench/perf/host-bench.json";
     if (argc > 1) report_path = argv[1];
 
     std::vector<BenchResult> results;
@@ -595,6 +611,10 @@ int main(int argc, char* argv[]) {
         auto r = fn();
         if (r.timed_out) {
             std::fprintf(stderr, "  FAIL: %s timed out waiting for a notification\n", label);
+            ++failures;
+        } else if (r.errors > 0) {
+            std::fprintf(stderr, "  FAIL: %s had %lld failed operations\n",
+                label, static_cast<long long>(r.errors));
             ++failures;
         } else if (r.samples < MIN_OPS) {
             std::fprintf(stderr, "  FAIL: %s completed only %lld ops (need %d)\n",
@@ -634,7 +654,7 @@ int main(int argc, char* argv[]) {
     }
 
     if (failures > 0) {
-        std::fprintf(stderr, "\n%d case(s) failed minimum-ops threshold\n", failures);
+        std::fprintf(stderr, "\n%d case(s) failed\n", failures);
         return 1;
     }
 
