@@ -1239,6 +1239,110 @@ POSIX/Host Backend
 
    **Code Location**: ``include/platform/posix/byteorder_impl.h``
 
+S-CORE / baselibs Backend
+-------------------------
+
+.. requirement:: S-CORE / baselibs Threading Backend
+   :id: REQ_PLATFORM_SCORE_001
+   :satisfies: REQ_PAL_MUTEX_LOCK, REQ_PAL_MUTEX_UNLOCK, REQ_PAL_MUTEX_TRYLOCK, REQ_PAL_CV_WAIT, REQ_PAL_CV_WAIT_PRED, REQ_PAL_CV_NOTIFY_ONE, REQ_PAL_CV_NOTIFY_ALL, REQ_PAL_CV_OWNERSHIP, REQ_PAL_THREAD_CREATE, REQ_PAL_THREAD_JOINABLE, REQ_PAL_THREAD_JOIN, REQ_PAL_LOCK_ACQUIRE, REQ_PAL_LOCK_RELEASE, REQ_PAL_SLEEP_DURATION, REQ_PAL_SLEEP_ZERO
+   :status: implemented
+   :priority: high
+   :category: happy_path
+   :verification: PAL mock test ``test_pal_score_mock`` plus ``pal_conformance_tests.inc``.
+
+   The S-CORE / baselibs backend shall implement the PAL threading
+   primitives as follows:
+
+   * ``platform::Thread`` wraps ``score::cpp::jthread``. A failed start
+     leaves ``started()`` false.
+   * ``Mutex`` stays ``std::mutex``
+   * ``ConditionVariable`` stays the ``std::condition_variable`` wrapper
+     in ``include/platform/host/host_condition_variable.h``
+
+   **Rationale**: someipd links ``score::cpp::jthread`` through baselibs.
+   Mutex and the condition variable stay the host types.
+
+   **Code Location**: ``include/platform/score/thread_impl.h``,
+   ``include/platform/host/host_condition_variable.h``
+
+.. requirement:: S-CORE / baselibs Memory Backend
+   :id: REQ_PLATFORM_SCORE_002
+   :satisfies: REQ_PAL_MEM_ALLOC, REQ_PAL_MEM_INDEPENDENT
+   :status: implemented
+   :priority: high
+   :category: happy_path
+   :verification: PAL mock test ``test_pal_score_mock`` plus ``pal_conformance_tests.inc``. Call allocate_message(), verify non-null. Call twice, verify independent Message objects.
+
+   The S-CORE / baselibs backend shall implement ``allocate_message()``
+   using ``std::make_shared`` of ``Message``.
+
+   **Rationale**: On this backend, heap allocation is the natural choice;
+   no pool is needed.
+
+   **Code Location**: ``include/platform/score/memory_impl.h``
+
+.. requirement:: S-CORE / baselibs Networking Backend
+   :id: REQ_PLATFORM_SCORE_003
+   :satisfies: REQ_PAL_NET_CLOSE, REQ_PAL_NET_SHUTDOWN, REQ_PAL_NET_NONBLOCK, REQ_PAL_NET_BLOCK
+   :status: implemented
+   :priority: high
+   :category: happy_path
+   :verification: PAL mock test ``test_pal_score_mock`` plus ``pal_conformance_tests.inc``. Verify someip_sendto, someip_recvfrom_with_dest, and someip_setsockopt call score::os::Socket and UdpSocket. Verify close and O_NONBLOCK call unistd and fcntl. Verify getsockname, select, and shutdown run from this header. Verify score::os::Error maps to someip_socket_errno().
+
+   The S-CORE / baselibs backend shall provide networking through
+   baselibs sockets:
+
+   * ``someip_sendto``, ``someip_recvfrom_with_dest``, and
+     ``someip_setsockopt`` call ``score::os::Socket`` and ``UdpSocket``
+   * ``close`` and ``O_NONBLOCK`` call ``unistd`` and ``fcntl``
+   * ``getsockname``, ``select``, and ``shutdown`` are implemented in
+     this header because ``score::os::Socket`` does not provide them
+   * ``score::os::Error`` maps to ``someip_socket_errno()``
+
+   **Rationale**: Send, receive, and socket options go through
+   ``score::os::Socket``. ``getsockname``, ``select``, and ``shutdown``
+   stay in this header. ``score::os::Error`` maps onto
+   ``someip_socket_errno()``.
+
+   **Code Location**: ``include/platform/score/net_impl.h``
+
+.. requirement:: S-CORE / baselibs Byte-Order Backend
+   :id: REQ_PLATFORM_SCORE_004
+   :satisfies: REQ_PAL_BYTE_HTONS, REQ_PAL_BYTE_NTOHS, REQ_PAL_BYTE_HTONL, REQ_PAL_BYTE_NTOHL
+   :status: implemented
+   :priority: high
+   :category: happy_path
+   :verification: PAL mock test ``test_pal_score_mock``. Verify someip_htons, someip_ntohs, someip_htonl, and someip_ntohl use score::memory::ByteSwap, with a 16-bit swap beside the 32-bit swap. Verify 16-bit and 32-bit round trip.
+
+   The S-CORE / baselibs backend shall implement ``someip_htons``,
+   ``someip_ntohs``, ``someip_htonl``, and ``someip_ntohl`` with
+   ``score::memory::ByteSwap``, with a 16-bit swap beside the 32-bit one.
+
+   **Rationale**: Baselibs provides the 32-bit swap. A 16-bit swap
+   beside it covers the 16-bit PAL functions.
+
+   **Code Location**: ``include/platform/score/byteorder_impl.h``
+
+.. requirement:: S-CORE / baselibs Build Selection
+   :id: REQ_PLATFORM_SCORE_005
+   :satisfies: REQ_PLATFORM_ARCH_001
+   :status: implemented
+   :priority: high
+   :category: happy_path
+   :verification: SOMEIP_USE_SCORE selects include/platform/score and defaults to off. Default host, FreeRTOS, ThreadX, Zephyr, lwIP, and Windows builds do not select it. someipd depends on the gateway @score_baselibs targets and does not compile those sources itself.
+
+   ``SOMEIP_USE_SCORE`` shall select ``include/platform/score``. The
+   option shall default to off. The default host, FreeRTOS, ThreadX,
+   Zephyr, lwIP, and Windows builds shall not select it. someipd shall
+   depend on the gateway ``@score_baselibs`` targets and shall not
+   compile those sources itself.
+
+   **Rationale**: The default archive stays on the POSIX include path.
+   someipd reuses the gateway baselibs module.
+
+   **Code Location**: ``CMakeLists.txt``, ``src/CMakeLists.txt``, and
+   the someipd ``BUILD`` file that selects the score library
+
 FreeRTOS Backend
 ----------------
 

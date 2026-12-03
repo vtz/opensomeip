@@ -33,7 +33,9 @@ set(OPENSOMEIP_SOURCES
 
 # --- Platform backend selection via include path ---
 # Threading / memory backend
-if(SOMEIP_USE_FREERTOS)
+if(SOMEIP_USE_SCORE)
+    set(SOMEIP_THREADING_IMPL_DIR ${PROJECT_SOURCE_DIR}/include/platform/score)
+elseif(SOMEIP_USE_FREERTOS)
     set(SOMEIP_THREADING_IMPL_DIR ${PROJECT_SOURCE_DIR}/include/platform/freertos)
 elseif(SOMEIP_USE_THREADX)
     set(SOMEIP_THREADING_IMPL_DIR ${PROJECT_SOURCE_DIR}/include/platform/threadx)
@@ -44,7 +46,9 @@ else()
 endif()
 
 # Networking backend
-if(SOMEIP_USE_LWIP)
+if(SOMEIP_USE_SCORE)
+    set(SOMEIP_NET_IMPL_DIR ${PROJECT_SOURCE_DIR}/include/platform/score)
+elseif(SOMEIP_USE_LWIP)
     set(SOMEIP_NET_IMPL_DIR ${PROJECT_SOURCE_DIR}/include/platform/lwip)
 elseif(WIN32)
     set(SOMEIP_NET_IMPL_DIR ${PROJECT_SOURCE_DIR}/include/platform/win32)

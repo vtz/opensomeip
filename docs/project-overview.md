@@ -136,6 +136,7 @@ full architecture diagram.
 | FreeRTOS | lwIP | xTaskCreate / xSemaphore | Stable |
 | Eclipse ThreadX | lwIP | tx_thread / TX_MUTEX | Stable |
 | QNX Neutrino | POSIX sockets | std::thread / std::mutex | POSIX socket toolchain; not verified with an SDP in CI |
+| S-CORE / baselibs | Linux and QNX through baselibs | score::cpp::jthread / std::mutex | CMake selects it with SOMEIP_USE_SCORE. Bazel consumers compile the exposed sources with the SCORE headers and @score_baselibs without that option. QNX SDP compile has not been run |
 
 ## Project Structure
 

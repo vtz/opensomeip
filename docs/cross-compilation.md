@@ -334,6 +334,12 @@ cmake -S . -B build/qnx-x86_64 \
 
 With `QNX_HOST` or `QNX_TARGET` unset, configuration stops instead of using the host compiler. POSIX sockets only. No message passing.
 
+## S-CORE / baselibs
+
+`SOMEIP_USE_SCORE` selects `include/platform/score`. This is not an RTOS preset that replaces the host build. The option defaults to off, and the host presets keep the POSIX PAL.
+
+`tests/test_pal_score_mock.cpp` compiles the score headers against `tests/mocks/score`. someipd links `@score_baselibs` instead of compiling it.
+
 ## Adding a New Target
 
 To add support for a new board or RTOS:
