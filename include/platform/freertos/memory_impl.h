@@ -7,6 +7,8 @@
 #ifndef SOMEIP_PLATFORM_FREERTOS_MEMORY_IMPL_H
 #define SOMEIP_PLATFORM_FREERTOS_MEMORY_IMPL_H
 
+#include "common/export.h"
+
 /**
  * @brief FreeRTOS memory pool backend.
  *
@@ -21,9 +23,9 @@ namespace someip {
 namespace platform {
 
 /** @implements REQ_PLATFORM_FREERTOS_002, REQ_PAL_MEM_ALLOC, REQ_PAL_MEM_INDEPENDENT, REQ_PAL_MEM_EXHAUST_E01, REQ_PAL_MEM_THREADSAFE_E01 */
-MessagePtr allocate_message();
+OPENSOMEIP_API MessagePtr allocate_message();
 /** @implements REQ_PLATFORM_FREERTOS_002 */
-void release_message(Message* msg);
+OPENSOMEIP_API void release_message(Message* msg);
 
 } // namespace platform
 } // namespace someip

@@ -14,6 +14,8 @@
 #ifndef SOMEIP_PLATFORM_STATIC_MEMORY_IMPL_H
 #define SOMEIP_PLATFORM_STATIC_MEMORY_IMPL_H
 
+#include "common/export.h"
+
 /**
  * @brief Static memory pool backend for Message objects.
  *
@@ -42,17 +44,17 @@ namespace platform {
  *
  * @implements REQ_PLATFORM_STATIC_002, REQ_PLATFORM_STATIC_003
  */
-void init_static_allocator();
+OPENSOMEIP_API void init_static_allocator();
 
-void init_message_pool();
-void init_buffer_pool();
+OPENSOMEIP_API void init_message_pool();
+OPENSOMEIP_API void init_buffer_pool();
 
 /**
  * @pre init_static_allocator() has been called.
  *      Debug builds assert on this precondition.
  */
-MessagePtr allocate_message();
-void release_message(Message* msg);
+OPENSOMEIP_API MessagePtr allocate_message();
+OPENSOMEIP_API void release_message(Message* msg);
 
 }  // namespace platform
 }  // namespace someip
