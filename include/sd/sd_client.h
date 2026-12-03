@@ -14,6 +14,8 @@
 #ifndef SOMEIP_SD_CLIENT_H
 #define SOMEIP_SD_CLIENT_H
 
+#include "common/export.h"
+
 #include "sd_types.h"
 #include "transport/transport.h"
 
@@ -36,7 +38,7 @@ class SdClientImpl;
  * This client allows applications to discover available services and subscribe
  * to event groups using the SOME/IP-SD protocol.
  */
-class SdClient {
+class OPENSOMEIP_API SdClient {
 public:
     /**
      * @brief Constructor
@@ -171,7 +173,7 @@ public:
      *
      * @return Statistics about SD operations
      */
-    struct Statistics {
+    struct OPENSOMEIP_API Statistics {
         uint32_t find_requests_sent{0};
         uint32_t services_found{0};
         uint32_t services_lost{0};

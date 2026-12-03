@@ -14,6 +14,8 @@
 #ifndef SOMEIP_TP_TYPES_H
 #define SOMEIP_TP_TYPES_H
 
+#include "common/export.h"
+
 #include "platform/buffer_pool.h"
 #include "platform/containers.h"
 
@@ -73,7 +75,7 @@ inline constexpr uint32_t DEFAULT_MAX_SEGMENT_PAYLOAD = 1392;
 /**
  * @brief TP segmentation configuration
  */
-struct TpConfig {
+struct OPENSOMEIP_API TpConfig {
     /// TP payload bytes per segment. Non-final segments are rounded down
     /// to a multiple of 16. Not the single-datagram ceiling.
     uint32_t max_segment_size{DEFAULT_MAX_SEGMENT_PAYLOAD};
@@ -91,7 +93,7 @@ struct TpConfig {
 /**
  * @brief TP segment header
  */
-struct TpSegmentHeader {
+struct OPENSOMEIP_API TpSegmentHeader {
     uint32_t message_length{0};     // Total message length
     uint32_t segment_offset{0};     // Offset of this segment in the message
     uint16_t segment_length{0};     // Length of this segment's payload
@@ -110,7 +112,7 @@ struct TpSegmentHeader {
 /**
  * @brief TP segment information
  */
-struct TpSegment {
+struct OPENSOMEIP_API TpSegment {
     TpSegmentHeader header;
     platform::ByteBuffer payload;
     std::chrono::steady_clock::time_point timestamp{std::chrono::steady_clock::now()};
@@ -157,7 +159,7 @@ static_assert(MAX_TP_REASSEMBLY_SIZE >= 16,
  * Session ID changes for the same Client ID trigger stale-buffer discard
  * in find_or_create_buffer (feat_req_someiptp_795).
  */
-struct TpReassemblyKey {
+struct OPENSOMEIP_API TpReassemblyKey {
     uint32_t message_id{0};          // Service ID << 16 | Method ID
     uint8_t protocol_version{0};
     uint8_t interface_version{0};
@@ -184,7 +186,7 @@ struct TpReassemblyKey {
 /**
  * @brief Hash function for TpReassemblyKey for use in unordered_map
  */
-struct TpReassemblyKeyHash {
+struct OPENSOMEIP_API TpReassemblyKeyHash {
     static void combine(size_t& h, size_t v) {
         h ^= v + static_cast<size_t>(0x9e3779b9U) + (h << 6U) + (h >> 2U);
     }
@@ -204,7 +206,7 @@ struct TpReassemblyKeyHash {
 /**
  * @brief TP message being reassembled
  */
-struct TpReassemblyBuffer {
+struct OPENSOMEIP_API TpReassemblyBuffer {
     uint32_t message_id{0};
     uint32_t total_length{0};
     platform::ByteBuffer received_data;
@@ -267,7 +269,7 @@ inline constexpr size_t MAX_TP_SEGMENTS = 64;
 
 using TpSegmentVector = platform::Vector<TpSegment, MAX_TP_SEGMENTS>;
 
-struct TpTransfer {
+struct OPENSOMEIP_API TpTransfer {
     uint32_t transfer_id{0};
     uint32_t message_id{0};
     TpTransferState state{TpTransferState::IDLE};
@@ -296,7 +298,7 @@ using TpMessageCallback = platform::Function<void(uint32_t message_id, const pla
 /**
  * @brief TP statistics
  */
-struct TpStatistics {
+struct OPENSOMEIP_API TpStatistics {
     uint32_t messages_segmented{0};
     uint32_t messages_reassembled{0};
     uint32_t segments_sent{0};

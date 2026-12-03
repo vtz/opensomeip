@@ -260,11 +260,17 @@ set_target_properties(opensomeip PROPERTIES
     POSITION_INDEPENDENT_CODE ON
 )
 
-# Symbol visibility for shared builds: hide by default, export explicitly
+# Shared builds hide symbols by default. OPENSOMEIP_API (include/common/export.h)
+# exports the supported C++ API. opensomeip_capi keeps its own hidden
+# visibility and exports the C ABI through OPENSOMEIP_CAPI_API.
 if(BUILD_SHARED_LIBS)
     set_target_properties(opensomeip PROPERTIES
         CXX_VISIBILITY_PRESET hidden
         VISIBILITY_INLINES_HIDDEN ON
+    )
+    target_compile_definitions(opensomeip
+        PUBLIC  OPENSOMEIP_SHARED
+        PRIVATE OPENSOMEIP_BUILDING
     )
 endif()
 

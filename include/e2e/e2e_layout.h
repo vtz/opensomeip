@@ -14,6 +14,8 @@
 #ifndef E2E_LAYOUT_H
 #define E2E_LAYOUT_H
 
+#include "common/export.h"
+
 #include <cstddef>
 #include <cstdint>
 
@@ -39,7 +41,7 @@ static_assert(MAX_E2E_PREFIX_SIZE <= 256, "SOMEIP_MAX_E2E_PREFIX_SIZE is bounded
  * is the historical expect_e2e == false path. present == true with the
  * defaults matches expect_e2e == true (Offset 64 bits, 12-byte header).
  */
-struct E2EParseOptions {
+struct OPENSOMEIP_API E2EParseOptions {
     bool present{false};
     uint32_t offset_bits{E2EConfig::DEFAULT_OFFSET_BITS};
     size_t header_size{E2EHeader::get_header_size()};

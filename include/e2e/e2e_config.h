@@ -14,6 +14,8 @@
 #ifndef E2E_CONFIG_H
 #define E2E_CONFIG_H
 
+#include "common/export.h"
+
 #include <cstdint>
 #include "platform/containers.h"
 
@@ -25,7 +27,7 @@ namespace someip::e2e {
  * Configuration for End-to-End protection of SOME/IP messages.
  * Based on ISO 26262 functional safety concepts and public standards.
  */
-struct E2EConfig {
+struct OPENSOMEIP_API E2EConfig {
     /**
      * @brief Profile identifier (0 = basic profile, others for plugins)
      */

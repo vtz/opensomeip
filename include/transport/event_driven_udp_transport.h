@@ -14,6 +14,8 @@
 #ifndef SOMEIP_TRANSPORT_EVENT_DRIVEN_UDP_TRANSPORT_H
 #define SOMEIP_TRANSPORT_EVENT_DRIVEN_UDP_TRANSPORT_H
 
+#include "common/export.h"
+
 #include <atomic>
 
 #include "platform/buffer_pool.h"
@@ -29,7 +31,7 @@ namespace someip::transport {
 /**
  * @brief Configuration for event-driven UDP transport.
  */
-struct EventDrivenUdpTransportConfig {
+struct OPENSOMEIP_API EventDrivenUdpTransportConfig {
     platform::String<> multicast_interface;
     /// Serialized SOME/IP message budget: 16-byte header + 1400-byte payload.
     /// This transport does not segment; a larger message is rejected.
@@ -42,7 +44,7 @@ struct EventDrivenUdpTransportConfig {
 /**
  * @brief ITransport implementation driven by an IUdpSocketAdapter.
  */
-class EventDrivenUdpTransport : public ITransport, public IMulticastTransport {
+class OPENSOMEIP_API EventDrivenUdpTransport : public ITransport, public IMulticastTransport {
    public:
     explicit EventDrivenUdpTransport(
         IUdpSocketAdapter& adapter, const Endpoint& local_endpoint,

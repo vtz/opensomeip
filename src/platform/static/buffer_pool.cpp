@@ -20,6 +20,7 @@
  */
 
 #include "platform/buffer_pool.h"
+#include "platform/memory.h"
 #include "platform/thread.h"
 
 #include <cassert>

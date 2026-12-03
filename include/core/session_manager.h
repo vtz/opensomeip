@@ -14,6 +14,8 @@
 #ifndef SOMEIP_CORE_SESSION_MANAGER_H
 #define SOMEIP_CORE_SESSION_MANAGER_H
 
+#include "common/export.h"
+
 #include "platform/containers.h"
 #include "platform/thread.h"
 
@@ -37,7 +39,7 @@ enum class SessionState : uint8_t {
 /**
  * @brief Session information
  */
-struct Session {
+struct OPENSOMEIP_API Session {
     uint16_t session_id{0};
     uint16_t client_id{0};
     std::chrono::steady_clock::time_point last_activity{std::chrono::steady_clock::now()};
@@ -66,7 +68,7 @@ class SessionManager;
  * This class manages client sessions for SOME/IP communication,
  * ensuring unique session IDs and proper session lifecycle.
  */
-class SessionManager {
+class OPENSOMEIP_API SessionManager {
 public:
     /**
      * @brief Constructor

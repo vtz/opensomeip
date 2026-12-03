@@ -14,6 +14,8 @@
 #ifndef SOMEIP_TRANSPORT_TRANSPORT_H
 #define SOMEIP_TRANSPORT_TRANSPORT_H
 
+#include "common/export.h"
+
 #include "transport/endpoint.h"
 #include "transport/message_rejection.h"
 #include "someip/message.h"
@@ -29,7 +31,7 @@ namespace someip::transport {
  * Classes implementing this interface can receive transport events
  * and incoming messages.
  */
-class ITransportListener {
+class OPENSOMEIP_API ITransportListener {
 public:
     virtual ~ITransportListener() = default;
 
@@ -124,7 +126,7 @@ class IMulticastTransport;
  * is the transport's only listener and selects a handler from the SOME/IP
  * service id.
  */
-class ITransport {
+class OPENSOMEIP_API ITransport {
 public:
     virtual ~ITransport() = default;
 

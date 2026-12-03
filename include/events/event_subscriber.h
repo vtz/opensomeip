@@ -14,6 +14,8 @@
 #ifndef SOMEIP_EVENTS_SUBSCRIBER_H
 #define SOMEIP_EVENTS_SUBSCRIBER_H
 
+#include "common/export.h"
+
 #include "event_types.h"
 #include "platform/buffer_pool.h"
 #include "platform/containers.h"
@@ -40,7 +42,7 @@ class EventSubscriberImpl;
  * This interface allows clients to subscribe to events and field notifications
  * from services and receive notifications when events occur.
  */
-class EventSubscriber {
+class OPENSOMEIP_API EventSubscriber {
    public:
     /**
      * @brief Constructor
@@ -281,7 +283,7 @@ class EventSubscriber {
      *
      * @return Statistics about event subscriptions
      */
-    struct Statistics {
+    struct OPENSOMEIP_API Statistics {
         uint32_t subscriptions_active{0};
         uint32_t notifications_received{0};
         uint32_t subscription_requests_sent{0};
