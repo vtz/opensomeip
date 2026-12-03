@@ -1656,6 +1656,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#s-core-qnx-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S-CORE QNX build
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#sdp-800" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2708,6 +2719,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#s-core-qnx-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S-CORE QNX build
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#sdp-800" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2767,9 +2789,15 @@ Transport calls stay in <code>include/platform/posix/net_impl.h</code>. This tre
 does not call <code>MsgSend</code>, <code>MsgReceive</code>, <code>MsgSendv</code>, <code>ChannelCreate</code>,
 <code>ConnectAttach</code>, or <code>name_attach</code>, and it does not add a transport that
 would.</p>
-<p><code>CMakeLists.txt</code> selects <code>include/platform/posix</code> for a build that is
-not FreeRTOS, ThreadX, or Windows. <code>cmake/toolchains/qnx-sdp.cmake</code> sets
-<code>CMAKE_SYSTEM_NAME</code> to <code>QNX</code>, so that branch applies. There is no new PAL.</p>
+<p><code>CMakeLists.txt</code> selects <code>include/platform/posix</code> when
+<code>SOMEIP_USE_SCORE</code> is off and the build is not FreeRTOS, ThreadX, or
+Windows. <code>cmake/toolchains/qnx-sdp.cmake</code>
+remains the POSIX toolchain. It sets <code>CMAKE_SYSTEM_NAME</code> to <code>QNX</code>, so
+that branch applies.</p>
+<h2 id="s-core-qnx-build">S-CORE QNX build<a class="headerlink" href="#s-core-qnx-build" title="Permanent link">&para;</a></h2>
+<p>The S-CORE QNX build is the gateway <code>--config=x86_64-qnx</code> graph using
+baselibs. <code>qnx-sdp.cmake</code> remains the POSIX toolchain. This change does
+not claim an SDP compile.</p>
 <h2 id="sdp-800">SDP 8.0.0<a class="headerlink" href="#sdp-800" title="Permanent link">&para;</a></h2>
 <p>The intended SDP is 8.0.0, matching the gateway <code>--config=x86_64-qnx</code> /
 <code>x86_64-qnx-sdp_8.0.0-posix</code>.</p>

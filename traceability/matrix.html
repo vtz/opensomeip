@@ -21,14 +21,14 @@
 </head>
 <body>
     <h1>OpenSOMEIP Traceability Matrix</h1>
-    <p>Generated: 2026-12-03 16:54:11</p>
+    <p>Generated: 2026-12-03 19:38:07</p>
 
     <div class="summary">
         <strong>Summary:</strong>
         <ul>
-            <li>Total Requirements: 703</li>
-            <li>Code References: 436</li>
-            <li>Test Cases: 669</li>
+            <li>Total Requirements: 708</li>
+            <li>Code References: 457</li>
+            <li>Test Cases: 680</li>
         </ul>
     </div>
 
@@ -1494,32 +1494,32 @@
             <td>REQ_PAL_BYTE_HTONL</td>
             <td>PAL Host-to-Network 32-bit Conversion</td>
             <td>REQ_ARCH_001</td>
-            <td class="code-ref">CODE_byteorder_impl_posix_20</td>
-            <td>TC_test_platform_threading_wait, TC_PAL_BYTEORDER_001, TC_PAL_BYTEORDER_002</td>
+            <td class="code-ref">CODE_byteorder_impl_posix_20, CODE_byteorder_impl_score_55</td>
+            <td>TC_SCORE_BYTE_ROUNDTRIP, TC_test_platform_threading_wait, TC_PAL_BYTEORDER_001, TC_PAL_BYTEORDER_002</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
             <td>REQ_PAL_BYTE_HTONS</td>
             <td>PAL Host-to-Network 16-bit Conversion</td>
             <td>REQ_ARCH_001</td>
-            <td class="code-ref">CODE_byteorder_impl_posix_16</td>
-            <td>TC_test_platform_threading_wait, TC_PAL_BYTEORDER_001, TC_PAL_BYTEORDER_002</td>
+            <td class="code-ref">CODE_byteorder_impl_posix_16, CODE_byteorder_impl_score_51</td>
+            <td>TC_SCORE_BYTE_ROUNDTRIP, TC_test_platform_threading_wait, TC_PAL_BYTEORDER_001, TC_PAL_BYTEORDER_002</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
             <td>REQ_PAL_BYTE_NTOHL</td>
             <td>PAL Network-to-Host 32-bit Conversion</td>
             <td>REQ_ARCH_001</td>
-            <td class="code-ref">CODE_byteorder_impl_posix_22</td>
-            <td>TC_test_platform_threading_wait, TC_PAL_BYTEORDER_001</td>
+            <td class="code-ref">CODE_byteorder_impl_posix_22, CODE_byteorder_impl_score_57</td>
+            <td>TC_SCORE_BYTE_ROUNDTRIP, TC_test_platform_threading_wait, TC_PAL_BYTEORDER_001</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
             <td>REQ_PAL_BYTE_NTOHS</td>
             <td>PAL Network-to-Host 16-bit Conversion</td>
             <td>REQ_ARCH_001</td>
-            <td class="code-ref">CODE_byteorder_impl_posix_18</td>
-            <td>TC_test_platform_threading_wait, TC_PAL_BYTEORDER_001</td>
+            <td class="code-ref">CODE_byteorder_impl_posix_18, CODE_byteorder_impl_score_53</td>
+            <td>TC_SCORE_BYTE_ROUNDTRIP, TC_test_platform_threading_wait, TC_PAL_BYTEORDER_001</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
@@ -1583,7 +1583,7 @@
             <td>PAL ConditionVariable Notify All</td>
             <td>REQ_ARCH_001</td>
             <td class="code-ref">CODE_thread_impl_freertos_98, CODE_thread_impl_freertos_115, CODE_host_condition_variable_host_19, CODE_host_condition_variable_host_24, CODE_thread_impl_threadx_88, CODE_thread_impl_threadx_104, CODE_thread_impl_zephyr_57, CODE_thread_impl_zephyr_65</td>
-            <td>TC_MOCK_CV_NOTIFY_ALL, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait</td>
+            <td>TC_MOCK_CV_NOTIFY_ALL, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_score_mock_started, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
@@ -1591,7 +1591,7 @@
             <td>PAL ConditionVariable Notify One</td>
             <td>REQ_ARCH_001</td>
             <td class="code-ref">CODE_thread_impl_freertos_98, CODE_thread_impl_freertos_112, CODE_host_condition_variable_host_19, CODE_host_condition_variable_host_22, CODE_thread_impl_threadx_88, CODE_thread_impl_threadx_99, CODE_thread_impl_zephyr_57, CODE_thread_impl_zephyr_63</td>
-            <td>TC_test_freertos_core_vApplicationMallocFailedHook, TC_MOCK_CV_NOTIFY_ONE, TC_MOCK_CV_NOTIFY_BEFORE_WAIT, TC_MOCK_CV_REPEATED_NOTIFY_WAIT, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait, TC_test_threadx_core_7</td>
+            <td>TC_test_freertos_core_vApplicationMallocFailedHook, TC_MOCK_CV_NOTIFY_ONE, TC_MOCK_CV_NOTIFY_BEFORE_WAIT, TC_MOCK_CV_REPEATED_NOTIFY_WAIT, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_score_mock_started, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait, TC_test_threadx_core_7</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
@@ -1599,7 +1599,7 @@
             <td>PAL ConditionVariable Mutex Ownership Guarantee</td>
             <td>REQ_ARCH_001</td>
             <td class="code-ref">CODE_thread_impl_freertos_98, CODE_thread_impl_freertos_125, CODE_thread_impl_freertos_132, CODE_host_condition_variable_host_19, CODE_host_condition_variable_host_27, CODE_host_condition_variable_host_36, CODE_thread_impl_threadx_88, CODE_thread_impl_threadx_109, CODE_thread_impl_threadx_117, CODE_thread_impl_zephyr_57, CODE_thread_impl_zephyr_68, CODE_thread_impl_zephyr_73</td>
-            <td>TC_MOCK_CV_WAIT, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait</td>
+            <td>TC_MOCK_CV_WAIT, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_score_mock_started, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
@@ -1607,7 +1607,7 @@
             <td>PAL ConditionVariable Wait</td>
             <td>REQ_ARCH_001</td>
             <td class="code-ref">CODE_thread_impl_freertos_98, CODE_thread_impl_freertos_125, CODE_host_condition_variable_host_19, CODE_host_condition_variable_host_27, CODE_thread_impl_threadx_88, CODE_thread_impl_threadx_109, CODE_thread_impl_zephyr_57, CODE_thread_impl_zephyr_68</td>
-            <td>TC_MOCK_CV_WAIT, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait</td>
+            <td>TC_MOCK_CV_WAIT, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_score_mock_started, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
@@ -1615,7 +1615,7 @@
             <td>PAL ConditionVariable Wait with Predicate</td>
             <td>REQ_ARCH_001</td>
             <td class="code-ref">CODE_thread_impl_freertos_98, CODE_thread_impl_freertos_132, CODE_host_condition_variable_host_19, CODE_host_condition_variable_host_36, CODE_thread_impl_threadx_88, CODE_thread_impl_threadx_117, CODE_thread_impl_zephyr_57, CODE_thread_impl_zephyr_73</td>
-            <td>TC_MOCK_CV_WAIT_PRED, TC_MOCK_CV_REPEATED_NOTIFY_WAIT, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait</td>
+            <td>TC_MOCK_CV_WAIT_PRED, TC_MOCK_CV_REPEATED_NOTIFY_WAIT, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_score_mock_started, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
@@ -1639,7 +1639,7 @@
             <td>PAL ScopedLock Acquisition on Construction</td>
             <td>REQ_ARCH_001</td>
             <td class="code-ref">CODE_thread_platform_30, CODE_thread_platform_33</td>
-            <td>TC_MOCK_LOCK_ACQUIRE, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait, TC_PAL_SCOPEDLOCK_001</td>
+            <td>TC_MOCK_LOCK_ACQUIRE, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_score_mock_started, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait, TC_PAL_SCOPEDLOCK_001</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
@@ -1647,7 +1647,7 @@
             <td>PAL ScopedLock Non-Copyable</td>
             <td>REQ_ARCH_001</td>
             <td class="code-ref">CODE_thread_platform_30</td>
-            <td>TC_MOCK_LOCK_NONCOPY, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait</td>
+            <td>TC_MOCK_LOCK_NONCOPY, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_score_mock_started, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
@@ -1655,15 +1655,15 @@
             <td>PAL ScopedLock Release on Destruction</td>
             <td>REQ_ARCH_001</td>
             <td class="code-ref">CODE_thread_platform_30, CODE_thread_platform_35</td>
-            <td>TC_MOCK_LOCK_RELEASE, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait, TC_PAL_SCOPEDLOCK_001</td>
+            <td>TC_MOCK_LOCK_RELEASE, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_score_mock_started, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait, TC_PAL_SCOPEDLOCK_001</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
             <td>REQ_PAL_MEM_ALLOC</td>
             <td>PAL Memory Allocation</td>
             <td>REQ_ARCH_001, REQ_ARCH_003</td>
-            <td class="code-ref">CODE_memory_static_14, CODE_memory_impl_freertos_23, CODE_memory_impl_posix_16, CODE_memory_impl_static_17, CODE_memory_impl_threadx_23, CODE_memory_impl_zephyr_17</td>
-            <td>TC_test_freertos_core_vApplicationMallocFailedHook, TC_MOCK_MEM_ALLOC, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait, TC_PAL_MEMORY_001, TC_STATIC_INT_MSG_POOL, TC_MSGPOOL_ALLOC_USABLE, TC_MSGPOOL_INDEPENDENT, TC_MSGPOOL_EXHAUST_RECOVER, TC_MSGPOOL_PLACEMENT_NEW, TC_MSGPOOL_CONCURRENT, TC_MSGPOOL_DOUBLE_RELEASE, TC_MSGPOOL_NULL_RELEASE, TC_MSGPOOL_FOREIGN_PTR_RELEASE, TC_test_threadx_core_7</td>
+            <td class="code-ref">CODE_memory_static_14, CODE_memory_impl_freertos_23, CODE_memory_impl_posix_16, CODE_memory_impl_score_16, CODE_memory_impl_static_17, CODE_memory_impl_threadx_23, CODE_memory_impl_zephyr_17</td>
+            <td>TC_test_freertos_core_vApplicationMallocFailedHook, TC_MOCK_MEM_ALLOC, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_score_mock_started, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait, TC_PAL_MEMORY_001, TC_STATIC_INT_MSG_POOL, TC_MSGPOOL_ALLOC_USABLE, TC_MSGPOOL_INDEPENDENT, TC_MSGPOOL_EXHAUST_RECOVER, TC_MSGPOOL_PLACEMENT_NEW, TC_MSGPOOL_CONCURRENT, TC_MSGPOOL_DOUBLE_RELEASE, TC_MSGPOOL_NULL_RELEASE, TC_MSGPOOL_FOREIGN_PTR_RELEASE, TC_test_threadx_core_7</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
@@ -1678,8 +1678,8 @@
             <td>REQ_PAL_MEM_INDEPENDENT</td>
             <td>PAL Memory Independence</td>
             <td>REQ_ARCH_001, REQ_ARCH_003</td>
-            <td class="code-ref">CODE_memory_impl_freertos_23, CODE_memory_impl_posix_16, CODE_memory_impl_threadx_23, CODE_memory_impl_zephyr_17, CODE_memory_impl_zephyr_19</td>
-            <td>TC_test_freertos_core_vApplicationMallocFailedHook, TC_MOCK_MEM_INDEPENDENT, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait, TC_PAL_MEMORY_002, TC_test_threadx_core_7</td>
+            <td class="code-ref">CODE_memory_impl_freertos_23, CODE_memory_impl_posix_16, CODE_memory_impl_score_16, CODE_memory_impl_threadx_23, CODE_memory_impl_zephyr_17, CODE_memory_impl_zephyr_19</td>
+            <td>TC_test_freertos_core_vApplicationMallocFailedHook, TC_MOCK_MEM_INDEPENDENT, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_score_mock_started, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait, TC_PAL_MEMORY_002, TC_test_threadx_core_7</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
@@ -1694,32 +1694,32 @@
             <td>REQ_PAL_MUTEX_LOCK</td>
             <td>PAL Mutex Lock</td>
             <td>REQ_ARCH_001</td>
-            <td class="code-ref">CODE_thread_impl_freertos_74, CODE_thread_impl_posix_28, CODE_thread_impl_threadx_55, CODE_thread_impl_threadx_66, CODE_thread_impl_zephyr_32, CODE_thread_impl_zephyr_38</td>
-            <td>TC_test_freertos_core_vApplicationMallocFailedHook, TC_MOCK_MUTEX_LOCK, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait, TC_PAL_MUTEX_001, TC_test_threadx_core_7</td>
+            <td class="code-ref">CODE_thread_impl_freertos_74, CODE_thread_impl_posix_28, CODE_thread_impl_score_33, CODE_thread_impl_threadx_55, CODE_thread_impl_threadx_66, CODE_thread_impl_zephyr_32, CODE_thread_impl_zephyr_38</td>
+            <td>TC_test_freertos_core_vApplicationMallocFailedHook, TC_MOCK_MUTEX_LOCK, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_score_mock_started, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait, TC_PAL_MUTEX_001, TC_test_threadx_core_7</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
             <td>REQ_PAL_MUTEX_NONCOPY</td>
             <td>PAL Mutex Non-Copyable</td>
             <td>REQ_ARCH_001</td>
-            <td class="code-ref">CODE_thread_impl_posix_28, CODE_thread_impl_threadx_55, CODE_thread_impl_zephyr_32</td>
-            <td>TC_MOCK_MUTEX_NONCOPY, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait</td>
+            <td class="code-ref">CODE_thread_impl_posix_28, CODE_thread_impl_score_33, CODE_thread_impl_threadx_55, CODE_thread_impl_zephyr_32</td>
+            <td>TC_MOCK_MUTEX_NONCOPY, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_score_mock_started, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
             <td>REQ_PAL_MUTEX_TRYLOCK</td>
             <td>PAL Mutex Try Lock</td>
             <td>REQ_ARCH_001</td>
-            <td class="code-ref">CODE_thread_impl_freertos_86, CODE_thread_impl_posix_28, CODE_thread_impl_threadx_55, CODE_thread_impl_threadx_76, CODE_thread_impl_zephyr_32, CODE_thread_impl_zephyr_46</td>
-            <td>TC_test_freertos_core_vApplicationMallocFailedHook, TC_MOCK_MUTEX_TRYLOCK, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait, TC_PAL_MUTEX_001, TC_test_threadx_core_7</td>
+            <td class="code-ref">CODE_thread_impl_freertos_86, CODE_thread_impl_posix_28, CODE_thread_impl_score_33, CODE_thread_impl_threadx_55, CODE_thread_impl_threadx_76, CODE_thread_impl_zephyr_32, CODE_thread_impl_zephyr_46</td>
+            <td>TC_test_freertos_core_vApplicationMallocFailedHook, TC_MOCK_MUTEX_TRYLOCK, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_score_mock_started, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait, TC_PAL_MUTEX_001, TC_test_threadx_core_7</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
             <td>REQ_PAL_MUTEX_UNLOCK</td>
             <td>PAL Mutex Unlock</td>
             <td>REQ_ARCH_001</td>
-            <td class="code-ref">CODE_thread_impl_freertos_80, CODE_thread_impl_posix_28, CODE_thread_impl_threadx_55, CODE_thread_impl_threadx_71, CODE_thread_impl_zephyr_32, CODE_thread_impl_zephyr_44</td>
-            <td>TC_test_freertos_core_vApplicationMallocFailedHook, TC_MOCK_MUTEX_UNLOCK, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait, TC_PAL_MUTEX_001, TC_test_threadx_core_7</td>
+            <td class="code-ref">CODE_thread_impl_freertos_80, CODE_thread_impl_posix_28, CODE_thread_impl_score_33, CODE_thread_impl_threadx_55, CODE_thread_impl_threadx_71, CODE_thread_impl_zephyr_32, CODE_thread_impl_zephyr_44</td>
+            <td>TC_test_freertos_core_vApplicationMallocFailedHook, TC_MOCK_MUTEX_UNLOCK, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_score_mock_started, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait, TC_PAL_MUTEX_001, TC_test_threadx_core_7</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
@@ -1727,30 +1727,30 @@
             <td>Error - Mutex Double Unlock</td>
             <td>-</td>
             <td class="code-ref">CODE_thread_impl_freertos_80, CODE_thread_impl_threadx_55, CODE_thread_impl_threadx_71, CODE_thread_impl_zephyr_32, CODE_thread_impl_zephyr_44</td>
-            <td>TC_MOCK_MUTEX_DOUBLE_UNLOCK, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait, TC_PAL_MUTEX_002</td>
+            <td>TC_MOCK_MUTEX_DOUBLE_UNLOCK, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_score_mock_started, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait, TC_PAL_MUTEX_002</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
             <td>REQ_PAL_NET_BLOCK</td>
             <td>PAL Socket Set Blocking</td>
             <td>REQ_ARCH_001</td>
-            <td class="code-ref">CODE_net_impl_posix_57</td>
-            <td>TC_test_platform_threading_wait</td>
+            <td class="code-ref">CODE_net_impl_posix_57, CODE_net_impl_score_162</td>
+            <td>TC_SCORE_CLOSE_NONBLOCK, TC_test_platform_threading_wait</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
             <td>REQ_PAL_NET_CLOSE</td>
             <td>PAL Socket Close</td>
             <td>REQ_ARCH_001</td>
-            <td class="code-ref">CODE_net_impl_posix_35</td>
-            <td>TC_test_platform_threading_wait, TC_PAL_NET_002</td>
+            <td class="code-ref">CODE_net_impl_posix_35, CODE_net_impl_score_128</td>
+            <td>TC_SCORE_CLOSE_NONBLOCK, TC_test_platform_threading_wait, TC_PAL_NET_002</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
             <td>REQ_PAL_NET_MODE_E01</td>
             <td>Error - Socket Mode Change Failure</td>
             <td>-</td>
-            <td class="code-ref">CODE_net_impl_posix_45, CODE_net_impl_posix_57</td>
+            <td class="code-ref">CODE_net_impl_posix_45, CODE_net_impl_posix_57, CODE_net_impl_score_143, CODE_net_impl_score_162</td>
             <td>TC_test_platform_threading_wait, TC_PAL_NET_001</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -1758,16 +1758,16 @@
             <td>REQ_PAL_NET_NONBLOCK</td>
             <td>PAL Socket Set Non-Blocking</td>
             <td>REQ_ARCH_001</td>
-            <td class="code-ref">CODE_net_impl_posix_45</td>
-            <td>TC_test_platform_threading_wait, TC_PAL_NET_002</td>
+            <td class="code-ref">CODE_net_impl_posix_45, CODE_net_impl_score_143</td>
+            <td>TC_SCORE_CLOSE_NONBLOCK, TC_test_platform_threading_wait, TC_PAL_NET_002</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
             <td>REQ_PAL_NET_SHUTDOWN</td>
             <td>PAL Socket Shutdown</td>
             <td>REQ_ARCH_001</td>
-            <td class="code-ref">CODE_net_impl_posix_40</td>
-            <td>TC_test_platform_threading_wait</td>
+            <td class="code-ref">CODE_net_impl_posix_40, CODE_net_impl_score_138</td>
+            <td>TC_SCORE_HOST_CALLS, TC_test_platform_threading_wait</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
@@ -1782,16 +1782,16 @@
             <td>REQ_PAL_SLEEP_DURATION</td>
             <td>PAL sleep_for Minimum Duration</td>
             <td>REQ_ARCH_001</td>
-            <td class="code-ref">CODE_thread_impl_freertos_254, CODE_thread_impl_posix_95, CODE_thread_impl_threadx_291, CODE_thread_impl_zephyr_151</td>
-            <td>TC_test_freertos_core_vApplicationMallocFailedHook, TC_MOCK_SLEEP_DURATION, TC_FREERTOS_SLEEP_SUBTICK, TC_FREERTOS_SLEEP_CEILING, TC_FREERTOS_SLEEP_FRACTIONAL_MILLISECOND, TC_FREERTOS_SLEEP_CHUNKS, TC_FREERTOS_SLEEP_CHUNK_ROUNDING, TC_FREERTOS_SLEEP_ARITHMETIC, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait, TC_PAL_SLEEP_001, TC_test_threadx_core_7</td>
+            <td class="code-ref">CODE_thread_impl_freertos_254, CODE_thread_impl_posix_95, CODE_thread_impl_score_100, CODE_thread_impl_threadx_291, CODE_thread_impl_zephyr_151</td>
+            <td>TC_test_freertos_core_vApplicationMallocFailedHook, TC_MOCK_SLEEP_DURATION, TC_FREERTOS_SLEEP_SUBTICK, TC_FREERTOS_SLEEP_CEILING, TC_FREERTOS_SLEEP_FRACTIONAL_MILLISECOND, TC_FREERTOS_SLEEP_CHUNKS, TC_FREERTOS_SLEEP_CHUNK_ROUNDING, TC_FREERTOS_SLEEP_ARITHMETIC, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_score_mock_started, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait, TC_PAL_SLEEP_001, TC_test_threadx_core_7</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
             <td>REQ_PAL_SLEEP_ZERO</td>
             <td>PAL sleep_for Zero Duration</td>
             <td>REQ_ARCH_001</td>
-            <td class="code-ref">CODE_thread_impl_freertos_254, CODE_thread_impl_posix_95, CODE_thread_impl_threadx_291, CODE_thread_impl_zephyr_151</td>
-            <td>TC_test_freertos_core_vApplicationMallocFailedHook, TC_MOCK_SLEEP_ZERO, TC_FREERTOS_SLEEP_SUBTICK, TC_FREERTOS_SLEEP_FRACTIONAL_MILLISECOND, TC_FREERTOS_SLEEP_CHUNK_ROUNDING, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait, TC_PAL_SLEEP_002, TC_test_threadx_core_7</td>
+            <td class="code-ref">CODE_thread_impl_freertos_254, CODE_thread_impl_posix_95, CODE_thread_impl_score_100, CODE_thread_impl_threadx_291, CODE_thread_impl_zephyr_151</td>
+            <td>TC_test_freertos_core_vApplicationMallocFailedHook, TC_MOCK_SLEEP_ZERO, TC_FREERTOS_SLEEP_SUBTICK, TC_FREERTOS_SLEEP_FRACTIONAL_MILLISECOND, TC_FREERTOS_SLEEP_CHUNK_ROUNDING, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_score_mock_started, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait, TC_PAL_SLEEP_002, TC_test_threadx_core_7</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
@@ -1806,31 +1806,31 @@
             <td>REQ_PAL_THREAD_CREATE</td>
             <td>PAL Thread Creation</td>
             <td>REQ_ARCH_001</td>
-            <td class="code-ref">CODE_thread_impl_freertos_147, CODE_thread_impl_freertos_152, CODE_thread_impl_posix_34, CODE_thread_impl_posix_39, CODE_thread_impl_threadx_132, CODE_thread_impl_threadx_137, CODE_thread_impl_win32_28, CODE_thread_impl_win32_33, CODE_thread_impl_zephyr_87, CODE_thread_impl_zephyr_92</td>
-            <td>TC_test_freertos_core_vApplicationMallocFailedHook, TC_MOCK_THREAD_CREATE, TC_MOCK_THREAD_WITH_ARGS, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait, TC_PAL_THREAD_001, TC_PAL_THREAD_002, TC_test_threadx_core_7</td>
+            <td class="code-ref">CODE_thread_impl_freertos_147, CODE_thread_impl_freertos_152, CODE_thread_impl_posix_34, CODE_thread_impl_posix_39, CODE_thread_impl_score_39, CODE_thread_impl_score_44, CODE_thread_impl_threadx_132, CODE_thread_impl_threadx_137, CODE_thread_impl_win32_28, CODE_thread_impl_win32_33, CODE_thread_impl_zephyr_87, CODE_thread_impl_zephyr_92</td>
+            <td>TC_test_freertos_core_vApplicationMallocFailedHook, TC_MOCK_THREAD_CREATE, TC_MOCK_THREAD_WITH_ARGS, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_score_mock_started, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait, TC_PAL_THREAD_001, TC_PAL_THREAD_002, TC_test_threadx_core_7</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
             <td>REQ_PAL_THREAD_CREATE_E01</td>
             <td>Error - Thread Creation Failure</td>
             <td>-</td>
-            <td class="code-ref">CODE_thread_impl_freertos_147, CODE_thread_impl_freertos_152, CODE_thread_impl_posix_34, CODE_thread_impl_posix_39, CODE_thread_impl_threadx_132, CODE_thread_impl_threadx_137, CODE_thread_impl_win32_28, CODE_thread_impl_win32_33, CODE_thread_impl_zephyr_87, CODE_thread_impl_zephyr_92</td>
-            <td>TC_test_platform_threading_wait</td>
+            <td class="code-ref">CODE_thread_impl_freertos_147, CODE_thread_impl_freertos_152, CODE_thread_impl_posix_34, CODE_thread_impl_posix_39, CODE_thread_impl_score_39, CODE_thread_impl_score_44, CODE_thread_impl_threadx_132, CODE_thread_impl_threadx_137, CODE_thread_impl_win32_28, CODE_thread_impl_win32_33, CODE_thread_impl_zephyr_87, CODE_thread_impl_zephyr_92</td>
+            <td>TC_SCORE_THREAD_CREATE_FAIL, TC_test_platform_threading_wait</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
             <td>REQ_PAL_THREAD_DTOR_E01</td>
             <td>Error - Thread Destructor Without Join</td>
             <td>-</td>
-            <td class="code-ref">CODE_thread_impl_freertos_147, CODE_thread_impl_freertos_177, CODE_thread_impl_posix_34, CODE_thread_impl_posix_56, CODE_thread_impl_threadx_132, CODE_thread_impl_threadx_172, CODE_thread_impl_win32_28, CODE_thread_impl_win32_44, CODE_thread_impl_zephyr_87, CODE_thread_impl_zephyr_107</td>
-            <td>TC_MOCK_THREAD_DTOR, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait, TC_PAL_THREAD_003</td>
+            <td class="code-ref">CODE_thread_impl_freertos_147, CODE_thread_impl_freertos_177, CODE_thread_impl_posix_34, CODE_thread_impl_posix_56, CODE_thread_impl_score_39, CODE_thread_impl_score_61, CODE_thread_impl_threadx_132, CODE_thread_impl_threadx_172, CODE_thread_impl_win32_28, CODE_thread_impl_win32_44, CODE_thread_impl_zephyr_87, CODE_thread_impl_zephyr_107</td>
+            <td>TC_MOCK_THREAD_DTOR, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_score_mock_started, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait, TC_PAL_THREAD_003</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
             <td>REQ_PAL_THREAD_ID</td>
             <td>PAL Current Thread Identity</td>
             <td>REQ_ARCH_002</td>
-            <td class="code-ref">CODE_thread_impl_freertos_276, CODE_thread_impl_posix_98, CODE_thread_impl_threadx_302, CODE_thread_impl_win32_80, CODE_thread_impl_zephyr_163</td>
+            <td class="code-ref">CODE_thread_impl_freertos_276, CODE_thread_impl_posix_98, CODE_thread_impl_score_103, CODE_thread_impl_threadx_302, CODE_thread_impl_win32_80, CODE_thread_impl_zephyr_163</td>
             <td>TC_MOCK_THREAD_ID</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -1838,24 +1838,24 @@
             <td>REQ_PAL_THREAD_JOIN</td>
             <td>PAL Thread Join</td>
             <td>REQ_ARCH_001</td>
-            <td class="code-ref">CODE_thread_impl_freertos_147, CODE_thread_impl_freertos_194, CODE_thread_impl_posix_34, CODE_thread_impl_posix_73, CODE_thread_impl_threadx_132, CODE_thread_impl_threadx_190, CODE_thread_impl_win32_28, CODE_thread_impl_win32_57, CODE_thread_impl_zephyr_87, CODE_thread_impl_zephyr_122</td>
-            <td>TC_test_freertos_core_vApplicationMallocFailedHook, TC_MOCK_THREAD_JOIN_FAST, TC_MOCK_THREAD_JOIN, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait, TC_PAL_THREAD_001, TC_test_threadx_core_7</td>
+            <td class="code-ref">CODE_thread_impl_freertos_147, CODE_thread_impl_freertos_194, CODE_thread_impl_posix_34, CODE_thread_impl_posix_73, CODE_thread_impl_score_39, CODE_thread_impl_score_78, CODE_thread_impl_threadx_132, CODE_thread_impl_threadx_190, CODE_thread_impl_win32_28, CODE_thread_impl_win32_57, CODE_thread_impl_zephyr_87, CODE_thread_impl_zephyr_122</td>
+            <td>TC_test_freertos_core_vApplicationMallocFailedHook, TC_MOCK_THREAD_JOIN_FAST, TC_MOCK_THREAD_JOIN, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_score_mock_started, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait, TC_PAL_THREAD_001, TC_test_threadx_core_7</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
             <td>REQ_PAL_THREAD_JOINABLE</td>
             <td>PAL Thread Joinable Query</td>
             <td>REQ_ARCH_001</td>
-            <td class="code-ref">CODE_thread_impl_freertos_147, CODE_thread_impl_freertos_188, CODE_thread_impl_posix_34, CODE_thread_impl_posix_67, CODE_thread_impl_threadx_132, CODE_thread_impl_threadx_184, CODE_thread_impl_win32_28, CODE_thread_impl_win32_54, CODE_thread_impl_zephyr_87, CODE_thread_impl_zephyr_116</td>
-            <td>TC_test_freertos_core_vApplicationMallocFailedHook, TC_MOCK_THREAD_JOINABLE, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait, TC_test_threadx_core_7</td>
+            <td class="code-ref">CODE_thread_impl_freertos_147, CODE_thread_impl_freertos_188, CODE_thread_impl_posix_34, CODE_thread_impl_posix_67, CODE_thread_impl_score_39, CODE_thread_impl_score_72, CODE_thread_impl_threadx_132, CODE_thread_impl_threadx_184, CODE_thread_impl_win32_28, CODE_thread_impl_win32_54, CODE_thread_impl_zephyr_87, CODE_thread_impl_zephyr_116</td>
+            <td>TC_test_freertos_core_vApplicationMallocFailedHook, TC_MOCK_THREAD_JOINABLE, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_score_mock_started, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait, TC_test_threadx_core_7</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
             <td>REQ_PAL_THREAD_NONCOPY</td>
             <td>PAL Thread Non-Copyable</td>
             <td>REQ_ARCH_001</td>
-            <td class="code-ref">CODE_thread_impl_freertos_147, CODE_thread_impl_posix_34, CODE_thread_impl_threadx_132, CODE_thread_impl_win32_28, CODE_thread_impl_zephyr_87</td>
-            <td>TC_MOCK_THREAD_NONCOPY, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait</td>
+            <td class="code-ref">CODE_thread_impl_freertos_147, CODE_thread_impl_posix_34, CODE_thread_impl_score_39, CODE_thread_impl_threadx_132, CODE_thread_impl_win32_28, CODE_thread_impl_zephyr_87</td>
+            <td>TC_MOCK_THREAD_NONCOPY, TC_test_pal_freertos_mock_allocate_message, TC_test_pal_score_mock_started, TC_test_pal_static_alloc_mock_allocate_message, TC_test_pal_threadx_mock_allocate_message, TC_test_pal_zephyr_mock_allocate_message, TC_test_platform_threading_wait</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
@@ -1928,6 +1928,46 @@
             <td>REQ_PAL_BYTE_HTONS, REQ_PAL_BYTE_NTOHS, REQ_PAL_BYTE_HTONL, REQ_PAL_BYTE_NTOHL</td>
             <td class="code-ref">CODE_byteorder_impl_posix_16</td>
             <td>TC_test_platform_threading_wait, TC_PAL_BYTEORDER_001</td>
+            <td><span class="status-ok">✓ Complete</span></td>
+        </tr>
+        <tr>
+            <td>REQ_PLATFORM_SCORE_001</td>
+            <td>S-CORE / baselibs Threading Backend</td>
+            <td>REQ_PAL_MUTEX_LOCK, REQ_PAL_MUTEX_UNLOCK, REQ_PAL_MUTEX_TRYLOCK, REQ_PAL_CV_WAIT, REQ_PAL_CV_WAIT_PRED, REQ_PAL_CV_NOTIFY_ONE, REQ_PAL_CV_NOTIFY_ALL, REQ_PAL_CV_OWNERSHIP, REQ_PAL_THREAD_CREATE, REQ_PAL_THREAD_JOINABLE, REQ_PAL_THREAD_JOIN, REQ_PAL_LOCK_ACQUIRE, REQ_PAL_LOCK_RELEASE, REQ_PAL_SLEEP_DURATION, REQ_PAL_SLEEP_ZERO</td>
+            <td class="code-ref">CODE_thread_impl_score_10, CODE_thread_impl_score_33</td>
+            <td>TC_test_pal_score_mock_started, TC_SCORE_THREAD_CREATE_FAIL</td>
+            <td><span class="status-ok">✓ Complete</span></td>
+        </tr>
+        <tr>
+            <td>REQ_PLATFORM_SCORE_002</td>
+            <td>S-CORE / baselibs Memory Backend</td>
+            <td>REQ_PAL_MEM_ALLOC, REQ_PAL_MEM_INDEPENDENT</td>
+            <td class="code-ref">CODE_memory_impl_score_16</td>
+            <td>TC_test_pal_score_mock_started</td>
+            <td><span class="status-ok">✓ Complete</span></td>
+        </tr>
+        <tr>
+            <td>REQ_PLATFORM_SCORE_003</td>
+            <td>S-CORE / baselibs Networking Backend</td>
+            <td>REQ_PAL_NET_CLOSE, REQ_PAL_NET_SHUTDOWN, REQ_PAL_NET_NONBLOCK, REQ_PAL_NET_BLOCK</td>
+            <td class="code-ref">CODE_net_impl_score_128, CODE_net_impl_score_266, CODE_net_impl_score_291, CODE_net_impl_score_336</td>
+            <td>TC_test_pal_score_mock_started, TC_SCORE_SENDTO_DEST, TC_SCORE_SENDTO_ERRNO, TC_SCORE_RECVMSG_DEST, TC_SCORE_RECVMSG_ERRNO, TC_SCORE_SETSOCKOPT, TC_SCORE_HOST_CALLS, TC_SCORE_CLOSE_NONBLOCK</td>
+            <td><span class="status-ok">✓ Complete</span></td>
+        </tr>
+        <tr>
+            <td>REQ_PLATFORM_SCORE_004</td>
+            <td>S-CORE / baselibs Byte-Order Backend</td>
+            <td>REQ_PAL_BYTE_HTONS, REQ_PAL_BYTE_NTOHS, REQ_PAL_BYTE_HTONL, REQ_PAL_BYTE_NTOHL</td>
+            <td class="code-ref">CODE_byteorder_impl_score_51</td>
+            <td>TC_test_pal_score_mock_started, TC_SCORE_BYTE_ROUNDTRIP</td>
+            <td><span class="status-ok">✓ Complete</span></td>
+        </tr>
+        <tr>
+            <td>REQ_PLATFORM_SCORE_005</td>
+            <td>S-CORE / baselibs Build Selection</td>
+            <td>REQ_PLATFORM_ARCH_001</td>
+            <td class="code-ref">CODE_thread_impl_score_10</td>
+            <td>TC_test_pal_score_mock_started, TC_SCORE_BUILD_BACKEND</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
@@ -5719,6 +5759,30 @@
             <td>-</td>
         </tr>
         <tr>
+            <td>CODE_byteorder_impl_score_51</td>
+            <td class="code-ref">include/platform/score/byteorder_impl.h:51</td>
+            <td>REQ_PLATFORM_SCORE_004, REQ_PAL_BYTE_HTONS</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>CODE_byteorder_impl_score_53</td>
+            <td class="code-ref">include/platform/score/byteorder_impl.h:53</td>
+            <td>REQ_PAL_BYTE_NTOHS</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>CODE_byteorder_impl_score_55</td>
+            <td class="code-ref">include/platform/score/byteorder_impl.h:55</td>
+            <td>REQ_PAL_BYTE_HTONL</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>CODE_byteorder_impl_score_57</td>
+            <td class="code-ref">include/platform/score/byteorder_impl.h:57</td>
+            <td>REQ_PAL_BYTE_NTOHL</td>
+            <td>-</td>
+        </tr>
+        <tr>
             <td>CODE_byteorder_impl_win32_12</td>
             <td class="code-ref">include/platform/win32/byteorder_impl.h:12</td>
             <td>REQ_PLATFORM_WIN32_004</td>
@@ -6109,6 +6173,12 @@
             <td>-</td>
         </tr>
         <tr>
+            <td>CODE_memory_impl_score_16</td>
+            <td class="code-ref">include/platform/score/memory_impl.h:16</td>
+            <td>REQ_PLATFORM_SCORE_002, REQ_PAL_MEM_ALLOC, REQ_PAL_MEM_INDEPENDENT</td>
+            <td>-</td>
+        </tr>
+        <tr>
             <td>CODE_memory_impl_static_17</td>
             <td class="code-ref">include/platform/static/memory_impl.h:17</td>
             <td>REQ_PLATFORM_STATIC_002, REQ_PAL_MEM_ALLOC</td>
@@ -6328,6 +6398,48 @@
             <td>CODE_net_impl_posix_57</td>
             <td class="code-ref">include/platform/posix/net_impl.h:57</td>
             <td>REQ_PAL_NET_BLOCK, REQ_PAL_NET_MODE_E01</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>CODE_net_impl_score_128</td>
+            <td class="code-ref">include/platform/score/net_impl.h:128</td>
+            <td>REQ_PLATFORM_SCORE_003, REQ_PAL_NET_CLOSE</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>CODE_net_impl_score_138</td>
+            <td class="code-ref">include/platform/score/net_impl.h:138</td>
+            <td>REQ_PAL_NET_SHUTDOWN</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>CODE_net_impl_score_143</td>
+            <td class="code-ref">include/platform/score/net_impl.h:143</td>
+            <td>REQ_PAL_NET_NONBLOCK, REQ_PAL_NET_MODE_E01</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>CODE_net_impl_score_162</td>
+            <td class="code-ref">include/platform/score/net_impl.h:162</td>
+            <td>REQ_PAL_NET_BLOCK, REQ_PAL_NET_MODE_E01</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>CODE_net_impl_score_266</td>
+            <td class="code-ref">include/platform/score/net_impl.h:266</td>
+            <td>REQ_PLATFORM_SCORE_003</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>CODE_net_impl_score_291</td>
+            <td class="code-ref">include/platform/score/net_impl.h:291</td>
+            <td>REQ_PLATFORM_SCORE_003</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>CODE_net_impl_score_336</td>
+            <td class="code-ref">include/platform/score/net_impl.h:336</td>
+            <td>REQ_PLATFORM_SCORE_003</td>
             <td>-</td>
         </tr>
         <tr>
@@ -7696,6 +7808,60 @@
             <td>CODE_thread_impl_posix_98</td>
             <td class="code-ref">include/platform/posix/thread_impl.h:98</td>
             <td>REQ_PAL_THREAD_ID</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>CODE_thread_impl_score_10</td>
+            <td class="code-ref">include/platform/score/thread_impl.h:10</td>
+            <td>REQ_PLATFORM_SCORE_001, REQ_PLATFORM_SCORE_005</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>CODE_thread_impl_score_100</td>
+            <td class="code-ref">include/platform/score/thread_impl.h:100</td>
+            <td>REQ_PAL_SLEEP_DURATION, REQ_PAL_SLEEP_ZERO</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>CODE_thread_impl_score_103</td>
+            <td class="code-ref">include/platform/score/thread_impl.h:103</td>
+            <td>REQ_PAL_THREAD_ID</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>CODE_thread_impl_score_33</td>
+            <td class="code-ref">include/platform/score/thread_impl.h:33</td>
+            <td>REQ_PLATFORM_SCORE_001, REQ_PAL_MUTEX_LOCK, REQ_PAL_MUTEX_UNLOCK, REQ_PAL_MUTEX_TRYLOCK, REQ_PAL_MUTEX_NONCOPY</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>CODE_thread_impl_score_39</td>
+            <td class="code-ref">include/platform/score/thread_impl.h:39</td>
+            <td>REQ_PAL_THREAD_CREATE, REQ_PAL_THREAD_JOINABLE, REQ_PAL_THREAD_JOIN, REQ_PAL_THREAD_NONCOPY, REQ_PAL_THREAD_CREATE_E01, REQ_PAL_THREAD_DTOR_E01</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>CODE_thread_impl_score_44</td>
+            <td class="code-ref">include/platform/score/thread_impl.h:44</td>
+            <td>REQ_PAL_THREAD_CREATE, REQ_PAL_THREAD_CREATE_E01</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>CODE_thread_impl_score_61</td>
+            <td class="code-ref">include/platform/score/thread_impl.h:61</td>
+            <td>REQ_PAL_THREAD_DTOR_E01</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>CODE_thread_impl_score_72</td>
+            <td class="code-ref">include/platform/score/thread_impl.h:72</td>
+            <td>REQ_PAL_THREAD_JOINABLE</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>CODE_thread_impl_score_78</td>
+            <td class="code-ref">include/platform/score/thread_impl.h:78</td>
+            <td>REQ_PAL_THREAD_JOIN</td>
             <td>-</td>
         </tr>
         <tr>
@@ -10181,6 +10347,66 @@
             <td>REQ_ARCH_003, REQ_MSG_118</td>
         </tr>
         <tr>
+            <td>TC_SCORE_BUILD_BACKEND</td>
+            <td>TEST (tests/test_pal_score_mock.cpp:48)</td>
+            <td class="code-ref">tests/test_pal_score_mock.cpp:48</td>
+            <td>REQ_PLATFORM_SCORE_005</td>
+        </tr>
+        <tr>
+            <td>TC_SCORE_BYTE_ROUNDTRIP</td>
+            <td>TEST (tests/test_pal_score_mock.cpp:226)</td>
+            <td class="code-ref">tests/test_pal_score_mock.cpp:226</td>
+            <td>REQ_PLATFORM_SCORE_004, REQ_PAL_BYTE_HTONS, REQ_PAL_BYTE_NTOHS, REQ_PAL_BYTE_HTONL, REQ_PAL_BYTE_NTOHL</td>
+        </tr>
+        <tr>
+            <td>TC_SCORE_CLOSE_NONBLOCK</td>
+            <td>TEST (tests/test_pal_score_mock.cpp:198)</td>
+            <td class="code-ref">tests/test_pal_score_mock.cpp:198</td>
+            <td>REQ_PLATFORM_SCORE_003, REQ_PAL_NET_CLOSE, REQ_PAL_NET_NONBLOCK, REQ_PAL_NET_BLOCK</td>
+        </tr>
+        <tr>
+            <td>TC_SCORE_HOST_CALLS</td>
+            <td>TEST (tests/test_pal_score_mock.cpp:156)</td>
+            <td class="code-ref">tests/test_pal_score_mock.cpp:156</td>
+            <td>REQ_PLATFORM_SCORE_003, REQ_PAL_NET_SHUTDOWN</td>
+        </tr>
+        <tr>
+            <td>TC_SCORE_RECVMSG_DEST</td>
+            <td>TEST (tests/test_pal_score_mock.cpp:97)</td>
+            <td class="code-ref">tests/test_pal_score_mock.cpp:97</td>
+            <td>REQ_PLATFORM_SCORE_003</td>
+        </tr>
+        <tr>
+            <td>TC_SCORE_RECVMSG_ERRNO</td>
+            <td>TEST (tests/test_pal_score_mock.cpp:122)</td>
+            <td class="code-ref">tests/test_pal_score_mock.cpp:122</td>
+            <td>REQ_PLATFORM_SCORE_003</td>
+        </tr>
+        <tr>
+            <td>TC_SCORE_SENDTO_DEST</td>
+            <td>TEST (tests/test_pal_score_mock.cpp:57)</td>
+            <td class="code-ref">tests/test_pal_score_mock.cpp:57</td>
+            <td>REQ_PLATFORM_SCORE_003</td>
+        </tr>
+        <tr>
+            <td>TC_SCORE_SENDTO_ERRNO</td>
+            <td>TEST (tests/test_pal_score_mock.cpp:80)</td>
+            <td class="code-ref">tests/test_pal_score_mock.cpp:80</td>
+            <td>REQ_PLATFORM_SCORE_003</td>
+        </tr>
+        <tr>
+            <td>TC_SCORE_SETSOCKOPT</td>
+            <td>TEST (tests/test_pal_score_mock.cpp:138)</td>
+            <td class="code-ref">tests/test_pal_score_mock.cpp:138</td>
+            <td>REQ_PLATFORM_SCORE_003</td>
+        </tr>
+        <tr>
+            <td>TC_SCORE_THREAD_CREATE_FAIL</td>
+            <td>TEST (tests/test_pal_score_mock.cpp:34)</td>
+            <td class="code-ref">tests/test_pal_score_mock.cpp:34</td>
+            <td>REQ_PLATFORM_SCORE_001, REQ_PAL_THREAD_CREATE_E01</td>
+        </tr>
+        <tr>
             <td>TC_SD_001</td>
             <td>TEST_F (tests/test_sd.cpp:102)</td>
             <td class="code-ref">tests/test_sd.cpp:102</td>
@@ -12171,6 +12397,12 @@
             <td>allocate_message (tests/test_pal_freertos_mock.cpp:7)</td>
             <td class="code-ref">tests/test_pal_freertos_mock.cpp:7</td>
             <td>REQ_PAL_MUTEX_LOCK, REQ_PAL_MUTEX_UNLOCK, REQ_PAL_MUTEX_TRYLOCK, REQ_PAL_MUTEX_NONCOPY, REQ_PAL_MUTEX_UNLOCK_E01, REQ_PAL_CV_WAIT, REQ_PAL_CV_WAIT_PRED, REQ_PAL_CV_NOTIFY_ONE, REQ_PAL_CV_NOTIFY_ALL, REQ_PAL_CV_OWNERSHIP, REQ_PAL_THREAD_CREATE, REQ_PAL_THREAD_JOINABLE, REQ_PAL_THREAD_JOIN, REQ_PAL_THREAD_NONCOPY, REQ_PAL_THREAD_DTOR_E01, REQ_PAL_LOCK_ACQUIRE, REQ_PAL_LOCK_RELEASE, REQ_PAL_LOCK_NONCOPY, REQ_PAL_SLEEP_DURATION, REQ_PAL_SLEEP_ZERO, REQ_PAL_MEM_ALLOC, REQ_PAL_MEM_INDEPENDENT, REQ_PLATFORM_FREERTOS_001, REQ_PLATFORM_FREERTOS_002</td>
+        </tr>
+        <tr>
+            <td>TC_test_pal_score_mock_started</td>
+            <td>started (tests/test_pal_score_mock.cpp:7)</td>
+            <td class="code-ref">tests/test_pal_score_mock.cpp:7</td>
+            <td>REQ_PAL_MUTEX_LOCK, REQ_PAL_MUTEX_UNLOCK, REQ_PAL_MUTEX_TRYLOCK, REQ_PAL_MUTEX_NONCOPY, REQ_PAL_MUTEX_UNLOCK_E01, REQ_PAL_CV_WAIT, REQ_PAL_CV_WAIT_PRED, REQ_PAL_CV_NOTIFY_ONE, REQ_PAL_CV_NOTIFY_ALL, REQ_PAL_CV_OWNERSHIP, REQ_PAL_THREAD_CREATE, REQ_PAL_THREAD_JOINABLE, REQ_PAL_THREAD_JOIN, REQ_PAL_THREAD_NONCOPY, REQ_PAL_THREAD_DTOR_E01, REQ_PAL_LOCK_ACQUIRE, REQ_PAL_LOCK_RELEASE, REQ_PAL_LOCK_NONCOPY, REQ_PAL_SLEEP_DURATION, REQ_PAL_SLEEP_ZERO, REQ_PAL_MEM_ALLOC, REQ_PAL_MEM_INDEPENDENT, REQ_PLATFORM_SCORE_001, REQ_PLATFORM_SCORE_002, REQ_PLATFORM_SCORE_003, REQ_PLATFORM_SCORE_004, REQ_PLATFORM_SCORE_005</td>
         </tr>
         <tr>
             <td>TC_test_pal_static_alloc_mock_allocate_message</td>

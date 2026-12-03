@@ -1,11 +1,11 @@
 # ASPICE Traceability Gap Analysis Report
 
-Generated: 2026-12-03 16:54:12
+Generated: 2026-12-03 19:38:07
 
 ## Summary
 
-- **Total Requirements**: 703
-- **Fully Traced (impl + tests)**: 650 (92.5%)
+- **Total Requirements**: 708
+- **Fully Traced (impl + tests)**: 655 (92.5%)
 - **Missing Implementation**: 53
 - **Missing Tests**: 1
 - **Missing Spec Links (all)**: 162
@@ -18,7 +18,7 @@ Generated: 2026-12-03 16:54:12
 | Architectural (derived) | 8 | 8 (100%) | 8 (100%) | 3 (38%) |
 | Error Handling (derived) | 156 | 135 (87%) | 156 (100%) | 10 (6%) |
 | Message Header | 94 | 89 (95%) | 94 (100%) | 92 (98%) |
-| Other | 93 | 92 (99%) | 92 (99%) | 89 (96%) |
+| Other | 98 | 97 (99%) | 97 (99%) | 94 (96%) |
 | Plugin (derived) | 5 | 5 (100%) | 5 (100%) | 3 (60%) |
 | Serialization | 75 | 53 (71%) | 75 (100%) | 75 (100%) |
 | Service Discovery | 173 | 170 (98%) | 173 (100%) | 173 (100%) |
@@ -32,7 +32,7 @@ an ID starting with `REQ_CAPI_` or `REQ_PAL_`; an ID ending with `_ATOM`; or one
 `REQ_E2E_RECEIVE_001`, `REQ_TRANSPORT_030`, `REQ_MSG_151` (local API contracts with no spec ID).
 `REQ_MSG_150` and `REQ_TRANSPORT_026` stay known-unlinked and are not exemptions.
 
-- **Spec-Derived Requirements**: 474
+- **Spec-Derived Requirements**: 479
 - **Implementation-Derived Requirements**: 229
 
 ### Priority Breakdown
@@ -41,14 +41,14 @@ an ID starting with `REQ_CAPI_` or `REQ_PAL_`; an ID ending with `_ATOM`; or one
 |----------|-------|-------------|--------|----------|
 | Critical | 32 | 32 | 32 | 100% |
 | High | 56 | 56 | 56 | 100% |
-| Medium | 431 | 399 | 430 | 93% |
+| Medium | 436 | 404 | 435 | 93% |
 | Low | 184 | 163 | 184 | 89% |
 
 ### Test Coverage Breakdown
 
 | Test Type | Count |
 |-----------|-------|
-| Unit Tests | 641 |
+| Unit Tests | 652 |
 | Integration Tests | 22 |
 | System Tests | 6 |
 

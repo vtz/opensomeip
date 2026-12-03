@@ -65,7 +65,7 @@ header selected at build time via CMake include-path configuration.</p>
 </section>
 <section id="pal-architecture">
 <h2>PAL Architecture<a class="headerlink" href="#pal-architecture" title="Link to this heading">¶</a></h2>
-<div class="need_container docutils container" id="SNCB-ede87d18">
+<div class="need_container docutils container" id="SNCB-e4245bd0">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PLATFORM_ARCH_001">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -77,7 +77,8 @@ header selected at build time via CMake include-path configuration.</p>
 <div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">implemented</span></span></div>
 <div class="line"><span class="needs_priority"><span class="needs_label">priority: </span><span class="needs_data">high</span></span></div>
 </span></span></div>
-<div class="line"><span></span></div>
+<div class="line"><span><div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_SCORE_005" title="REQ_PLATFORM_ARCH_001">REQ_PLATFORM_SCORE_005</a></span></span></div>
+</span></div>
 </div>
 </td>
 </tr>
@@ -105,7 +106,7 @@ the platform layer extensible for future backends.</p>
 <h2>PAL Interface Contracts<a class="headerlink" href="#pal-interface-contracts" title="Link to this heading">¶</a></h2>
 <section id="mutex-interface">
 <h3>Mutex Interface<a class="headerlink" href="#mutex-interface" title="Link to this heading">¶</a></h3>
-<div class="need_container docutils container" id="SNCB-4e079ddc">
+<div class="need_container docutils container" id="SNCB-29f91546">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_MUTEX_LOCK">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -118,7 +119,7 @@ the platform layer extensible for future backends.</p>
 <div class="line"><span class="needs_priority"><span class="needs_label">priority: </span><span class="needs_data">high</span></span></div>
 </span></span></div>
 <div class="line"><span><div class="line">satisfies: <span class="satisfies"><span><a class="reference internal" href="architecture.html#REQ_ARCH_001" title="REQ_PAL_MUTEX_LOCK">REQ_ARCH_001</a></span></span></div>
-<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_001" title="REQ_PAL_MUTEX_LOCK">REQ_PLATFORM_FREERTOS_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_001" title="REQ_PAL_MUTEX_LOCK">REQ_PLATFORM_POSIX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_001" title="REQ_PAL_MUTEX_LOCK">REQ_PLATFORM_THREADX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_001" title="REQ_PAL_MUTEX_LOCK">REQ_PLATFORM_WIN32_001</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_001" title="REQ_PAL_MUTEX_LOCK">REQ_PLATFORM_ZEPHYR_001</a></span></span></div>
+<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_001" title="REQ_PAL_MUTEX_LOCK">REQ_PLATFORM_FREERTOS_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_001" title="REQ_PAL_MUTEX_LOCK">REQ_PLATFORM_POSIX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_SCORE_001" title="REQ_PAL_MUTEX_LOCK">REQ_PLATFORM_SCORE_001</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_001" title="REQ_PAL_MUTEX_LOCK">REQ_PLATFORM_THREADX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_001" title="REQ_PAL_MUTEX_LOCK">REQ_PLATFORM_WIN32_001</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_001" title="REQ_PAL_MUTEX_LOCK">REQ_PLATFORM_ZEPHYR_001</a></span></span></div>
 </span></div>
 </div>
 </td>
@@ -137,7 +138,7 @@ primitive used by SD, TP, and transport layers.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-afed1e61">
+<div class="need_container docutils container" id="SNCB-1daaada6">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_MUTEX_UNLOCK">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -150,7 +151,7 @@ primitive used by SD, TP, and transport layers.</p>
 <div class="line"><span class="needs_priority"><span class="needs_label">priority: </span><span class="needs_data">high</span></span></div>
 </span></span></div>
 <div class="line"><span><div class="line">satisfies: <span class="satisfies"><span><a class="reference internal" href="architecture.html#REQ_ARCH_001" title="REQ_PAL_MUTEX_UNLOCK">REQ_ARCH_001</a></span></span></div>
-<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_001" title="REQ_PAL_MUTEX_UNLOCK">REQ_PLATFORM_FREERTOS_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_001" title="REQ_PAL_MUTEX_UNLOCK">REQ_PLATFORM_POSIX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_001" title="REQ_PAL_MUTEX_UNLOCK">REQ_PLATFORM_THREADX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_001" title="REQ_PAL_MUTEX_UNLOCK">REQ_PLATFORM_WIN32_001</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_001" title="REQ_PAL_MUTEX_UNLOCK">REQ_PLATFORM_ZEPHYR_001</a></span></span></div>
+<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_001" title="REQ_PAL_MUTEX_UNLOCK">REQ_PLATFORM_FREERTOS_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_001" title="REQ_PAL_MUTEX_UNLOCK">REQ_PLATFORM_POSIX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_SCORE_001" title="REQ_PAL_MUTEX_UNLOCK">REQ_PLATFORM_SCORE_001</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_001" title="REQ_PAL_MUTEX_UNLOCK">REQ_PLATFORM_THREADX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_001" title="REQ_PAL_MUTEX_UNLOCK">REQ_PLATFORM_WIN32_001</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_001" title="REQ_PAL_MUTEX_UNLOCK">REQ_PLATFORM_ZEPHYR_001</a></span></span></div>
 </span></div>
 </div>
 </td>
@@ -167,7 +168,7 @@ allowing other threads blocked on <code class="docutils literal notranslate"><sp
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-8ff5cf76">
+<div class="need_container docutils container" id="SNCB-7a73ca48">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_MUTEX_TRYLOCK">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -180,7 +181,7 @@ allowing other threads blocked on <code class="docutils literal notranslate"><sp
 <div class="line"><span class="needs_priority"><span class="needs_label">priority: </span><span class="needs_data">high</span></span></div>
 </span></span></div>
 <div class="line"><span><div class="line">satisfies: <span class="satisfies"><span><a class="reference internal" href="architecture.html#REQ_ARCH_001" title="REQ_PAL_MUTEX_TRYLOCK">REQ_ARCH_001</a></span></span></div>
-<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_001" title="REQ_PAL_MUTEX_TRYLOCK">REQ_PLATFORM_FREERTOS_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_001" title="REQ_PAL_MUTEX_TRYLOCK">REQ_PLATFORM_POSIX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_001" title="REQ_PAL_MUTEX_TRYLOCK">REQ_PLATFORM_THREADX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_001" title="REQ_PAL_MUTEX_TRYLOCK">REQ_PLATFORM_WIN32_001</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_001" title="REQ_PAL_MUTEX_TRYLOCK">REQ_PLATFORM_ZEPHYR_001</a></span></span></div>
+<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_001" title="REQ_PAL_MUTEX_TRYLOCK">REQ_PLATFORM_FREERTOS_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_001" title="REQ_PAL_MUTEX_TRYLOCK">REQ_PLATFORM_POSIX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_SCORE_001" title="REQ_PAL_MUTEX_TRYLOCK">REQ_PLATFORM_SCORE_001</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_001" title="REQ_PAL_MUTEX_TRYLOCK">REQ_PLATFORM_THREADX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_001" title="REQ_PAL_MUTEX_TRYLOCK">REQ_PLATFORM_WIN32_001</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_001" title="REQ_PAL_MUTEX_TRYLOCK">REQ_PLATFORM_ZEPHYR_001</a></span></span></div>
 </span></div>
 </div>
 </td>
@@ -199,7 +200,7 @@ patterns and diagnostic probes.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-2fc02b9e">
+<div class="need_container docutils container" id="SNCB-4b4b17c2">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_MUTEX_NONCOPY">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -227,7 +228,7 @@ would create dangling or aliased handles.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-10651355">
+<div class="need_container docutils container" id="SNCB-87a374a0">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_MUTEX_UNLOCK_E01">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -259,7 +260,7 @@ xSemaphoreGive returns pdFAIL; Zephyr: k_mutex_unlock returns -EPERM).</p>
 </section>
 <section id="conditionvariable-interface">
 <h3>ConditionVariable Interface<a class="headerlink" href="#conditionvariable-interface" title="Link to this heading">¶</a></h3>
-<div class="need_container docutils container" id="SNCB-f45fc981">
+<div class="need_container docutils container" id="SNCB-2c7fa2c4">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_CV_WAIT">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -272,7 +273,7 @@ xSemaphoreGive returns pdFAIL; Zephyr: k_mutex_unlock returns -EPERM).</p>
 <div class="line"><span class="needs_priority"><span class="needs_label">priority: </span><span class="needs_data">high</span></span></div>
 </span></span></div>
 <div class="line"><span><div class="line">satisfies: <span class="satisfies"><span><a class="reference internal" href="architecture.html#REQ_ARCH_001" title="REQ_PAL_CV_WAIT">REQ_ARCH_001</a></span></span></div>
-<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_001" title="REQ_PAL_CV_WAIT">REQ_PLATFORM_FREERTOS_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_001" title="REQ_PAL_CV_WAIT">REQ_PLATFORM_POSIX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_001" title="REQ_PAL_CV_WAIT">REQ_PLATFORM_THREADX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_001" title="REQ_PAL_CV_WAIT">REQ_PLATFORM_WIN32_001</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_001" title="REQ_PAL_CV_WAIT">REQ_PLATFORM_ZEPHYR_001</a></span></span></div>
+<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_001" title="REQ_PAL_CV_WAIT">REQ_PLATFORM_FREERTOS_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_001" title="REQ_PAL_CV_WAIT">REQ_PLATFORM_POSIX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_SCORE_001" title="REQ_PAL_CV_WAIT">REQ_PLATFORM_SCORE_001</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_001" title="REQ_PAL_CV_WAIT">REQ_PLATFORM_THREADX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_001" title="REQ_PAL_CV_WAIT">REQ_PLATFORM_WIN32_001</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_001" title="REQ_PAL_CV_WAIT">REQ_PLATFORM_ZEPHYR_001</a></span></span></div>
 </span></div>
 </div>
 </td>
@@ -290,7 +291,7 @@ for producer/consumer patterns in SD and event delivery.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-4de254c2">
+<div class="need_container docutils container" id="SNCB-389faa3d">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_CV_WAIT_PRED">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -303,7 +304,7 @@ for producer/consumer patterns in SD and event delivery.</p>
 <div class="line"><span class="needs_priority"><span class="needs_label">priority: </span><span class="needs_data">high</span></span></div>
 </span></span></div>
 <div class="line"><span><div class="line">satisfies: <span class="satisfies"><span><a class="reference internal" href="architecture.html#REQ_ARCH_001" title="REQ_PAL_CV_WAIT_PRED">REQ_ARCH_001</a></span></span></div>
-<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_001" title="REQ_PAL_CV_WAIT_PRED">REQ_PLATFORM_FREERTOS_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_001" title="REQ_PAL_CV_WAIT_PRED">REQ_PLATFORM_POSIX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_001" title="REQ_PAL_CV_WAIT_PRED">REQ_PLATFORM_THREADX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_001" title="REQ_PAL_CV_WAIT_PRED">REQ_PLATFORM_WIN32_001</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_001" title="REQ_PAL_CV_WAIT_PRED">REQ_PLATFORM_ZEPHYR_001</a></span></span></div>
+<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_001" title="REQ_PAL_CV_WAIT_PRED">REQ_PLATFORM_FREERTOS_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_001" title="REQ_PAL_CV_WAIT_PRED">REQ_PLATFORM_POSIX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_SCORE_001" title="REQ_PAL_CV_WAIT_PRED">REQ_PLATFORM_SCORE_001</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_001" title="REQ_PAL_CV_WAIT_PRED">REQ_PLATFORM_THREADX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_001" title="REQ_PAL_CV_WAIT_PRED">REQ_PLATFORM_WIN32_001</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_001" title="REQ_PAL_CV_WAIT_PRED">REQ_PLATFORM_ZEPHYR_001</a></span></span></div>
 </span></div>
 </div>
 </td>
@@ -321,7 +322,7 @@ the API level.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-75e7bedd">
+<div class="need_container docutils container" id="SNCB-f6deeb24">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_CV_NOTIFY_ONE">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -334,7 +335,7 @@ the API level.</p>
 <div class="line"><span class="needs_priority"><span class="needs_label">priority: </span><span class="needs_data">high</span></span></div>
 </span></span></div>
 <div class="line"><span><div class="line">satisfies: <span class="satisfies"><span><a class="reference internal" href="architecture.html#REQ_ARCH_001" title="REQ_PAL_CV_NOTIFY_ONE">REQ_ARCH_001</a></span></span></div>
-<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_001" title="REQ_PAL_CV_NOTIFY_ONE">REQ_PLATFORM_FREERTOS_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_001" title="REQ_PAL_CV_NOTIFY_ONE">REQ_PLATFORM_POSIX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_001" title="REQ_PAL_CV_NOTIFY_ONE">REQ_PLATFORM_THREADX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_001" title="REQ_PAL_CV_NOTIFY_ONE">REQ_PLATFORM_WIN32_001</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_001" title="REQ_PAL_CV_NOTIFY_ONE">REQ_PLATFORM_ZEPHYR_001</a></span></span></div>
+<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_001" title="REQ_PAL_CV_NOTIFY_ONE">REQ_PLATFORM_FREERTOS_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_001" title="REQ_PAL_CV_NOTIFY_ONE">REQ_PLATFORM_POSIX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_SCORE_001" title="REQ_PAL_CV_NOTIFY_ONE">REQ_PLATFORM_SCORE_001</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_001" title="REQ_PAL_CV_NOTIFY_ONE">REQ_PLATFORM_THREADX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_001" title="REQ_PAL_CV_NOTIFY_ONE">REQ_PLATFORM_WIN32_001</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_001" title="REQ_PAL_CV_NOTIFY_ONE">REQ_PLATFORM_ZEPHYR_001</a></span></span></div>
 </span></div>
 </div>
 </td>
@@ -352,7 +353,7 @@ message dispatch.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-5b857657">
+<div class="need_container docutils container" id="SNCB-2bd7f5b2">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_CV_NOTIFY_ALL">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -365,7 +366,7 @@ message dispatch.</p>
 <div class="line"><span class="needs_priority"><span class="needs_label">priority: </span><span class="needs_data">high</span></span></div>
 </span></span></div>
 <div class="line"><span><div class="line">satisfies: <span class="satisfies"><span><a class="reference internal" href="architecture.html#REQ_ARCH_001" title="REQ_PAL_CV_NOTIFY_ALL">REQ_ARCH_001</a></span></span></div>
-<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_001" title="REQ_PAL_CV_NOTIFY_ALL">REQ_PLATFORM_FREERTOS_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_001" title="REQ_PAL_CV_NOTIFY_ALL">REQ_PLATFORM_POSIX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_001" title="REQ_PAL_CV_NOTIFY_ALL">REQ_PLATFORM_THREADX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_001" title="REQ_PAL_CV_NOTIFY_ALL">REQ_PLATFORM_WIN32_001</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_001" title="REQ_PAL_CV_NOTIFY_ALL">REQ_PLATFORM_ZEPHYR_001</a></span></span></div>
+<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_001" title="REQ_PAL_CV_NOTIFY_ALL">REQ_PLATFORM_FREERTOS_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_001" title="REQ_PAL_CV_NOTIFY_ALL">REQ_PLATFORM_POSIX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_SCORE_001" title="REQ_PAL_CV_NOTIFY_ALL">REQ_PLATFORM_SCORE_001</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_001" title="REQ_PAL_CV_NOTIFY_ALL">REQ_PLATFORM_THREADX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_001" title="REQ_PAL_CV_NOTIFY_ALL">REQ_PLATFORM_WIN32_001</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_001" title="REQ_PAL_CV_NOTIFY_ALL">REQ_PLATFORM_ZEPHYR_001</a></span></span></div>
 </span></div>
 </div>
 </td>
@@ -382,7 +383,7 @@ all worker threads must unblock.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-86d3d5d7">
+<div class="need_container docutils container" id="SNCB-1024cfec">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_CV_OWNERSHIP">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -395,7 +396,7 @@ all worker threads must unblock.</p>
 <div class="line"><span class="needs_priority"><span class="needs_label">priority: </span><span class="needs_data">high</span></span></div>
 </span></span></div>
 <div class="line"><span><div class="line">satisfies: <span class="satisfies"><span><a class="reference internal" href="architecture.html#REQ_ARCH_001" title="REQ_PAL_CV_OWNERSHIP">REQ_ARCH_001</a></span></span></div>
-<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_001" title="REQ_PAL_CV_OWNERSHIP">REQ_PLATFORM_FREERTOS_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_001" title="REQ_PAL_CV_OWNERSHIP">REQ_PLATFORM_POSIX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_001" title="REQ_PAL_CV_OWNERSHIP">REQ_PLATFORM_THREADX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_001" title="REQ_PAL_CV_OWNERSHIP">REQ_PLATFORM_WIN32_001</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_001" title="REQ_PAL_CV_OWNERSHIP">REQ_PLATFORM_ZEPHYR_001</a></span></span></div>
+<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_001" title="REQ_PAL_CV_OWNERSHIP">REQ_PLATFORM_FREERTOS_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_001" title="REQ_PAL_CV_OWNERSHIP">REQ_PLATFORM_POSIX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_SCORE_001" title="REQ_PAL_CV_OWNERSHIP">REQ_PLATFORM_SCORE_001</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_001" title="REQ_PAL_CV_OWNERSHIP">REQ_PLATFORM_THREADX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_001" title="REQ_PAL_CV_OWNERSHIP">REQ_PLATFORM_WIN32_001</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_001" title="REQ_PAL_CV_OWNERSHIP">REQ_PLATFORM_ZEPHYR_001</a></span></span></div>
 </span></div>
 </div>
 </td>
@@ -411,7 +412,7 @@ are extremely hard to diagnose.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-45e6c03c">
+<div class="need_container docutils container" id="SNCB-f6cbf0ea">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_CV_EXCEPT_E01">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -441,7 +442,7 @@ leading to data races.</p>
 </section>
 <section id="thread-interface">
 <h3>Thread Interface<a class="headerlink" href="#thread-interface" title="Link to this heading">¶</a></h3>
-<div class="need_container docutils container" id="SNCB-ba0a93e3">
+<div class="need_container docutils container" id="SNCB-4ae8f973">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_THREAD_CREATE">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -454,7 +455,7 @@ leading to data races.</p>
 <div class="line"><span class="needs_priority"><span class="needs_label">priority: </span><span class="needs_data">high</span></span></div>
 </span></span></div>
 <div class="line"><span><div class="line">satisfies: <span class="satisfies"><span><a class="reference internal" href="architecture.html#REQ_ARCH_001" title="REQ_PAL_THREAD_CREATE">REQ_ARCH_001</a></span></span></div>
-<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_001" title="REQ_PAL_THREAD_CREATE">REQ_PLATFORM_FREERTOS_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_001" title="REQ_PAL_THREAD_CREATE">REQ_PLATFORM_POSIX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_001" title="REQ_PAL_THREAD_CREATE">REQ_PLATFORM_THREADX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_001" title="REQ_PAL_THREAD_CREATE">REQ_PLATFORM_WIN32_001</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_001" title="REQ_PAL_THREAD_CREATE">REQ_PLATFORM_ZEPHYR_001</a></span></span></div>
+<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_001" title="REQ_PAL_THREAD_CREATE">REQ_PLATFORM_FREERTOS_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_001" title="REQ_PAL_THREAD_CREATE">REQ_PLATFORM_POSIX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_SCORE_001" title="REQ_PAL_THREAD_CREATE">REQ_PLATFORM_SCORE_001</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_001" title="REQ_PAL_THREAD_CREATE">REQ_PLATFORM_THREADX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_001" title="REQ_PAL_THREAD_CREATE">REQ_PLATFORM_WIN32_001</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_001" title="REQ_PAL_THREAD_CREATE">REQ_PLATFORM_ZEPHYR_001</a></span></span></div>
 </span></div>
 </div>
 </td>
@@ -472,7 +473,7 @@ simplify worker-thread creation in SD and transport layers.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-6df0ef84">
+<div class="need_container docutils container" id="SNCB-26269d42">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_THREAD_JOINABLE">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -485,7 +486,7 @@ simplify worker-thread creation in SD and transport layers.</p>
 <div class="line"><span class="needs_priority"><span class="needs_label">priority: </span><span class="needs_data">high</span></span></div>
 </span></span></div>
 <div class="line"><span><div class="line">satisfies: <span class="satisfies"><span><a class="reference internal" href="architecture.html#REQ_ARCH_001" title="REQ_PAL_THREAD_JOINABLE">REQ_ARCH_001</a></span></span></div>
-<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_001" title="REQ_PAL_THREAD_JOINABLE">REQ_PLATFORM_FREERTOS_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_001" title="REQ_PAL_THREAD_JOINABLE">REQ_PLATFORM_POSIX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_001" title="REQ_PAL_THREAD_JOINABLE">REQ_PLATFORM_THREADX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_001" title="REQ_PAL_THREAD_JOINABLE">REQ_PLATFORM_WIN32_001</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_001" title="REQ_PAL_THREAD_JOINABLE">REQ_PLATFORM_ZEPHYR_001</a></span></span></div>
+<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_001" title="REQ_PAL_THREAD_JOINABLE">REQ_PLATFORM_FREERTOS_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_001" title="REQ_PAL_THREAD_JOINABLE">REQ_PLATFORM_POSIX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_SCORE_001" title="REQ_PAL_THREAD_JOINABLE">REQ_PLATFORM_SCORE_001</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_001" title="REQ_PAL_THREAD_JOINABLE">REQ_PLATFORM_THREADX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_001" title="REQ_PAL_THREAD_JOINABLE">REQ_PLATFORM_WIN32_001</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_001" title="REQ_PAL_THREAD_JOINABLE">REQ_PLATFORM_ZEPHYR_001</a></span></span></div>
 </span></div>
 </div>
 </td>
@@ -501,7 +502,7 @@ avoid double-join errors.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-0d4cd21e">
+<div class="need_container docutils container" id="SNCB-2848deea">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_THREAD_JOIN">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -514,7 +515,7 @@ avoid double-join errors.</p>
 <div class="line"><span class="needs_priority"><span class="needs_label">priority: </span><span class="needs_data">high</span></span></div>
 </span></span></div>
 <div class="line"><span><div class="line">satisfies: <span class="satisfies"><span><a class="reference internal" href="architecture.html#REQ_ARCH_001" title="REQ_PAL_THREAD_JOIN">REQ_ARCH_001</a></span></span></div>
-<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_001" title="REQ_PAL_THREAD_JOIN">REQ_PLATFORM_FREERTOS_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_001" title="REQ_PAL_THREAD_JOIN">REQ_PLATFORM_POSIX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_001" title="REQ_PAL_THREAD_JOIN">REQ_PLATFORM_THREADX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_001" title="REQ_PAL_THREAD_JOIN">REQ_PLATFORM_WIN32_001</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_001" title="REQ_PAL_THREAD_JOIN">REQ_PLATFORM_ZEPHYR_001</a></span></span></div>
+<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_001" title="REQ_PAL_THREAD_JOIN">REQ_PLATFORM_FREERTOS_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_001" title="REQ_PAL_THREAD_JOIN">REQ_PLATFORM_POSIX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_SCORE_001" title="REQ_PAL_THREAD_JOIN">REQ_PLATFORM_SCORE_001</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_001" title="REQ_PAL_THREAD_JOIN">REQ_PLATFORM_THREADX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_001" title="REQ_PAL_THREAD_JOIN">REQ_PLATFORM_WIN32_001</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_001" title="REQ_PAL_THREAD_JOIN">REQ_PLATFORM_ZEPHYR_001</a></span></span></div>
 </span></div>
 </div>
 </td>
@@ -531,7 +532,7 @@ in transport and SD layers.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-2fc28821">
+<div class="need_container docutils container" id="SNCB-50e4c45c">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_THREAD_NONCOPY">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -558,7 +559,7 @@ would create invalid aliases.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-eab93546">
+<div class="need_container docutils container" id="SNCB-17268ab6">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_THREAD_CREATE_E01">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -588,7 +589,7 @@ in the constructor error path.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-a55ecf32">
+<div class="need_container docutils container" id="SNCB-ba490bdd">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_THREAD_DTOR_E01">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -620,7 +621,7 @@ and free context.</p>
 </section>
 <section id="scopedlock-interface">
 <h3>ScopedLock Interface<a class="headerlink" href="#scopedlock-interface" title="Link to this heading">¶</a></h3>
-<div class="need_container docutils container" id="SNCB-eb37e862">
+<div class="need_container docutils container" id="SNCB-5e15aaf8">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_LOCK_ACQUIRE">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -633,7 +634,7 @@ and free context.</p>
 <div class="line"><span class="needs_priority"><span class="needs_label">priority: </span><span class="needs_data">high</span></span></div>
 </span></span></div>
 <div class="line"><span><div class="line">satisfies: <span class="satisfies"><span><a class="reference internal" href="architecture.html#REQ_ARCH_001" title="REQ_PAL_LOCK_ACQUIRE">REQ_ARCH_001</a></span></span></div>
-<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_001" title="REQ_PAL_LOCK_ACQUIRE">REQ_PLATFORM_FREERTOS_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_001" title="REQ_PAL_LOCK_ACQUIRE">REQ_PLATFORM_POSIX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_001" title="REQ_PAL_LOCK_ACQUIRE">REQ_PLATFORM_THREADX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_001" title="REQ_PAL_LOCK_ACQUIRE">REQ_PLATFORM_WIN32_001</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_001" title="REQ_PAL_LOCK_ACQUIRE">REQ_PLATFORM_ZEPHYR_001</a></span></span></div>
+<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_001" title="REQ_PAL_LOCK_ACQUIRE">REQ_PLATFORM_FREERTOS_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_001" title="REQ_PAL_LOCK_ACQUIRE">REQ_PLATFORM_POSIX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_SCORE_001" title="REQ_PAL_LOCK_ACQUIRE">REQ_PLATFORM_SCORE_001</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_001" title="REQ_PAL_LOCK_ACQUIRE">REQ_PLATFORM_THREADX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_001" title="REQ_PAL_LOCK_ACQUIRE">REQ_PLATFORM_WIN32_001</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_001" title="REQ_PAL_LOCK_ACQUIRE">REQ_PLATFORM_ZEPHYR_001</a></span></span></div>
 </span></div>
 </div>
 </td>
@@ -648,7 +649,7 @@ critical section begins at the point of declaration.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-34a9bd0d">
+<div class="need_container docutils container" id="SNCB-42e93d80">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_LOCK_RELEASE">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -661,7 +662,7 @@ critical section begins at the point of declaration.</p>
 <div class="line"><span class="needs_priority"><span class="needs_label">priority: </span><span class="needs_data">high</span></span></div>
 </span></span></div>
 <div class="line"><span><div class="line">satisfies: <span class="satisfies"><span><a class="reference internal" href="architecture.html#REQ_ARCH_001" title="REQ_PAL_LOCK_RELEASE">REQ_ARCH_001</a></span></span></div>
-<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_001" title="REQ_PAL_LOCK_RELEASE">REQ_PLATFORM_FREERTOS_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_001" title="REQ_PAL_LOCK_RELEASE">REQ_PLATFORM_POSIX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_001" title="REQ_PAL_LOCK_RELEASE">REQ_PLATFORM_THREADX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_001" title="REQ_PAL_LOCK_RELEASE">REQ_PLATFORM_WIN32_001</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_001" title="REQ_PAL_LOCK_RELEASE">REQ_PLATFORM_ZEPHYR_001</a></span></span></div>
+<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_001" title="REQ_PAL_LOCK_RELEASE">REQ_PLATFORM_FREERTOS_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_001" title="REQ_PAL_LOCK_RELEASE">REQ_PLATFORM_POSIX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_SCORE_001" title="REQ_PAL_LOCK_RELEASE">REQ_PLATFORM_SCORE_001</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_001" title="REQ_PAL_LOCK_RELEASE">REQ_PLATFORM_THREADX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_001" title="REQ_PAL_LOCK_RELEASE">REQ_PLATFORM_WIN32_001</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_001" title="REQ_PAL_LOCK_RELEASE">REQ_PLATFORM_ZEPHYR_001</a></span></span></div>
 </span></div>
 </div>
 </td>
@@ -676,7 +677,7 @@ early returns and exceptions.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-2e0dcbf0">
+<div class="need_container docutils container" id="SNCB-1e84dc2a">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_LOCK_NONCOPY">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -705,7 +706,7 @@ destruction.</p>
 </section>
 <section id="thread-identity">
 <h3>Thread Identity<a class="headerlink" href="#thread-identity" title="Link to this heading">¶</a></h3>
-<div class="need_container docutils container" id="SNCB-2cf0eba7">
+<div class="need_container docutils container" id="SNCB-7714a485">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_THREAD_ID">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -737,7 +738,7 @@ targets where language-level thread-local storage is not task-local.</p>
 </section>
 <section id="sleep-for-interface">
 <h3>sleep_for Interface<a class="headerlink" href="#sleep-for-interface" title="Link to this heading">¶</a></h3>
-<div class="need_container docutils container" id="SNCB-3f65b178">
+<div class="need_container docutils container" id="SNCB-5aa6f5ab">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_SLEEP_DURATION">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -750,7 +751,7 @@ targets where language-level thread-local storage is not task-local.</p>
 <div class="line"><span class="needs_priority"><span class="needs_label">priority: </span><span class="needs_data">medium</span></span></div>
 </span></span></div>
 <div class="line"><span><div class="line">satisfies: <span class="satisfies"><span><a class="reference internal" href="architecture.html#REQ_ARCH_001" title="REQ_PAL_SLEEP_DURATION">REQ_ARCH_001</a></span></span></div>
-<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_001" title="REQ_PAL_SLEEP_DURATION">REQ_PLATFORM_FREERTOS_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_001" title="REQ_PAL_SLEEP_DURATION">REQ_PLATFORM_POSIX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_001" title="REQ_PAL_SLEEP_DURATION">REQ_PLATFORM_THREADX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_001" title="REQ_PAL_SLEEP_DURATION">REQ_PLATFORM_WIN32_001</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_001" title="REQ_PAL_SLEEP_DURATION">REQ_PLATFORM_ZEPHYR_001</a></span></span></div>
+<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_001" title="REQ_PAL_SLEEP_DURATION">REQ_PLATFORM_FREERTOS_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_001" title="REQ_PAL_SLEEP_DURATION">REQ_PLATFORM_POSIX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_SCORE_001" title="REQ_PAL_SLEEP_DURATION">REQ_PLATFORM_SCORE_001</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_001" title="REQ_PAL_SLEEP_DURATION">REQ_PLATFORM_THREADX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_001" title="REQ_PAL_SLEEP_DURATION">REQ_PLATFORM_WIN32_001</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_001" title="REQ_PAL_SLEEP_DURATION">REQ_PLATFORM_ZEPHYR_001</a></span></span></div>
 </span></div>
 </div>
 </td>
@@ -768,7 +769,7 @@ providing a minimum delay guarantee.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-433ac2fd">
+<div class="need_container docutils container" id="SNCB-8154e1a1">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_SLEEP_ZERO">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -781,7 +782,7 @@ providing a minimum delay guarantee.</p>
 <div class="line"><span class="needs_priority"><span class="needs_label">priority: </span><span class="needs_data">medium</span></span></div>
 </span></span></div>
 <div class="line"><span><div class="line">satisfies: <span class="satisfies"><span><a class="reference internal" href="architecture.html#REQ_ARCH_001" title="REQ_PAL_SLEEP_ZERO">REQ_ARCH_001</a></span></span></div>
-<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_001" title="REQ_PAL_SLEEP_ZERO">REQ_PLATFORM_FREERTOS_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_001" title="REQ_PAL_SLEEP_ZERO">REQ_PLATFORM_POSIX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_001" title="REQ_PAL_SLEEP_ZERO">REQ_PLATFORM_THREADX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_001" title="REQ_PAL_SLEEP_ZERO">REQ_PLATFORM_WIN32_001</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_001" title="REQ_PAL_SLEEP_ZERO">REQ_PLATFORM_ZEPHYR_001</a></span></span></div>
+<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_001" title="REQ_PAL_SLEEP_ZERO">REQ_PLATFORM_FREERTOS_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_001" title="REQ_PAL_SLEEP_ZERO">REQ_PLATFORM_POSIX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_SCORE_001" title="REQ_PAL_SLEEP_ZERO">REQ_PLATFORM_SCORE_001</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_001" title="REQ_PAL_SLEEP_ZERO">REQ_PLATFORM_THREADX_001</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_001" title="REQ_PAL_SLEEP_ZERO">REQ_PLATFORM_WIN32_001</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_001" title="REQ_PAL_SLEEP_ZERO">REQ_PLATFORM_ZEPHYR_001</a></span></span></div>
 </span></div>
 </div>
 </td>
@@ -800,7 +801,7 @@ durations are zero or negative.</p>
 </section>
 <section id="memory-interface">
 <h3>Memory Interface<a class="headerlink" href="#memory-interface" title="Link to this heading">¶</a></h3>
-<div class="need_container docutils container" id="SNCB-b4de597a">
+<div class="need_container docutils container" id="SNCB-e1e6a3ca">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_MEM_ALLOC">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -813,7 +814,7 @@ durations are zero or negative.</p>
 <div class="line"><span class="needs_priority"><span class="needs_label">priority: </span><span class="needs_data">high</span></span></div>
 </span></span></div>
 <div class="line"><span><div class="line">satisfies: <span class="satisfies"><span><a class="reference internal" href="architecture.html#REQ_ARCH_001" title="REQ_PAL_MEM_ALLOC">REQ_ARCH_001</a>, <a class="reference internal" href="architecture.html#REQ_ARCH_003" title="REQ_PAL_MEM_ALLOC">REQ_ARCH_003</a></span></span></div>
-<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PAL_BUFPOOL_ACQUIRE" title="REQ_PAL_MEM_ALLOC">REQ_PAL_BUFPOOL_ACQUIRE</a>, <a class="reference internal" href="#REQ_PLATFORM_FREERTOS_002" title="REQ_PAL_MEM_ALLOC">REQ_PLATFORM_FREERTOS_002</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_002" title="REQ_PAL_MEM_ALLOC">REQ_PLATFORM_POSIX_002</a>, <a class="reference internal" href="#REQ_PLATFORM_STATIC_002" title="REQ_PAL_MEM_ALLOC">REQ_PLATFORM_STATIC_002</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_002" title="REQ_PAL_MEM_ALLOC">REQ_PLATFORM_THREADX_002</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_002" title="REQ_PAL_MEM_ALLOC">REQ_PLATFORM_WIN32_002</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_002" title="REQ_PAL_MEM_ALLOC">REQ_PLATFORM_ZEPHYR_002</a></span></span></div>
+<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PAL_BUFPOOL_ACQUIRE" title="REQ_PAL_MEM_ALLOC">REQ_PAL_BUFPOOL_ACQUIRE</a>, <a class="reference internal" href="#REQ_PLATFORM_FREERTOS_002" title="REQ_PAL_MEM_ALLOC">REQ_PLATFORM_FREERTOS_002</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_002" title="REQ_PAL_MEM_ALLOC">REQ_PLATFORM_POSIX_002</a>, <a class="reference internal" href="#REQ_PLATFORM_SCORE_002" title="REQ_PAL_MEM_ALLOC">REQ_PLATFORM_SCORE_002</a>, <a class="reference internal" href="#REQ_PLATFORM_STATIC_002" title="REQ_PAL_MEM_ALLOC">REQ_PLATFORM_STATIC_002</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_002" title="REQ_PAL_MEM_ALLOC">REQ_PLATFORM_THREADX_002</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_002" title="REQ_PAL_MEM_ALLOC">REQ_PLATFORM_WIN32_002</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_002" title="REQ_PAL_MEM_ALLOC">REQ_PLATFORM_ZEPHYR_002</a></span></span></div>
 </span></div>
 </div>
 </td>
@@ -833,7 +834,7 @@ memory strategy (heap vs. pool).</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-708f850e">
+<div class="need_container docutils container" id="SNCB-a5c5bac9">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_MEM_INDEPENDENT">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -846,7 +847,7 @@ memory strategy (heap vs. pool).</p>
 <div class="line"><span class="needs_priority"><span class="needs_label">priority: </span><span class="needs_data">high</span></span></div>
 </span></span></div>
 <div class="line"><span><div class="line">satisfies: <span class="satisfies"><span><a class="reference internal" href="architecture.html#REQ_ARCH_001" title="REQ_PAL_MEM_INDEPENDENT">REQ_ARCH_001</a>, <a class="reference internal" href="architecture.html#REQ_ARCH_003" title="REQ_PAL_MEM_INDEPENDENT">REQ_ARCH_003</a></span></span></div>
-<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_002" title="REQ_PAL_MEM_INDEPENDENT">REQ_PLATFORM_FREERTOS_002</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_002" title="REQ_PAL_MEM_INDEPENDENT">REQ_PLATFORM_POSIX_002</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_002" title="REQ_PAL_MEM_INDEPENDENT">REQ_PLATFORM_THREADX_002</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_002" title="REQ_PAL_MEM_INDEPENDENT">REQ_PLATFORM_WIN32_002</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_002" title="REQ_PAL_MEM_INDEPENDENT">REQ_PLATFORM_ZEPHYR_002</a></span></span></div>
+<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_FREERTOS_002" title="REQ_PAL_MEM_INDEPENDENT">REQ_PLATFORM_FREERTOS_002</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_002" title="REQ_PAL_MEM_INDEPENDENT">REQ_PLATFORM_POSIX_002</a>, <a class="reference internal" href="#REQ_PLATFORM_SCORE_002" title="REQ_PAL_MEM_INDEPENDENT">REQ_PLATFORM_SCORE_002</a>, <a class="reference internal" href="#REQ_PLATFORM_THREADX_002" title="REQ_PAL_MEM_INDEPENDENT">REQ_PLATFORM_THREADX_002</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_002" title="REQ_PAL_MEM_INDEPENDENT">REQ_PLATFORM_WIN32_002</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_002" title="REQ_PAL_MEM_INDEPENDENT">REQ_PLATFORM_ZEPHYR_002</a></span></span></div>
 </span></div>
 </div>
 </td>
@@ -862,7 +863,7 @@ objects would cause data corruption.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-735a7ff7">
+<div class="need_container docutils container" id="SNCB-09a781b8">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_MEM_EXHAUST_E01">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -893,7 +894,7 @@ exhaustion gracefully.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-78481390">
+<div class="need_container docutils container" id="SNCB-6dddf27e">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_MEM_THREADSAFE_E01">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -927,7 +928,7 @@ threads.</p>
 </section>
 <section id="networking-interface">
 <h3>Networking Interface<a class="headerlink" href="#networking-interface" title="Link to this heading">¶</a></h3>
-<div class="need_container docutils container" id="SNCB-17f04d33">
+<div class="need_container docutils container" id="SNCB-a2fad252">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_NET_CLOSE">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -940,7 +941,7 @@ threads.</p>
 <div class="line"><span class="needs_priority"><span class="needs_label">priority: </span><span class="needs_data">high</span></span></div>
 </span></span></div>
 <div class="line"><span><div class="line">satisfies: <span class="satisfies"><span><a class="reference internal" href="architecture.html#REQ_ARCH_001" title="REQ_PAL_NET_CLOSE">REQ_ARCH_001</a></span></span></div>
-<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_LWIP_001" title="REQ_PAL_NET_CLOSE">REQ_PLATFORM_LWIP_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_003" title="REQ_PAL_NET_CLOSE">REQ_PLATFORM_POSIX_003</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_003" title="REQ_PAL_NET_CLOSE">REQ_PLATFORM_WIN32_003</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_003" title="REQ_PAL_NET_CLOSE">REQ_PLATFORM_ZEPHYR_003</a></span></span></div>
+<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_LWIP_001" title="REQ_PAL_NET_CLOSE">REQ_PLATFORM_LWIP_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_003" title="REQ_PAL_NET_CLOSE">REQ_PLATFORM_POSIX_003</a>, <a class="reference internal" href="#REQ_PLATFORM_SCORE_003" title="REQ_PAL_NET_CLOSE">REQ_PLATFORM_SCORE_003</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_003" title="REQ_PAL_NET_CLOSE">REQ_PLATFORM_WIN32_003</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_003" title="REQ_PAL_NET_CLOSE">REQ_PLATFORM_ZEPHYR_003</a></span></span></div>
 </span></div>
 </div>
 </td>
@@ -958,7 +959,7 @@ release the associated OS resources.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-6ff7d7af">
+<div class="need_container docutils container" id="SNCB-d9449475">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_NET_SHUTDOWN">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -971,7 +972,7 @@ release the associated OS resources.</p>
 <div class="line"><span class="needs_priority"><span class="needs_label">priority: </span><span class="needs_data">high</span></span></div>
 </span></span></div>
 <div class="line"><span><div class="line">satisfies: <span class="satisfies"><span><a class="reference internal" href="architecture.html#REQ_ARCH_001" title="REQ_PAL_NET_SHUTDOWN">REQ_ARCH_001</a></span></span></div>
-<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_LWIP_001" title="REQ_PAL_NET_SHUTDOWN">REQ_PLATFORM_LWIP_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_003" title="REQ_PAL_NET_SHUTDOWN">REQ_PLATFORM_POSIX_003</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_003" title="REQ_PAL_NET_SHUTDOWN">REQ_PLATFORM_WIN32_003</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_003" title="REQ_PAL_NET_SHUTDOWN">REQ_PLATFORM_ZEPHYR_003</a></span></span></div>
+<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_LWIP_001" title="REQ_PAL_NET_SHUTDOWN">REQ_PLATFORM_LWIP_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_003" title="REQ_PAL_NET_SHUTDOWN">REQ_PLATFORM_POSIX_003</a>, <a class="reference internal" href="#REQ_PLATFORM_SCORE_003" title="REQ_PAL_NET_SHUTDOWN">REQ_PLATFORM_SCORE_003</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_003" title="REQ_PAL_NET_SHUTDOWN">REQ_PLATFORM_WIN32_003</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_003" title="REQ_PAL_NET_SHUTDOWN">REQ_PLATFORM_ZEPHYR_003</a></span></span></div>
 </span></div>
 </div>
 </td>
@@ -989,7 +990,7 @@ close.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-cccae861">
+<div class="need_container docutils container" id="SNCB-85cba398">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_NET_NONBLOCK">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1002,7 +1003,7 @@ close.</p>
 <div class="line"><span class="needs_priority"><span class="needs_label">priority: </span><span class="needs_data">high</span></span></div>
 </span></span></div>
 <div class="line"><span><div class="line">satisfies: <span class="satisfies"><span><a class="reference internal" href="architecture.html#REQ_ARCH_001" title="REQ_PAL_NET_NONBLOCK">REQ_ARCH_001</a></span></span></div>
-<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_LWIP_001" title="REQ_PAL_NET_NONBLOCK">REQ_PLATFORM_LWIP_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_003" title="REQ_PAL_NET_NONBLOCK">REQ_PLATFORM_POSIX_003</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_003" title="REQ_PAL_NET_NONBLOCK">REQ_PLATFORM_WIN32_003</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_003" title="REQ_PAL_NET_NONBLOCK">REQ_PLATFORM_ZEPHYR_003</a></span></span></div>
+<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_LWIP_001" title="REQ_PAL_NET_NONBLOCK">REQ_PLATFORM_LWIP_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_003" title="REQ_PAL_NET_NONBLOCK">REQ_PLATFORM_POSIX_003</a>, <a class="reference internal" href="#REQ_PLATFORM_SCORE_003" title="REQ_PAL_NET_NONBLOCK">REQ_PLATFORM_SCORE_003</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_003" title="REQ_PAL_NET_NONBLOCK">REQ_PLATFORM_WIN32_003</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_003" title="REQ_PAL_NET_NONBLOCK">REQ_PLATFORM_ZEPHYR_003</a></span></span></div>
 </span></div>
 </div>
 </td>
@@ -1019,7 +1020,7 @@ receive loops.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-4e8349dd">
+<div class="need_container docutils container" id="SNCB-ed62806f">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_NET_BLOCK">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1032,7 +1033,7 @@ receive loops.</p>
 <div class="line"><span class="needs_priority"><span class="needs_label">priority: </span><span class="needs_data">high</span></span></div>
 </span></span></div>
 <div class="line"><span><div class="line">satisfies: <span class="satisfies"><span><a class="reference internal" href="architecture.html#REQ_ARCH_001" title="REQ_PAL_NET_BLOCK">REQ_ARCH_001</a></span></span></div>
-<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_LWIP_001" title="REQ_PAL_NET_BLOCK">REQ_PLATFORM_LWIP_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_003" title="REQ_PAL_NET_BLOCK">REQ_PLATFORM_POSIX_003</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_003" title="REQ_PAL_NET_BLOCK">REQ_PLATFORM_WIN32_003</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_003" title="REQ_PAL_NET_BLOCK">REQ_PLATFORM_ZEPHYR_003</a></span></span></div>
+<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_LWIP_001" title="REQ_PAL_NET_BLOCK">REQ_PLATFORM_LWIP_001</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_003" title="REQ_PAL_NET_BLOCK">REQ_PLATFORM_POSIX_003</a>, <a class="reference internal" href="#REQ_PLATFORM_SCORE_003" title="REQ_PAL_NET_BLOCK">REQ_PLATFORM_SCORE_003</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_003" title="REQ_PAL_NET_BLOCK">REQ_PLATFORM_WIN32_003</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_003" title="REQ_PAL_NET_BLOCK">REQ_PLATFORM_ZEPHYR_003</a></span></span></div>
 </span></div>
 </div>
 </td>
@@ -1049,7 +1050,7 @@ mode with timeout.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-3aab85bd">
+<div class="need_container docutils container" id="SNCB-3825eaae">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_NET_MODE_E01">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1081,7 +1082,7 @@ invalid socket states.</p>
 </section>
 <section id="byte-order-interface">
 <h3>Byte-Order Interface<a class="headerlink" href="#byte-order-interface" title="Link to this heading">¶</a></h3>
-<div class="need_container docutils container" id="SNCB-097f4063">
+<div class="need_container docutils container" id="SNCB-ed20d943">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_BYTE_HTONS">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1094,7 +1095,7 @@ invalid socket states.</p>
 <div class="line"><span class="needs_priority"><span class="needs_label">priority: </span><span class="needs_data">high</span></span></div>
 </span></span></div>
 <div class="line"><span><div class="line">satisfies: <span class="satisfies"><span><a class="reference internal" href="architecture.html#REQ_ARCH_001" title="REQ_PAL_BYTE_HTONS">REQ_ARCH_001</a></span></span></div>
-<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_LWIP_002" title="REQ_PAL_BYTE_HTONS">REQ_PLATFORM_LWIP_002</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_004" title="REQ_PAL_BYTE_HTONS">REQ_PLATFORM_POSIX_004</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_004" title="REQ_PAL_BYTE_HTONS">REQ_PLATFORM_WIN32_004</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_004" title="REQ_PAL_BYTE_HTONS">REQ_PLATFORM_ZEPHYR_004</a></span></span></div>
+<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_LWIP_002" title="REQ_PAL_BYTE_HTONS">REQ_PLATFORM_LWIP_002</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_004" title="REQ_PAL_BYTE_HTONS">REQ_PLATFORM_POSIX_004</a>, <a class="reference internal" href="#REQ_PLATFORM_SCORE_004" title="REQ_PAL_BYTE_HTONS">REQ_PLATFORM_SCORE_004</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_004" title="REQ_PAL_BYTE_HTONS">REQ_PLATFORM_WIN32_004</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_004" title="REQ_PAL_BYTE_HTONS">REQ_PLATFORM_ZEPHYR_004</a></span></span></div>
 </span></div>
 </div>
 </td>
@@ -1112,7 +1113,7 @@ to network byte order (big-endian).</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-d146eb97">
+<div class="need_container docutils container" id="SNCB-f579084b">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_BYTE_NTOHS">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1125,7 +1126,7 @@ to network byte order (big-endian).</p>
 <div class="line"><span class="needs_priority"><span class="needs_label">priority: </span><span class="needs_data">high</span></span></div>
 </span></span></div>
 <div class="line"><span><div class="line">satisfies: <span class="satisfies"><span><a class="reference internal" href="architecture.html#REQ_ARCH_001" title="REQ_PAL_BYTE_NTOHS">REQ_ARCH_001</a></span></span></div>
-<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_LWIP_002" title="REQ_PAL_BYTE_NTOHS">REQ_PLATFORM_LWIP_002</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_004" title="REQ_PAL_BYTE_NTOHS">REQ_PLATFORM_POSIX_004</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_004" title="REQ_PAL_BYTE_NTOHS">REQ_PLATFORM_WIN32_004</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_004" title="REQ_PAL_BYTE_NTOHS">REQ_PLATFORM_ZEPHYR_004</a></span></span></div>
+<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_LWIP_002" title="REQ_PAL_BYTE_NTOHS">REQ_PLATFORM_LWIP_002</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_004" title="REQ_PAL_BYTE_NTOHS">REQ_PLATFORM_POSIX_004</a>, <a class="reference internal" href="#REQ_PLATFORM_SCORE_004" title="REQ_PAL_BYTE_NTOHS">REQ_PLATFORM_SCORE_004</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_004" title="REQ_PAL_BYTE_NTOHS">REQ_PLATFORM_WIN32_004</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_004" title="REQ_PAL_BYTE_NTOHS">REQ_PLATFORM_ZEPHYR_004</a></span></span></div>
 </span></div>
 </div>
 </td>
@@ -1143,7 +1144,7 @@ wire-format 16-bit fields to host order.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-28ba980d">
+<div class="need_container docutils container" id="SNCB-6bd16872">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_BYTE_HTONL">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1156,7 +1157,7 @@ wire-format 16-bit fields to host order.</p>
 <div class="line"><span class="needs_priority"><span class="needs_label">priority: </span><span class="needs_data">high</span></span></div>
 </span></span></div>
 <div class="line"><span><div class="line">satisfies: <span class="satisfies"><span><a class="reference internal" href="architecture.html#REQ_ARCH_001" title="REQ_PAL_BYTE_HTONL">REQ_ARCH_001</a></span></span></div>
-<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_LWIP_002" title="REQ_PAL_BYTE_HTONL">REQ_PLATFORM_LWIP_002</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_004" title="REQ_PAL_BYTE_HTONL">REQ_PLATFORM_POSIX_004</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_004" title="REQ_PAL_BYTE_HTONL">REQ_PLATFORM_WIN32_004</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_004" title="REQ_PAL_BYTE_HTONL">REQ_PLATFORM_ZEPHYR_004</a></span></span></div>
+<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_LWIP_002" title="REQ_PAL_BYTE_HTONL">REQ_PLATFORM_LWIP_002</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_004" title="REQ_PAL_BYTE_HTONL">REQ_PLATFORM_POSIX_004</a>, <a class="reference internal" href="#REQ_PLATFORM_SCORE_004" title="REQ_PAL_BYTE_HTONL">REQ_PLATFORM_SCORE_004</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_004" title="REQ_PAL_BYTE_HTONL">REQ_PLATFORM_WIN32_004</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_004" title="REQ_PAL_BYTE_HTONL">REQ_PLATFORM_ZEPHYR_004</a></span></span></div>
 </span></div>
 </div>
 </td>
@@ -1174,7 +1175,7 @@ big-endian values.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-bf480ffd">
+<div class="need_container docutils container" id="SNCB-b0ef978c">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_BYTE_NTOHL">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1187,7 +1188,7 @@ big-endian values.</p>
 <div class="line"><span class="needs_priority"><span class="needs_label">priority: </span><span class="needs_data">high</span></span></div>
 </span></span></div>
 <div class="line"><span><div class="line">satisfies: <span class="satisfies"><span><a class="reference internal" href="architecture.html#REQ_ARCH_001" title="REQ_PAL_BYTE_NTOHL">REQ_ARCH_001</a></span></span></div>
-<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_LWIP_002" title="REQ_PAL_BYTE_NTOHL">REQ_PLATFORM_LWIP_002</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_004" title="REQ_PAL_BYTE_NTOHL">REQ_PLATFORM_POSIX_004</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_004" title="REQ_PAL_BYTE_NTOHL">REQ_PLATFORM_WIN32_004</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_004" title="REQ_PAL_BYTE_NTOHL">REQ_PLATFORM_ZEPHYR_004</a></span></span></div>
+<div class="line">satisfied_by: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_LWIP_002" title="REQ_PAL_BYTE_NTOHL">REQ_PLATFORM_LWIP_002</a>, <a class="reference internal" href="#REQ_PLATFORM_POSIX_004" title="REQ_PAL_BYTE_NTOHL">REQ_PLATFORM_POSIX_004</a>, <a class="reference internal" href="#REQ_PLATFORM_SCORE_004" title="REQ_PAL_BYTE_NTOHL">REQ_PLATFORM_SCORE_004</a>, <a class="reference internal" href="#REQ_PLATFORM_WIN32_004" title="REQ_PAL_BYTE_NTOHL">REQ_PLATFORM_WIN32_004</a>, <a class="reference internal" href="#REQ_PLATFORM_ZEPHYR_004" title="REQ_PAL_BYTE_NTOHL">REQ_PLATFORM_ZEPHYR_004</a></span></span></div>
 </span></div>
 </div>
 </td>
@@ -1211,7 +1212,7 @@ wire-format 32-bit fields to host order.</p>
 <h2>Static Allocation Contracts<a class="headerlink" href="#static-allocation-contracts" title="Link to this heading">¶</a></h2>
 <section id="container-interface">
 <h3>Container Interface<a class="headerlink" href="#container-interface" title="Link to this heading">¶</a></h3>
-<div class="need_container docutils container" id="SNCB-8edaf0a0">
+<div class="need_container docutils container" id="SNCB-1c98aea2">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_CONTAINER_VECTOR">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1241,7 +1242,7 @@ static replacement is required for no-heap builds.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-59b8b6e0">
+<div class="need_container docutils container" id="SNCB-493fb58d">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_CONTAINER_STRING">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1271,7 +1272,7 @@ must be representable without heap allocation in safety-critical builds.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-a2cfaec6">
+<div class="need_container docutils container" id="SNCB-5fb87b1c">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_CONTAINER_MAP">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1301,7 +1302,7 @@ lookup without runtime allocation.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-59bac9df">
+<div class="need_container docutils container" id="SNCB-f42a0c01">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_CONTAINER_QUEUE">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1331,7 +1332,7 @@ with deterministic access time.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-701abfd6">
+<div class="need_container docutils container" id="SNCB-5d69927f">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_CONTAINER_FUNCTION">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1362,7 +1363,7 @@ work without <code class="docutils literal notranslate"><span class="pre">std::f
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-d3320023">
+<div class="need_container docutils container" id="SNCB-7c55bda6">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_CONTAINER_CAPACITY_E01">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1397,7 +1398,7 @@ rather than exceptions.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-68597888">
+<div class="need_container docutils container" id="SNCB-6f1e42cc">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_ETL_ERROR_HANDLER">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1436,7 +1437,7 @@ size stays at its compile-time capacity.</p>
 </section>
 <section id="buffer-pool-interface">
 <h3>Buffer Pool Interface<a class="headerlink" href="#buffer-pool-interface" title="Link to this heading">¶</a></h3>
-<div class="need_container docutils container" id="SNCB-78698317">
+<div class="need_container docutils container" id="SNCB-c0c77e66">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_BUFPOOL_ACQUIRE">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1467,7 +1468,7 @@ byte buffers without heap allocation.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-a8a2d38d">
+<div class="need_container docutils container" id="SNCB-50a7270e">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_BUFPOOL_RELEASE">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1496,7 +1497,7 @@ slots and prevents pool exhaustion.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-e694d9f0">
+<div class="need_container docutils container" id="SNCB-9a5b9a9b">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_BUFPOOL_TIERED">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1526,7 +1527,7 @@ time bounded and predictable.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-0d4bd8b6">
+<div class="need_container docutils container" id="SNCB-4a05df69">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_BUFPOOL_EXHAUST_E01">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1555,7 +1556,7 @@ exhaustion the same way as message-pool exhaustion.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-96098745">
+<div class="need_container docutils container" id="SNCB-34841ddd">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_BUFPOOL_THREADSAFE_E01">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1589,7 +1590,7 @@ threads.</p>
 </section>
 <section id="static-configuration-interface">
 <h3>Static Configuration Interface<a class="headerlink" href="#static-configuration-interface" title="Link to this heading">¶</a></h3>
-<div class="need_container docutils container" id="SNCB-3f594745">
+<div class="need_container docutils container" id="SNCB-4afc40f1">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_STATIC_CONFIG">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1618,7 +1619,7 @@ without modifying library source code.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-68271312">
+<div class="need_container docutils container" id="SNCB-fd9d1386">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_INTRUSIVE_PTR">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1649,7 +1650,7 @@ intrusive counting enables shared ownership within a fixed pool.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-ad063e6b">
+<div class="need_container docutils container" id="SNCB-951c9b86">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PAL_NOOP_HEAP_VERIFY">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1681,7 +1682,7 @@ across the entire stack, not just individual components.</p>
 </section>
 <section id="static-allocation-backend">
 <h3>Static Allocation Backend<a class="headerlink" href="#static-allocation-backend" title="Link to this heading">¶</a></h3>
-<div class="need_container docutils container" id="SNCB-edcbee04">
+<div class="need_container docutils container" id="SNCB-abfa3fc7">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PLATFORM_STATIC_001">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1710,7 +1711,7 @@ implementations selected when <code class="docutils literal notranslate"><span c
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-618e3f9a">
+<div class="need_container docutils container" id="SNCB-45c05130">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PLATFORM_STATIC_002">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1745,7 +1746,7 @@ the protocol stack; a static pool eliminates heap use and fragmentation.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-ec4a7e44">
+<div class="need_container docutils container" id="SNCB-e6805871">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PLATFORM_STATIC_003">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1779,7 +1780,7 @@ tiered static pools balance memory efficiency and determinism.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-527191ed">
+<div class="need_container docutils container" id="SNCB-75877692">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PLATFORM_STATIC_004">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1808,7 +1809,7 @@ ThreadX, and Zephyr without OS-specific locking code in pool logic.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-ca056f61">
+<div class="need_container docutils container" id="SNCB-31b68dcc">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PLATFORM_STATIC_005">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1844,7 +1845,7 @@ using pimpl pattern</p>
 <h2>Platform Backends<a class="headerlink" href="#platform-backends" title="Link to this heading">¶</a></h2>
 <section id="posix-host-backend">
 <h3>POSIX/Host Backend<a class="headerlink" href="#posix-host-backend" title="Link to this heading">¶</a></h3>
-<div class="need_container docutils container" id="SNCB-ab1cf9b6">
+<div class="need_container docutils container" id="SNCB-25268537">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PLATFORM_POSIX_001">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1879,7 +1880,7 @@ standard library types provide zero-overhead abstractions.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-cfde4834">
+<div class="need_container docutils container" id="SNCB-03be25f2">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PLATFORM_POSIX_002">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1906,7 +1907,7 @@ no pool is needed.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-34b7c1b1">
+<div class="need_container docutils container" id="SNCB-27feb54b">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PLATFORM_POSIX_003">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1939,7 +1940,7 @@ and portable helpers:</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-c6e1b656">
+<div class="need_container docutils container" id="SNCB-0152b6f5">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PLATFORM_POSIX_004">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1972,9 +1973,170 @@ functions:</p>
 </table>
 </div>
 </section>
+<section id="s-core-baselibs-backend">
+<h3>S-CORE / baselibs Backend<a class="headerlink" href="#s-core-baselibs-backend" title="Link to this heading">¶</a></h3>
+<div class="need_container docutils container" id="SNCB-4ab7762c">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PLATFORM_SCORE_001">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Requirement</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">S-CORE / baselibs Threading Backend</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ_PLATFORM_SCORE_001" title="REQ_PLATFORM_SCORE_001">REQ_PLATFORM_SCORE_001</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">implemented</span></span></div>
+<div class="line"><span class="needs_priority"><span class="needs_label">priority: </span><span class="needs_data">high</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">satisfies: <span class="satisfies"><span><a class="reference internal" href="#REQ_PAL_CV_NOTIFY_ALL" title="REQ_PLATFORM_SCORE_001">REQ_PAL_CV_NOTIFY_ALL</a>, <a class="reference internal" href="#REQ_PAL_CV_NOTIFY_ONE" title="REQ_PLATFORM_SCORE_001">REQ_PAL_CV_NOTIFY_ONE</a>, <a class="reference internal" href="#REQ_PAL_CV_OWNERSHIP" title="REQ_PLATFORM_SCORE_001">REQ_PAL_CV_OWNERSHIP</a>, <a class="reference internal" href="#REQ_PAL_CV_WAIT" title="REQ_PLATFORM_SCORE_001">REQ_PAL_CV_WAIT</a>, <a class="reference internal" href="#REQ_PAL_CV_WAIT_PRED" title="REQ_PLATFORM_SCORE_001">REQ_PAL_CV_WAIT_PRED</a>, <a class="reference internal" href="#REQ_PAL_LOCK_ACQUIRE" title="REQ_PLATFORM_SCORE_001">REQ_PAL_LOCK_ACQUIRE</a>, <a class="reference internal" href="#REQ_PAL_LOCK_RELEASE" title="REQ_PLATFORM_SCORE_001">REQ_PAL_LOCK_RELEASE</a>, <a class="reference internal" href="#REQ_PAL_MUTEX_LOCK" title="REQ_PLATFORM_SCORE_001">REQ_PAL_MUTEX_LOCK</a>, <a class="reference internal" href="#REQ_PAL_MUTEX_TRYLOCK" title="REQ_PLATFORM_SCORE_001">REQ_PAL_MUTEX_TRYLOCK</a>, <a class="reference internal" href="#REQ_PAL_MUTEX_UNLOCK" title="REQ_PLATFORM_SCORE_001">REQ_PAL_MUTEX_UNLOCK</a>, <a class="reference internal" href="#REQ_PAL_SLEEP_DURATION" title="REQ_PLATFORM_SCORE_001">REQ_PAL_SLEEP_DURATION</a>, <a class="reference internal" href="#REQ_PAL_SLEEP_ZERO" title="REQ_PLATFORM_SCORE_001">REQ_PAL_SLEEP_ZERO</a>, <a class="reference internal" href="#REQ_PAL_THREAD_CREATE" title="REQ_PLATFORM_SCORE_001">REQ_PAL_THREAD_CREATE</a>, <a class="reference internal" href="#REQ_PAL_THREAD_JOIN" title="REQ_PLATFORM_SCORE_001">REQ_PAL_THREAD_JOIN</a>, <a class="reference internal" href="#REQ_PAL_THREAD_JOINABLE" title="REQ_PLATFORM_SCORE_001">REQ_PAL_THREAD_JOINABLE</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>The S-CORE / baselibs backend shall implement the PAL threading
+primitives as follows:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">platform::Thread</span></code> wraps <code class="docutils literal notranslate"><span class="pre">score::cpp::jthread</span></code>. A failed start
+leaves <code class="docutils literal notranslate"><span class="pre">started()</span></code> false.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Mutex</span></code> stays <code class="docutils literal notranslate"><span class="pre">std::mutex</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ConditionVariable</span></code> stays the <code class="docutils literal notranslate"><span class="pre">std::condition_variable</span></code> wrapper
+in <code class="docutils literal notranslate"><span class="pre">include/platform/host/host_condition_variable.h</span></code></p></li>
+</ul>
+<p><strong>Rationale</strong>: someipd links <code class="docutils literal notranslate"><span class="pre">score::cpp::jthread</span></code> through baselibs.
+Mutex and the condition variable stay the host types.</p>
+<p><strong>Code Location</strong>: <code class="docutils literal notranslate"><span class="pre">include/platform/score/thread_impl.h</span></code>,
+<code class="docutils literal notranslate"><span class="pre">include/platform/host/host_condition_variable.h</span></code></p>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-f7ec797f">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PLATFORM_SCORE_002">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Requirement</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">S-CORE / baselibs Memory Backend</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ_PLATFORM_SCORE_002" title="REQ_PLATFORM_SCORE_002">REQ_PLATFORM_SCORE_002</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">implemented</span></span></div>
+<div class="line"><span class="needs_priority"><span class="needs_label">priority: </span><span class="needs_data">high</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">satisfies: <span class="satisfies"><span><a class="reference internal" href="#REQ_PAL_MEM_ALLOC" title="REQ_PLATFORM_SCORE_002">REQ_PAL_MEM_ALLOC</a>, <a class="reference internal" href="#REQ_PAL_MEM_INDEPENDENT" title="REQ_PLATFORM_SCORE_002">REQ_PAL_MEM_INDEPENDENT</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>The S-CORE / baselibs backend shall implement <code class="docutils literal notranslate"><span class="pre">allocate_message()</span></code>
+using <code class="docutils literal notranslate"><span class="pre">std::make_shared</span></code> of <code class="docutils literal notranslate"><span class="pre">Message</span></code>.</p>
+<p><strong>Rationale</strong>: On this backend, heap allocation is the natural choice;
+no pool is needed.</p>
+<p><strong>Code Location</strong>: <code class="docutils literal notranslate"><span class="pre">include/platform/score/memory_impl.h</span></code></p>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-f6de937d">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PLATFORM_SCORE_003">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Requirement</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">S-CORE / baselibs Networking Backend</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ_PLATFORM_SCORE_003" title="REQ_PLATFORM_SCORE_003">REQ_PLATFORM_SCORE_003</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">implemented</span></span></div>
+<div class="line"><span class="needs_priority"><span class="needs_label">priority: </span><span class="needs_data">high</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">satisfies: <span class="satisfies"><span><a class="reference internal" href="#REQ_PAL_NET_BLOCK" title="REQ_PLATFORM_SCORE_003">REQ_PAL_NET_BLOCK</a>, <a class="reference internal" href="#REQ_PAL_NET_CLOSE" title="REQ_PLATFORM_SCORE_003">REQ_PAL_NET_CLOSE</a>, <a class="reference internal" href="#REQ_PAL_NET_NONBLOCK" title="REQ_PLATFORM_SCORE_003">REQ_PAL_NET_NONBLOCK</a>, <a class="reference internal" href="#REQ_PAL_NET_SHUTDOWN" title="REQ_PLATFORM_SCORE_003">REQ_PAL_NET_SHUTDOWN</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>The S-CORE / baselibs backend shall provide networking through
+baselibs sockets:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">someip_sendto</span></code>, <code class="docutils literal notranslate"><span class="pre">someip_recvfrom_with_dest</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">someip_setsockopt</span></code> call <code class="docutils literal notranslate"><span class="pre">score::os::Socket</span></code> and <code class="docutils literal notranslate"><span class="pre">UdpSocket</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">close</span></code> and <code class="docutils literal notranslate"><span class="pre">O_NONBLOCK</span></code> call <code class="docutils literal notranslate"><span class="pre">unistd</span></code> and <code class="docutils literal notranslate"><span class="pre">fcntl</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">getsockname</span></code>, <code class="docutils literal notranslate"><span class="pre">select</span></code>, and <code class="docutils literal notranslate"><span class="pre">shutdown</span></code> are implemented in
+this header because <code class="docutils literal notranslate"><span class="pre">score::os::Socket</span></code> does not provide them</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">score::os::Error</span></code> maps to <code class="docutils literal notranslate"><span class="pre">someip_socket_errno()</span></code></p></li>
+</ul>
+<p><strong>Rationale</strong>: Send, receive, and socket options go through
+<code class="docutils literal notranslate"><span class="pre">score::os::Socket</span></code>. <code class="docutils literal notranslate"><span class="pre">getsockname</span></code>, <code class="docutils literal notranslate"><span class="pre">select</span></code>, and <code class="docutils literal notranslate"><span class="pre">shutdown</span></code>
+stay in this header. <code class="docutils literal notranslate"><span class="pre">score::os::Error</span></code> maps onto
+<code class="docutils literal notranslate"><span class="pre">someip_socket_errno()</span></code>.</p>
+<p><strong>Code Location</strong>: <code class="docutils literal notranslate"><span class="pre">include/platform/score/net_impl.h</span></code></p>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-7d61317a">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PLATFORM_SCORE_004">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Requirement</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">S-CORE / baselibs Byte-Order Backend</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ_PLATFORM_SCORE_004" title="REQ_PLATFORM_SCORE_004">REQ_PLATFORM_SCORE_004</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">implemented</span></span></div>
+<div class="line"><span class="needs_priority"><span class="needs_label">priority: </span><span class="needs_data">high</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">satisfies: <span class="satisfies"><span><a class="reference internal" href="#REQ_PAL_BYTE_HTONL" title="REQ_PLATFORM_SCORE_004">REQ_PAL_BYTE_HTONL</a>, <a class="reference internal" href="#REQ_PAL_BYTE_HTONS" title="REQ_PLATFORM_SCORE_004">REQ_PAL_BYTE_HTONS</a>, <a class="reference internal" href="#REQ_PAL_BYTE_NTOHL" title="REQ_PLATFORM_SCORE_004">REQ_PAL_BYTE_NTOHL</a>, <a class="reference internal" href="#REQ_PAL_BYTE_NTOHS" title="REQ_PLATFORM_SCORE_004">REQ_PAL_BYTE_NTOHS</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>The S-CORE / baselibs backend shall implement <code class="docutils literal notranslate"><span class="pre">someip_htons</span></code>,
+<code class="docutils literal notranslate"><span class="pre">someip_ntohs</span></code>, <code class="docutils literal notranslate"><span class="pre">someip_htonl</span></code>, and <code class="docutils literal notranslate"><span class="pre">someip_ntohl</span></code> with
+<code class="docutils literal notranslate"><span class="pre">score::memory::ByteSwap</span></code>, with a 16-bit swap beside the 32-bit one.</p>
+<p><strong>Rationale</strong>: Baselibs provides the 32-bit swap. A 16-bit swap
+beside it covers the 16-bit PAL functions.</p>
+<p><strong>Code Location</strong>: <code class="docutils literal notranslate"><span class="pre">include/platform/score/byteorder_impl.h</span></code></p>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-b1bdafd9">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PLATFORM_SCORE_005">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Requirement</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">S-CORE / baselibs Build Selection</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ_PLATFORM_SCORE_005" title="REQ_PLATFORM_SCORE_005">REQ_PLATFORM_SCORE_005</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">implemented</span></span></div>
+<div class="line"><span class="needs_priority"><span class="needs_label">priority: </span><span class="needs_data">high</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">satisfies: <span class="satisfies"><span><a class="reference internal" href="#REQ_PLATFORM_ARCH_001" title="REQ_PLATFORM_SCORE_005">REQ_PLATFORM_ARCH_001</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">SOMEIP_USE_SCORE</span></code> shall select <code class="docutils literal notranslate"><span class="pre">include/platform/score</span></code>. The
+option shall default to off. The default host, FreeRTOS, ThreadX,
+Zephyr, lwIP, and Windows builds shall not select it. someipd shall
+depend on the gateway <code class="docutils literal notranslate"><span class="pre">&#64;score_baselibs</span></code> targets and shall not
+compile those sources itself.</p>
+<p><strong>Rationale</strong>: The default archive stays on the POSIX include path.
+someipd reuses the gateway baselibs module.</p>
+<p><strong>Code Location</strong>: <code class="docutils literal notranslate"><span class="pre">CMakeLists.txt</span></code>, <code class="docutils literal notranslate"><span class="pre">src/CMakeLists.txt</span></code>, and
+the someipd <code class="docutils literal notranslate"><span class="pre">BUILD</span></code> file that selects the score library</p>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
 <section id="freertos-backend">
 <h3>FreeRTOS Backend<a class="headerlink" href="#freertos-backend" title="Link to this heading">¶</a></h3>
-<div class="need_container docutils container" id="SNCB-7ca0a02d">
+<div class="need_container docutils container" id="SNCB-6e0529a0">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PLATFORM_FREERTOS_001">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2006,7 +2168,7 @@ automotive embedded systems.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-ac4da18d">
+<div class="need_container docutils container" id="SNCB-a7938736">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PLATFORM_FREERTOS_002">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2043,7 +2205,7 @@ without heap fragmentation.</p>
 </section>
 <section id="threadx-backend">
 <h3>ThreadX Backend<a class="headerlink" href="#threadx-backend" title="Link to this heading">¶</a></h3>
-<div class="need_container docutils container" id="SNCB-0475766e">
+<div class="need_container docutils container" id="SNCB-c6406d69">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PLATFORM_THREADX_001">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2075,7 +2237,7 @@ industrial embedded systems.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-5280b961">
+<div class="need_container docutils container" id="SNCB-f7a3d3f9">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PLATFORM_THREADX_002">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2112,7 +2274,7 @@ without heap fragmentation.</p>
 </section>
 <section id="lwip-backend">
 <h3>lwIP Backend<a class="headerlink" href="#lwip-backend" title="Link to this heading">¶</a></h3>
-<div class="need_container docutils container" id="SNCB-3c0ab17a">
+<div class="need_container docutils container" id="SNCB-bf0be8e4">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PLATFORM_LWIP_001">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2146,7 +2308,7 @@ ThreadX on microcontrollers.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-46853973">
+<div class="need_container docutils container" id="SNCB-945c2f41">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PLATFORM_LWIP_002">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2176,7 +2338,7 @@ the target architecture.</p>
 </section>
 <section id="zephyr-backend">
 <h3>Zephyr Backend<a class="headerlink" href="#zephyr-backend" title="Link to this heading">¶</a></h3>
-<div class="need_container docutils container" id="SNCB-792db640">
+<div class="need_container docutils container" id="SNCB-70e47b41">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PLATFORM_ZEPHYR_001">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2213,7 +2375,7 @@ support used in OpenSOMEIP CI.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-591f4964">
+<div class="need_container docutils container" id="SNCB-bca6bb87">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PLATFORM_ZEPHYR_002">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2241,7 +2403,7 @@ deterministic embedded allocation.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-757ef91b">
+<div class="need_container docutils container" id="SNCB-63f0d419">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PLATFORM_ZEPHYR_003">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2276,7 +2438,7 @@ explicit macros restore portability.</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-88a712a9">
+<div class="need_container docutils container" id="SNCB-3c6e0b58">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PLATFORM_ZEPHYR_004">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2305,7 +2467,7 @@ explicit macros restore portability.</p>
 </section>
 <section id="win32-backend">
 <h3>Win32 Backend<a class="headerlink" href="#win32-backend" title="Link to this heading">¶</a></h3>
-<div class="need_container docutils container" id="SNCB-ae8e13cf">
+<div class="need_container docutils container" id="SNCB-dcf08950">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PLATFORM_WIN32_001">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2338,7 +2500,7 @@ C++ standard library types (identical to POSIX/host):</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-83a61d42">
+<div class="need_container docutils container" id="SNCB-5697f266">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PLATFORM_WIN32_002">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2364,7 +2526,7 @@ C++ standard library types (identical to POSIX/host):</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-030aed0d">
+<div class="need_container docutils container" id="SNCB-0ed21165">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PLATFORM_WIN32_003">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2395,7 +2557,7 @@ C++ standard library types (identical to POSIX/host):</p>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-66fbcf9a">
+<div class="need_container docutils container" id="SNCB-d31d97c5">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_requirement docutils align-default" id="REQ_PLATFORM_WIN32_004">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">

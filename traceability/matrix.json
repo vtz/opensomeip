@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-03T16:54:11.993139",
+  "generated": "2026-12-03T19:38:07.553597",
   "requirements": {
     "REQ_MY_001": {
       "id": "REQ_MY_001",
@@ -1161,6 +1161,7 @@
       "implemented_by": [
         "CODE_thread_impl_freertos_74",
         "CODE_thread_impl_posix_28",
+        "CODE_thread_impl_score_33",
         "CODE_thread_impl_threadx_55",
         "CODE_thread_impl_threadx_66",
         "CODE_thread_impl_zephyr_32",
@@ -1170,6 +1171,7 @@
         "TC_test_freertos_core_vApplicationMallocFailedHook",
         "TC_MOCK_MUTEX_LOCK",
         "TC_test_pal_freertos_mock_allocate_message",
+        "TC_test_pal_score_mock_started",
         "TC_test_pal_static_alloc_mock_allocate_message",
         "TC_test_pal_threadx_mock_allocate_message",
         "TC_test_pal_zephyr_mock_allocate_message",
@@ -1188,6 +1190,7 @@
       "implemented_by": [
         "CODE_thread_impl_freertos_80",
         "CODE_thread_impl_posix_28",
+        "CODE_thread_impl_score_33",
         "CODE_thread_impl_threadx_55",
         "CODE_thread_impl_threadx_71",
         "CODE_thread_impl_zephyr_32",
@@ -1197,6 +1200,7 @@
         "TC_test_freertos_core_vApplicationMallocFailedHook",
         "TC_MOCK_MUTEX_UNLOCK",
         "TC_test_pal_freertos_mock_allocate_message",
+        "TC_test_pal_score_mock_started",
         "TC_test_pal_static_alloc_mock_allocate_message",
         "TC_test_pal_threadx_mock_allocate_message",
         "TC_test_pal_zephyr_mock_allocate_message",
@@ -1215,6 +1219,7 @@
       "implemented_by": [
         "CODE_thread_impl_freertos_86",
         "CODE_thread_impl_posix_28",
+        "CODE_thread_impl_score_33",
         "CODE_thread_impl_threadx_55",
         "CODE_thread_impl_threadx_76",
         "CODE_thread_impl_zephyr_32",
@@ -1224,6 +1229,7 @@
         "TC_test_freertos_core_vApplicationMallocFailedHook",
         "TC_MOCK_MUTEX_TRYLOCK",
         "TC_test_pal_freertos_mock_allocate_message",
+        "TC_test_pal_score_mock_started",
         "TC_test_pal_static_alloc_mock_allocate_message",
         "TC_test_pal_threadx_mock_allocate_message",
         "TC_test_pal_zephyr_mock_allocate_message",
@@ -1241,12 +1247,14 @@
       ],
       "implemented_by": [
         "CODE_thread_impl_posix_28",
+        "CODE_thread_impl_score_33",
         "CODE_thread_impl_threadx_55",
         "CODE_thread_impl_zephyr_32"
       ],
       "tested_by": [
         "TC_MOCK_MUTEX_NONCOPY",
         "TC_test_pal_freertos_mock_allocate_message",
+        "TC_test_pal_score_mock_started",
         "TC_test_pal_static_alloc_mock_allocate_message",
         "TC_test_pal_threadx_mock_allocate_message",
         "TC_test_pal_zephyr_mock_allocate_message",
@@ -1268,6 +1276,7 @@
       "tested_by": [
         "TC_MOCK_MUTEX_DOUBLE_UNLOCK",
         "TC_test_pal_freertos_mock_allocate_message",
+        "TC_test_pal_score_mock_started",
         "TC_test_pal_static_alloc_mock_allocate_message",
         "TC_test_pal_threadx_mock_allocate_message",
         "TC_test_pal_zephyr_mock_allocate_message",
@@ -1295,6 +1304,7 @@
       "tested_by": [
         "TC_MOCK_CV_WAIT",
         "TC_test_pal_freertos_mock_allocate_message",
+        "TC_test_pal_score_mock_started",
         "TC_test_pal_static_alloc_mock_allocate_message",
         "TC_test_pal_threadx_mock_allocate_message",
         "TC_test_pal_zephyr_mock_allocate_message",
@@ -1322,6 +1332,7 @@
         "TC_MOCK_CV_WAIT_PRED",
         "TC_MOCK_CV_REPEATED_NOTIFY_WAIT",
         "TC_test_pal_freertos_mock_allocate_message",
+        "TC_test_pal_score_mock_started",
         "TC_test_pal_static_alloc_mock_allocate_message",
         "TC_test_pal_threadx_mock_allocate_message",
         "TC_test_pal_zephyr_mock_allocate_message",
@@ -1351,6 +1362,7 @@
         "TC_MOCK_CV_NOTIFY_BEFORE_WAIT",
         "TC_MOCK_CV_REPEATED_NOTIFY_WAIT",
         "TC_test_pal_freertos_mock_allocate_message",
+        "TC_test_pal_score_mock_started",
         "TC_test_pal_static_alloc_mock_allocate_message",
         "TC_test_pal_threadx_mock_allocate_message",
         "TC_test_pal_zephyr_mock_allocate_message",
@@ -1378,6 +1390,7 @@
       "tested_by": [
         "TC_MOCK_CV_NOTIFY_ALL",
         "TC_test_pal_freertos_mock_allocate_message",
+        "TC_test_pal_score_mock_started",
         "TC_test_pal_static_alloc_mock_allocate_message",
         "TC_test_pal_threadx_mock_allocate_message",
         "TC_test_pal_zephyr_mock_allocate_message",
@@ -1408,6 +1421,7 @@
       "tested_by": [
         "TC_MOCK_CV_WAIT",
         "TC_test_pal_freertos_mock_allocate_message",
+        "TC_test_pal_score_mock_started",
         "TC_test_pal_static_alloc_mock_allocate_message",
         "TC_test_pal_threadx_mock_allocate_message",
         "TC_test_pal_zephyr_mock_allocate_message",
@@ -1440,6 +1454,8 @@
         "CODE_thread_impl_freertos_152",
         "CODE_thread_impl_posix_34",
         "CODE_thread_impl_posix_39",
+        "CODE_thread_impl_score_39",
+        "CODE_thread_impl_score_44",
         "CODE_thread_impl_threadx_132",
         "CODE_thread_impl_threadx_137",
         "CODE_thread_impl_win32_28",
@@ -1452,6 +1468,7 @@
         "TC_MOCK_THREAD_CREATE",
         "TC_MOCK_THREAD_WITH_ARGS",
         "TC_test_pal_freertos_mock_allocate_message",
+        "TC_test_pal_score_mock_started",
         "TC_test_pal_static_alloc_mock_allocate_message",
         "TC_test_pal_threadx_mock_allocate_message",
         "TC_test_pal_zephyr_mock_allocate_message",
@@ -1473,6 +1490,8 @@
         "CODE_thread_impl_freertos_188",
         "CODE_thread_impl_posix_34",
         "CODE_thread_impl_posix_67",
+        "CODE_thread_impl_score_39",
+        "CODE_thread_impl_score_72",
         "CODE_thread_impl_threadx_132",
         "CODE_thread_impl_threadx_184",
         "CODE_thread_impl_win32_28",
@@ -1484,6 +1503,7 @@
         "TC_test_freertos_core_vApplicationMallocFailedHook",
         "TC_MOCK_THREAD_JOINABLE",
         "TC_test_pal_freertos_mock_allocate_message",
+        "TC_test_pal_score_mock_started",
         "TC_test_pal_static_alloc_mock_allocate_message",
         "TC_test_pal_threadx_mock_allocate_message",
         "TC_test_pal_zephyr_mock_allocate_message",
@@ -1503,6 +1523,8 @@
         "CODE_thread_impl_freertos_194",
         "CODE_thread_impl_posix_34",
         "CODE_thread_impl_posix_73",
+        "CODE_thread_impl_score_39",
+        "CODE_thread_impl_score_78",
         "CODE_thread_impl_threadx_132",
         "CODE_thread_impl_threadx_190",
         "CODE_thread_impl_win32_28",
@@ -1515,6 +1537,7 @@
         "TC_MOCK_THREAD_JOIN_FAST",
         "TC_MOCK_THREAD_JOIN",
         "TC_test_pal_freertos_mock_allocate_message",
+        "TC_test_pal_score_mock_started",
         "TC_test_pal_static_alloc_mock_allocate_message",
         "TC_test_pal_threadx_mock_allocate_message",
         "TC_test_pal_zephyr_mock_allocate_message",
@@ -1533,6 +1556,7 @@
       "implemented_by": [
         "CODE_thread_impl_freertos_147",
         "CODE_thread_impl_posix_34",
+        "CODE_thread_impl_score_39",
         "CODE_thread_impl_threadx_132",
         "CODE_thread_impl_win32_28",
         "CODE_thread_impl_zephyr_87"
@@ -1540,6 +1564,7 @@
       "tested_by": [
         "TC_MOCK_THREAD_NONCOPY",
         "TC_test_pal_freertos_mock_allocate_message",
+        "TC_test_pal_score_mock_started",
         "TC_test_pal_static_alloc_mock_allocate_message",
         "TC_test_pal_threadx_mock_allocate_message",
         "TC_test_pal_zephyr_mock_allocate_message",
@@ -1556,6 +1581,8 @@
         "CODE_thread_impl_freertos_152",
         "CODE_thread_impl_posix_34",
         "CODE_thread_impl_posix_39",
+        "CODE_thread_impl_score_39",
+        "CODE_thread_impl_score_44",
         "CODE_thread_impl_threadx_132",
         "CODE_thread_impl_threadx_137",
         "CODE_thread_impl_win32_28",
@@ -1564,6 +1591,7 @@
         "CODE_thread_impl_zephyr_92"
       ],
       "tested_by": [
+        "TC_SCORE_THREAD_CREATE_FAIL",
         "TC_test_platform_threading_wait"
       ]
     },
@@ -1577,6 +1605,8 @@
         "CODE_thread_impl_freertos_177",
         "CODE_thread_impl_posix_34",
         "CODE_thread_impl_posix_56",
+        "CODE_thread_impl_score_39",
+        "CODE_thread_impl_score_61",
         "CODE_thread_impl_threadx_132",
         "CODE_thread_impl_threadx_172",
         "CODE_thread_impl_win32_28",
@@ -1587,6 +1617,7 @@
       "tested_by": [
         "TC_MOCK_THREAD_DTOR",
         "TC_test_pal_freertos_mock_allocate_message",
+        "TC_test_pal_score_mock_started",
         "TC_test_pal_static_alloc_mock_allocate_message",
         "TC_test_pal_threadx_mock_allocate_message",
         "TC_test_pal_zephyr_mock_allocate_message",
@@ -1608,6 +1639,7 @@
       "tested_by": [
         "TC_MOCK_LOCK_ACQUIRE",
         "TC_test_pal_freertos_mock_allocate_message",
+        "TC_test_pal_score_mock_started",
         "TC_test_pal_static_alloc_mock_allocate_message",
         "TC_test_pal_threadx_mock_allocate_message",
         "TC_test_pal_zephyr_mock_allocate_message",
@@ -1629,6 +1661,7 @@
       "tested_by": [
         "TC_MOCK_LOCK_RELEASE",
         "TC_test_pal_freertos_mock_allocate_message",
+        "TC_test_pal_score_mock_started",
         "TC_test_pal_static_alloc_mock_allocate_message",
         "TC_test_pal_threadx_mock_allocate_message",
         "TC_test_pal_zephyr_mock_allocate_message",
@@ -1649,6 +1682,7 @@
       "tested_by": [
         "TC_MOCK_LOCK_NONCOPY",
         "TC_test_pal_freertos_mock_allocate_message",
+        "TC_test_pal_score_mock_started",
         "TC_test_pal_static_alloc_mock_allocate_message",
         "TC_test_pal_threadx_mock_allocate_message",
         "TC_test_pal_zephyr_mock_allocate_message",
@@ -1665,6 +1699,7 @@
       "implemented_by": [
         "CODE_thread_impl_freertos_276",
         "CODE_thread_impl_posix_98",
+        "CODE_thread_impl_score_103",
         "CODE_thread_impl_threadx_302",
         "CODE_thread_impl_win32_80",
         "CODE_thread_impl_zephyr_163"
@@ -1683,6 +1718,7 @@
       "implemented_by": [
         "CODE_thread_impl_freertos_254",
         "CODE_thread_impl_posix_95",
+        "CODE_thread_impl_score_100",
         "CODE_thread_impl_threadx_291",
         "CODE_thread_impl_zephyr_151"
       ],
@@ -1696,6 +1732,7 @@
         "TC_FREERTOS_SLEEP_CHUNK_ROUNDING",
         "TC_FREERTOS_SLEEP_ARITHMETIC",
         "TC_test_pal_freertos_mock_allocate_message",
+        "TC_test_pal_score_mock_started",
         "TC_test_pal_static_alloc_mock_allocate_message",
         "TC_test_pal_threadx_mock_allocate_message",
         "TC_test_pal_zephyr_mock_allocate_message",
@@ -1714,6 +1751,7 @@
       "implemented_by": [
         "CODE_thread_impl_freertos_254",
         "CODE_thread_impl_posix_95",
+        "CODE_thread_impl_score_100",
         "CODE_thread_impl_threadx_291",
         "CODE_thread_impl_zephyr_151"
       ],
@@ -1724,6 +1762,7 @@
         "TC_FREERTOS_SLEEP_FRACTIONAL_MILLISECOND",
         "TC_FREERTOS_SLEEP_CHUNK_ROUNDING",
         "TC_test_pal_freertos_mock_allocate_message",
+        "TC_test_pal_score_mock_started",
         "TC_test_pal_static_alloc_mock_allocate_message",
         "TC_test_pal_threadx_mock_allocate_message",
         "TC_test_pal_zephyr_mock_allocate_message",
@@ -1744,6 +1783,7 @@
         "CODE_memory_static_14",
         "CODE_memory_impl_freertos_23",
         "CODE_memory_impl_posix_16",
+        "CODE_memory_impl_score_16",
         "CODE_memory_impl_static_17",
         "CODE_memory_impl_threadx_23",
         "CODE_memory_impl_zephyr_17"
@@ -1752,6 +1792,7 @@
         "TC_test_freertos_core_vApplicationMallocFailedHook",
         "TC_MOCK_MEM_ALLOC",
         "TC_test_pal_freertos_mock_allocate_message",
+        "TC_test_pal_score_mock_started",
         "TC_test_pal_static_alloc_mock_allocate_message",
         "TC_test_pal_threadx_mock_allocate_message",
         "TC_test_pal_zephyr_mock_allocate_message",
@@ -1780,6 +1821,7 @@
       "implemented_by": [
         "CODE_memory_impl_freertos_23",
         "CODE_memory_impl_posix_16",
+        "CODE_memory_impl_score_16",
         "CODE_memory_impl_threadx_23",
         "CODE_memory_impl_zephyr_17",
         "CODE_memory_impl_zephyr_19"
@@ -1788,6 +1830,7 @@
         "TC_test_freertos_core_vApplicationMallocFailedHook",
         "TC_MOCK_MEM_INDEPENDENT",
         "TC_test_pal_freertos_mock_allocate_message",
+        "TC_test_pal_score_mock_started",
         "TC_test_pal_static_alloc_mock_allocate_message",
         "TC_test_pal_threadx_mock_allocate_message",
         "TC_test_pal_zephyr_mock_allocate_message",
@@ -1835,9 +1878,11 @@
         "REQ_ARCH_001"
       ],
       "implemented_by": [
-        "CODE_net_impl_posix_35"
+        "CODE_net_impl_posix_35",
+        "CODE_net_impl_score_128"
       ],
       "tested_by": [
+        "TC_SCORE_CLOSE_NONBLOCK",
         "TC_test_platform_threading_wait",
         "TC_PAL_NET_002"
       ]
@@ -1850,9 +1895,11 @@
         "REQ_ARCH_001"
       ],
       "implemented_by": [
-        "CODE_net_impl_posix_40"
+        "CODE_net_impl_posix_40",
+        "CODE_net_impl_score_138"
       ],
       "tested_by": [
+        "TC_SCORE_HOST_CALLS",
         "TC_test_platform_threading_wait"
       ]
     },
@@ -1864,9 +1911,11 @@
         "REQ_ARCH_001"
       ],
       "implemented_by": [
-        "CODE_net_impl_posix_45"
+        "CODE_net_impl_posix_45",
+        "CODE_net_impl_score_143"
       ],
       "tested_by": [
+        "TC_SCORE_CLOSE_NONBLOCK",
         "TC_test_platform_threading_wait",
         "TC_PAL_NET_002"
       ]
@@ -1879,9 +1928,11 @@
         "REQ_ARCH_001"
       ],
       "implemented_by": [
-        "CODE_net_impl_posix_57"
+        "CODE_net_impl_posix_57",
+        "CODE_net_impl_score_162"
       ],
       "tested_by": [
+        "TC_SCORE_CLOSE_NONBLOCK",
         "TC_test_platform_threading_wait"
       ]
     },
@@ -1892,7 +1943,9 @@
       "satisfies": [],
       "implemented_by": [
         "CODE_net_impl_posix_45",
-        "CODE_net_impl_posix_57"
+        "CODE_net_impl_posix_57",
+        "CODE_net_impl_score_143",
+        "CODE_net_impl_score_162"
       ],
       "tested_by": [
         "TC_test_platform_threading_wait",
@@ -1907,9 +1960,11 @@
         "REQ_ARCH_001"
       ],
       "implemented_by": [
-        "CODE_byteorder_impl_posix_16"
+        "CODE_byteorder_impl_posix_16",
+        "CODE_byteorder_impl_score_51"
       ],
       "tested_by": [
+        "TC_SCORE_BYTE_ROUNDTRIP",
         "TC_test_platform_threading_wait",
         "TC_PAL_BYTEORDER_001",
         "TC_PAL_BYTEORDER_002"
@@ -1923,9 +1978,11 @@
         "REQ_ARCH_001"
       ],
       "implemented_by": [
-        "CODE_byteorder_impl_posix_18"
+        "CODE_byteorder_impl_posix_18",
+        "CODE_byteorder_impl_score_53"
       ],
       "tested_by": [
+        "TC_SCORE_BYTE_ROUNDTRIP",
         "TC_test_platform_threading_wait",
         "TC_PAL_BYTEORDER_001"
       ]
@@ -1938,9 +1995,11 @@
         "REQ_ARCH_001"
       ],
       "implemented_by": [
-        "CODE_byteorder_impl_posix_20"
+        "CODE_byteorder_impl_posix_20",
+        "CODE_byteorder_impl_score_55"
       ],
       "tested_by": [
+        "TC_SCORE_BYTE_ROUNDTRIP",
         "TC_test_platform_threading_wait",
         "TC_PAL_BYTEORDER_001",
         "TC_PAL_BYTEORDER_002"
@@ -1954,9 +2013,11 @@
         "REQ_ARCH_001"
       ],
       "implemented_by": [
-        "CODE_byteorder_impl_posix_22"
+        "CODE_byteorder_impl_posix_22",
+        "CODE_byteorder_impl_score_57"
       ],
       "tested_by": [
+        "TC_SCORE_BYTE_ROUNDTRIP",
         "TC_test_platform_threading_wait",
         "TC_PAL_BYTEORDER_001"
       ]
@@ -2432,6 +2493,111 @@
       "tested_by": [
         "TC_test_platform_threading_wait",
         "TC_PAL_BYTEORDER_001"
+      ]
+    },
+    "REQ_PLATFORM_SCORE_001": {
+      "id": "REQ_PLATFORM_SCORE_001",
+      "title": "S-CORE / baselibs Threading Backend",
+      "type": "requirement",
+      "satisfies": [
+        "REQ_PAL_MUTEX_LOCK",
+        "REQ_PAL_MUTEX_UNLOCK",
+        "REQ_PAL_MUTEX_TRYLOCK",
+        "REQ_PAL_CV_WAIT",
+        "REQ_PAL_CV_WAIT_PRED",
+        "REQ_PAL_CV_NOTIFY_ONE",
+        "REQ_PAL_CV_NOTIFY_ALL",
+        "REQ_PAL_CV_OWNERSHIP",
+        "REQ_PAL_THREAD_CREATE",
+        "REQ_PAL_THREAD_JOINABLE",
+        "REQ_PAL_THREAD_JOIN",
+        "REQ_PAL_LOCK_ACQUIRE",
+        "REQ_PAL_LOCK_RELEASE",
+        "REQ_PAL_SLEEP_DURATION",
+        "REQ_PAL_SLEEP_ZERO"
+      ],
+      "implemented_by": [
+        "CODE_thread_impl_score_10",
+        "CODE_thread_impl_score_33"
+      ],
+      "tested_by": [
+        "TC_test_pal_score_mock_started",
+        "TC_SCORE_THREAD_CREATE_FAIL"
+      ]
+    },
+    "REQ_PLATFORM_SCORE_002": {
+      "id": "REQ_PLATFORM_SCORE_002",
+      "title": "S-CORE / baselibs Memory Backend",
+      "type": "requirement",
+      "satisfies": [
+        "REQ_PAL_MEM_ALLOC",
+        "REQ_PAL_MEM_INDEPENDENT"
+      ],
+      "implemented_by": [
+        "CODE_memory_impl_score_16"
+      ],
+      "tested_by": [
+        "TC_test_pal_score_mock_started"
+      ]
+    },
+    "REQ_PLATFORM_SCORE_003": {
+      "id": "REQ_PLATFORM_SCORE_003",
+      "title": "S-CORE / baselibs Networking Backend",
+      "type": "requirement",
+      "satisfies": [
+        "REQ_PAL_NET_CLOSE",
+        "REQ_PAL_NET_SHUTDOWN",
+        "REQ_PAL_NET_NONBLOCK",
+        "REQ_PAL_NET_BLOCK"
+      ],
+      "implemented_by": [
+        "CODE_net_impl_score_128",
+        "CODE_net_impl_score_266",
+        "CODE_net_impl_score_291",
+        "CODE_net_impl_score_336"
+      ],
+      "tested_by": [
+        "TC_test_pal_score_mock_started",
+        "TC_SCORE_SENDTO_DEST",
+        "TC_SCORE_SENDTO_ERRNO",
+        "TC_SCORE_RECVMSG_DEST",
+        "TC_SCORE_RECVMSG_ERRNO",
+        "TC_SCORE_SETSOCKOPT",
+        "TC_SCORE_HOST_CALLS",
+        "TC_SCORE_CLOSE_NONBLOCK"
+      ]
+    },
+    "REQ_PLATFORM_SCORE_004": {
+      "id": "REQ_PLATFORM_SCORE_004",
+      "title": "S-CORE / baselibs Byte-Order Backend",
+      "type": "requirement",
+      "satisfies": [
+        "REQ_PAL_BYTE_HTONS",
+        "REQ_PAL_BYTE_NTOHS",
+        "REQ_PAL_BYTE_HTONL",
+        "REQ_PAL_BYTE_NTOHL"
+      ],
+      "implemented_by": [
+        "CODE_byteorder_impl_score_51"
+      ],
+      "tested_by": [
+        "TC_test_pal_score_mock_started",
+        "TC_SCORE_BYTE_ROUNDTRIP"
+      ]
+    },
+    "REQ_PLATFORM_SCORE_005": {
+      "id": "REQ_PLATFORM_SCORE_005",
+      "title": "S-CORE / baselibs Build Selection",
+      "type": "requirement",
+      "satisfies": [
+        "REQ_PLATFORM_ARCH_001"
+      ],
+      "implemented_by": [
+        "CODE_thread_impl_score_10"
+      ],
+      "tested_by": [
+        "TC_test_pal_score_mock_started",
+        "TC_SCORE_BUILD_BACKEND"
       ]
     },
     "REQ_PLATFORM_FREERTOS_001": {
@@ -15416,6 +15582,192 @@
       ],
       "satisfies": []
     },
+    "CODE_byteorder_impl_score_51": {
+      "id": "CODE_byteorder_impl_score_51",
+      "location": "include/platform/score/byteorder_impl.h:51",
+      "implements": [
+        "REQ_PLATFORM_SCORE_004",
+        "REQ_PAL_BYTE_HTONS"
+      ],
+      "satisfies": []
+    },
+    "CODE_byteorder_impl_score_53": {
+      "id": "CODE_byteorder_impl_score_53",
+      "location": "include/platform/score/byteorder_impl.h:53",
+      "implements": [
+        "REQ_PAL_BYTE_NTOHS"
+      ],
+      "satisfies": []
+    },
+    "CODE_byteorder_impl_score_55": {
+      "id": "CODE_byteorder_impl_score_55",
+      "location": "include/platform/score/byteorder_impl.h:55",
+      "implements": [
+        "REQ_PAL_BYTE_HTONL"
+      ],
+      "satisfies": []
+    },
+    "CODE_byteorder_impl_score_57": {
+      "id": "CODE_byteorder_impl_score_57",
+      "location": "include/platform/score/byteorder_impl.h:57",
+      "implements": [
+        "REQ_PAL_BYTE_NTOHL"
+      ],
+      "satisfies": []
+    },
+    "CODE_memory_impl_score_16": {
+      "id": "CODE_memory_impl_score_16",
+      "location": "include/platform/score/memory_impl.h:16",
+      "implements": [
+        "REQ_PLATFORM_SCORE_002",
+        "REQ_PAL_MEM_ALLOC",
+        "REQ_PAL_MEM_INDEPENDENT"
+      ],
+      "satisfies": []
+    },
+    "CODE_net_impl_score_128": {
+      "id": "CODE_net_impl_score_128",
+      "location": "include/platform/score/net_impl.h:128",
+      "implements": [
+        "REQ_PLATFORM_SCORE_003",
+        "REQ_PAL_NET_CLOSE"
+      ],
+      "satisfies": []
+    },
+    "CODE_net_impl_score_138": {
+      "id": "CODE_net_impl_score_138",
+      "location": "include/platform/score/net_impl.h:138",
+      "implements": [
+        "REQ_PAL_NET_SHUTDOWN"
+      ],
+      "satisfies": []
+    },
+    "CODE_net_impl_score_143": {
+      "id": "CODE_net_impl_score_143",
+      "location": "include/platform/score/net_impl.h:143",
+      "implements": [
+        "REQ_PAL_NET_NONBLOCK",
+        "REQ_PAL_NET_MODE_E01"
+      ],
+      "satisfies": []
+    },
+    "CODE_net_impl_score_162": {
+      "id": "CODE_net_impl_score_162",
+      "location": "include/platform/score/net_impl.h:162",
+      "implements": [
+        "REQ_PAL_NET_BLOCK",
+        "REQ_PAL_NET_MODE_E01"
+      ],
+      "satisfies": []
+    },
+    "CODE_net_impl_score_266": {
+      "id": "CODE_net_impl_score_266",
+      "location": "include/platform/score/net_impl.h:266",
+      "implements": [
+        "REQ_PLATFORM_SCORE_003"
+      ],
+      "satisfies": []
+    },
+    "CODE_net_impl_score_291": {
+      "id": "CODE_net_impl_score_291",
+      "location": "include/platform/score/net_impl.h:291",
+      "implements": [
+        "REQ_PLATFORM_SCORE_003"
+      ],
+      "satisfies": []
+    },
+    "CODE_net_impl_score_336": {
+      "id": "CODE_net_impl_score_336",
+      "location": "include/platform/score/net_impl.h:336",
+      "implements": [
+        "REQ_PLATFORM_SCORE_003"
+      ],
+      "satisfies": []
+    },
+    "CODE_thread_impl_score_10": {
+      "id": "CODE_thread_impl_score_10",
+      "location": "include/platform/score/thread_impl.h:10",
+      "implements": [
+        "REQ_PLATFORM_SCORE_001",
+        "REQ_PLATFORM_SCORE_005"
+      ],
+      "satisfies": []
+    },
+    "CODE_thread_impl_score_33": {
+      "id": "CODE_thread_impl_score_33",
+      "location": "include/platform/score/thread_impl.h:33",
+      "implements": [
+        "REQ_PLATFORM_SCORE_001",
+        "REQ_PAL_MUTEX_LOCK",
+        "REQ_PAL_MUTEX_UNLOCK",
+        "REQ_PAL_MUTEX_TRYLOCK",
+        "REQ_PAL_MUTEX_NONCOPY"
+      ],
+      "satisfies": []
+    },
+    "CODE_thread_impl_score_39": {
+      "id": "CODE_thread_impl_score_39",
+      "location": "include/platform/score/thread_impl.h:39",
+      "implements": [
+        "REQ_PAL_THREAD_CREATE",
+        "REQ_PAL_THREAD_JOINABLE",
+        "REQ_PAL_THREAD_JOIN",
+        "REQ_PAL_THREAD_NONCOPY",
+        "REQ_PAL_THREAD_CREATE_E01",
+        "REQ_PAL_THREAD_DTOR_E01"
+      ],
+      "satisfies": []
+    },
+    "CODE_thread_impl_score_44": {
+      "id": "CODE_thread_impl_score_44",
+      "location": "include/platform/score/thread_impl.h:44",
+      "implements": [
+        "REQ_PAL_THREAD_CREATE",
+        "REQ_PAL_THREAD_CREATE_E01"
+      ],
+      "satisfies": []
+    },
+    "CODE_thread_impl_score_61": {
+      "id": "CODE_thread_impl_score_61",
+      "location": "include/platform/score/thread_impl.h:61",
+      "implements": [
+        "REQ_PAL_THREAD_DTOR_E01"
+      ],
+      "satisfies": []
+    },
+    "CODE_thread_impl_score_72": {
+      "id": "CODE_thread_impl_score_72",
+      "location": "include/platform/score/thread_impl.h:72",
+      "implements": [
+        "REQ_PAL_THREAD_JOINABLE"
+      ],
+      "satisfies": []
+    },
+    "CODE_thread_impl_score_78": {
+      "id": "CODE_thread_impl_score_78",
+      "location": "include/platform/score/thread_impl.h:78",
+      "implements": [
+        "REQ_PAL_THREAD_JOIN"
+      ],
+      "satisfies": []
+    },
+    "CODE_thread_impl_score_100": {
+      "id": "CODE_thread_impl_score_100",
+      "location": "include/platform/score/thread_impl.h:100",
+      "implements": [
+        "REQ_PAL_SLEEP_DURATION",
+        "REQ_PAL_SLEEP_ZERO"
+      ],
+      "satisfies": []
+    },
+    "CODE_thread_impl_score_103": {
+      "id": "CODE_thread_impl_score_103",
+      "location": "include/platform/score/thread_impl.h:103",
+      "implements": [
+        "REQ_PAL_THREAD_ID"
+      ],
+      "satisfies": []
+    },
     "CODE_buffer_pool_impl_static_38": {
       "id": "CODE_buffer_pool_impl_static_38",
       "location": "include/platform/static/buffer_pool_impl.h:38",
@@ -18513,6 +18865,129 @@
         "REQ_PAL_MEM_INDEPENDENT",
         "REQ_PLATFORM_FREERTOS_001",
         "REQ_PLATFORM_FREERTOS_002"
+      ]
+    },
+    "TC_test_pal_score_mock_started": {
+      "id": "TC_test_pal_score_mock_started",
+      "name": "started (tests/test_pal_score_mock.cpp:7)",
+      "location": "tests/test_pal_score_mock.cpp:7",
+      "tests": [
+        "REQ_PAL_MUTEX_LOCK",
+        "REQ_PAL_MUTEX_UNLOCK",
+        "REQ_PAL_MUTEX_TRYLOCK",
+        "REQ_PAL_MUTEX_NONCOPY",
+        "REQ_PAL_MUTEX_UNLOCK_E01",
+        "REQ_PAL_CV_WAIT",
+        "REQ_PAL_CV_WAIT_PRED",
+        "REQ_PAL_CV_NOTIFY_ONE",
+        "REQ_PAL_CV_NOTIFY_ALL",
+        "REQ_PAL_CV_OWNERSHIP",
+        "REQ_PAL_THREAD_CREATE",
+        "REQ_PAL_THREAD_JOINABLE",
+        "REQ_PAL_THREAD_JOIN",
+        "REQ_PAL_THREAD_NONCOPY",
+        "REQ_PAL_THREAD_DTOR_E01",
+        "REQ_PAL_LOCK_ACQUIRE",
+        "REQ_PAL_LOCK_RELEASE",
+        "REQ_PAL_LOCK_NONCOPY",
+        "REQ_PAL_SLEEP_DURATION",
+        "REQ_PAL_SLEEP_ZERO",
+        "REQ_PAL_MEM_ALLOC",
+        "REQ_PAL_MEM_INDEPENDENT",
+        "REQ_PLATFORM_SCORE_001",
+        "REQ_PLATFORM_SCORE_002",
+        "REQ_PLATFORM_SCORE_003",
+        "REQ_PLATFORM_SCORE_004",
+        "REQ_PLATFORM_SCORE_005"
+      ]
+    },
+    "TC_SCORE_THREAD_CREATE_FAIL": {
+      "id": "TC_SCORE_THREAD_CREATE_FAIL",
+      "name": "TEST (tests/test_pal_score_mock.cpp:34)",
+      "location": "tests/test_pal_score_mock.cpp:34",
+      "tests": [
+        "REQ_PLATFORM_SCORE_001",
+        "REQ_PAL_THREAD_CREATE_E01"
+      ]
+    },
+    "TC_SCORE_BUILD_BACKEND": {
+      "id": "TC_SCORE_BUILD_BACKEND",
+      "name": "TEST (tests/test_pal_score_mock.cpp:48)",
+      "location": "tests/test_pal_score_mock.cpp:48",
+      "tests": [
+        "REQ_PLATFORM_SCORE_005"
+      ]
+    },
+    "TC_SCORE_SENDTO_DEST": {
+      "id": "TC_SCORE_SENDTO_DEST",
+      "name": "TEST (tests/test_pal_score_mock.cpp:57)",
+      "location": "tests/test_pal_score_mock.cpp:57",
+      "tests": [
+        "REQ_PLATFORM_SCORE_003"
+      ]
+    },
+    "TC_SCORE_SENDTO_ERRNO": {
+      "id": "TC_SCORE_SENDTO_ERRNO",
+      "name": "TEST (tests/test_pal_score_mock.cpp:80)",
+      "location": "tests/test_pal_score_mock.cpp:80",
+      "tests": [
+        "REQ_PLATFORM_SCORE_003"
+      ]
+    },
+    "TC_SCORE_RECVMSG_DEST": {
+      "id": "TC_SCORE_RECVMSG_DEST",
+      "name": "TEST (tests/test_pal_score_mock.cpp:97)",
+      "location": "tests/test_pal_score_mock.cpp:97",
+      "tests": [
+        "REQ_PLATFORM_SCORE_003"
+      ]
+    },
+    "TC_SCORE_RECVMSG_ERRNO": {
+      "id": "TC_SCORE_RECVMSG_ERRNO",
+      "name": "TEST (tests/test_pal_score_mock.cpp:122)",
+      "location": "tests/test_pal_score_mock.cpp:122",
+      "tests": [
+        "REQ_PLATFORM_SCORE_003"
+      ]
+    },
+    "TC_SCORE_SETSOCKOPT": {
+      "id": "TC_SCORE_SETSOCKOPT",
+      "name": "TEST (tests/test_pal_score_mock.cpp:138)",
+      "location": "tests/test_pal_score_mock.cpp:138",
+      "tests": [
+        "REQ_PLATFORM_SCORE_003"
+      ]
+    },
+    "TC_SCORE_HOST_CALLS": {
+      "id": "TC_SCORE_HOST_CALLS",
+      "name": "TEST (tests/test_pal_score_mock.cpp:156)",
+      "location": "tests/test_pal_score_mock.cpp:156",
+      "tests": [
+        "REQ_PLATFORM_SCORE_003",
+        "REQ_PAL_NET_SHUTDOWN"
+      ]
+    },
+    "TC_SCORE_CLOSE_NONBLOCK": {
+      "id": "TC_SCORE_CLOSE_NONBLOCK",
+      "name": "TEST (tests/test_pal_score_mock.cpp:198)",
+      "location": "tests/test_pal_score_mock.cpp:198",
+      "tests": [
+        "REQ_PLATFORM_SCORE_003",
+        "REQ_PAL_NET_CLOSE",
+        "REQ_PAL_NET_NONBLOCK",
+        "REQ_PAL_NET_BLOCK"
+      ]
+    },
+    "TC_SCORE_BYTE_ROUNDTRIP": {
+      "id": "TC_SCORE_BYTE_ROUNDTRIP",
+      "name": "TEST (tests/test_pal_score_mock.cpp:226)",
+      "location": "tests/test_pal_score_mock.cpp:226",
+      "tests": [
+        "REQ_PLATFORM_SCORE_004",
+        "REQ_PAL_BYTE_HTONS",
+        "REQ_PAL_BYTE_NTOHS",
+        "REQ_PAL_BYTE_HTONL",
+        "REQ_PAL_BYTE_NTOHL"
       ]
     },
     "TC_test_pal_static_alloc_mock_allocate_message": {

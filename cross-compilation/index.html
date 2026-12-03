@@ -2012,6 +2012,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#s-core-baselibs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S-CORE / baselibs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#adding-a-new-target" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3381,6 +3392,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#s-core-baselibs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S-CORE / baselibs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#adding-a-new-target" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3717,6 +3739,9 @@
 </span><span id="__span-18-5"><a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="w">  </span>-DBUILD_EXAMPLES<span class="o">=</span>OFF
 </span></code></pre></div>
 <p>With <code>QNX_HOST</code> or <code>QNX_TARGET</code> unset, configuration stops instead of using the host compiler. POSIX sockets only. No message passing.</p>
+<h2 id="s-core-baselibs">S-CORE / baselibs<a class="headerlink" href="#s-core-baselibs" title="Permanent link">&para;</a></h2>
+<p><code>SOMEIP_USE_SCORE</code> selects <code>include/platform/score</code>. This is not an RTOS preset that replaces the host build. The option defaults to off, and the host presets keep the POSIX PAL.</p>
+<p><code>tests/test_pal_score_mock.cpp</code> compiles the score headers against <code>tests/mocks/score</code>. someipd links <code>@score_baselibs</code> instead of compiling it.</p>
 <h2 id="adding-a-new-target">Adding a New Target<a class="headerlink" href="#adding-a-new-target" title="Permanent link">&para;</a></h2>
 <p>To add support for a new board or RTOS:</p>
 <ol>

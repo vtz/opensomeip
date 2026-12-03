@@ -3264,6 +3264,12 @@ full architecture diagram.</p>
 <td>std::thread / std::mutex</td>
 <td>POSIX socket toolchain; not verified with an SDP in CI</td>
 </tr>
+<tr>
+<td>S-CORE / baselibs</td>
+<td>Linux and QNX through baselibs</td>
+<td>score::cpp::jthread / std::mutex</td>
+<td>CMake selects it with SOMEIP_USE_SCORE. Bazel consumers compile the exposed sources with the SCORE headers and @score_baselibs without that option. QNX SDP compile has not been run</td>
+</tr>
 </tbody>
 </table>
 <h2 id="project-structure">Project Structure<a class="headerlink" href="#project-structure" title="Permanent link">&para;</a></h2>
