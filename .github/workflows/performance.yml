@@ -6,8 +6,7 @@ on:
     - cron: '0 2 * * *'
 
 permissions:
-  contents: write
-  pages: write
+  contents: read
 
 concurrency:
   group: performance-gh-pages
@@ -16,6 +15,8 @@ concurrency:
 jobs:
   host-bench:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # write is for the git push to gh-pages
 
     steps:
       - uses: actions/checkout@v4
