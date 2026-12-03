@@ -14,6 +14,8 @@
 #ifndef SOMEIP_EVENTS_PUBLISHER_H
 #define SOMEIP_EVENTS_PUBLISHER_H
 
+#include "common/export.h"
+
 #include "event_types.h"
 #include "platform/buffer_pool.h"
 #include "platform/containers.h"
@@ -40,7 +42,7 @@ class EventPublisherImpl;
  * This interface allows services to publish events and field notifications
  * to subscribed clients using the SOME/IP event mechanism.
  */
-class EventPublisher {
+class OPENSOMEIP_API EventPublisher {
    public:
     /**
      * @brief Constructor
@@ -281,7 +283,7 @@ class EventPublisher {
      *
      * @return Statistics about event publications
      */
-    struct Statistics {
+    struct OPENSOMEIP_API Statistics {
         uint32_t events_registered{0};
         uint32_t notifications_sent{0};
         uint32_t subscriptions_active{0};

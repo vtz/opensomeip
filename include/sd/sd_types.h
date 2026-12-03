@@ -14,6 +14,8 @@
 #ifndef SOMEIP_SD_TYPES_H
 #define SOMEIP_SD_TYPES_H
 
+#include "common/export.h"
+
 #include "platform/buffer_pool.h"
 #include "platform/containers.h"
 #include "sd/multicast_membership.h"
@@ -59,7 +61,7 @@ enum class SdResult : uint8_t {
 };
 
 /** @implements REQ_MSG_110, REQ_SD_293, REQ_SD_356 */
-struct ServiceInstance {
+struct OPENSOMEIP_API ServiceInstance {
     uint16_t service_id{0};
     uint16_t instance_id{0};
     uint8_t major_version{0};
@@ -76,7 +78,7 @@ struct ServiceInstance {
 };
 
 /** @implements REQ_MSG_113, REQ_SD_271, REQ_SD_355 */
-struct EventGroup {
+struct OPENSOMEIP_API EventGroup {
     uint16_t eventgroup_id{0};
     uint8_t major_version{0};
     uint8_t minor_version{0};
@@ -87,7 +89,7 @@ struct EventGroup {
 };
 
 /** @implements REQ_SD_131, REQ_SD_180, REQ_SD_281, REQ_SD_310, REQ_COMPAT_030 */
-struct SdConfig {
+struct OPENSOMEIP_API SdConfig {
     platform::String<> multicast_address{"239.255.255.251"};  // Deployment default SD multicast group
     uint16_t multicast_port{30490};                           // Specified SOME/IP SD port
     platform::String<> unicast_address{"127.0.0.1"};         // Local unicast address
@@ -121,20 +123,21 @@ struct SdConfig {
  * only set `initial_delay` (including values below 100ms) are honored.
  * `has_initial_delay_override` returns `initial_delay_override_ms` exactly.
  */
-uint32_t pick_initial_wait_ms(const SdConfig& config);
+OPENSOMEIP_API uint32_t pick_initial_wait_ms(const SdConfig& config);
 
 /**
  * @brief Delay before the next Offer during the repetition phase.
  * Interval is `repetition_base * multiplier^index`, capped at `repetition_max`.
  * @implements REQ_SD_111
  */
-std::chrono::milliseconds sd_repetition_interval(const SdConfig& config, uint8_t repetition_index);
+OPENSOMEIP_API std::chrono::milliseconds sd_repetition_interval(
+    const SdConfig& config, uint8_t repetition_index);
 
 /**
  * @brief True when the next repetition interval has reached the cyclic phase.
  * @implements REQ_SD_111, REQ_SD_112
  */
-bool sd_repetition_phase_done(const SdConfig& config, uint8_t next_index);
+OPENSOMEIP_API bool sd_repetition_phase_done(const SdConfig& config, uint8_t next_index);
 
 /**
  * @brief Service discovery callback types
@@ -175,7 +178,7 @@ enum class InitialDataDelivery : uint8_t {
  * Sample reboot_flag() before next() when stamping a message so the
  * 0xFFFF datagram still carries Reboot=1.
  */
-class SdSessionIdCounter {
+class OPENSOMEIP_API SdSessionIdCounter {
 public:
     SdSessionIdCounter() = default;
     explicit SdSessionIdCounter(uint16_t start)
@@ -206,7 +209,7 @@ private:
 /**
  * @brief Event group subscription info
  */
-struct EventGroupSubscription {
+struct OPENSOMEIP_API EventGroupSubscription {
     uint16_t service_id{0};
     uint16_t instance_id{0};
     uint16_t eventgroup_id{0};
@@ -226,7 +229,7 @@ struct EventGroupSubscription {
 /**
  * @brief Offered event group definition for subscription validation.
  */
-struct OfferedEventGroup {
+struct OPENSOMEIP_API OfferedEventGroup {
     uint16_t eventgroup_id{0};
 };
 

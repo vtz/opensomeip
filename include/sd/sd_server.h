@@ -14,6 +14,8 @@
 #ifndef SOMEIP_SD_SERVER_H
 #define SOMEIP_SD_SERVER_H
 
+#include "common/export.h"
+
 #include "sd_types.h"
 #include "transport/endpoint.h"
 #include "transport/transport.h"
@@ -37,7 +39,7 @@ class SdServerImpl;
  * This server allows services to offer themselves via the SOME/IP-SD protocol,
  * responding to client find requests and managing service availability.
  */
-class SdServer {
+class OPENSOMEIP_API SdServer {
 public:
     /**
      * @brief Constructor
@@ -157,7 +159,7 @@ public:
      *
      * @return Statistics about SD operations
      */
-    struct Statistics {
+    struct OPENSOMEIP_API Statistics {
         uint32_t services_offered{0};
         uint32_t find_requests_received{0};
         uint32_t offers_sent{0};

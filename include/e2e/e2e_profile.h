@@ -14,6 +14,8 @@
 #ifndef E2E_PROFILE_H
 #define E2E_PROFILE_H
 
+#include "common/export.h"
+
 #include "e2e_config.h"
 #include "e2e_header.h"
 #include "someip/message.h"
@@ -30,7 +32,7 @@ namespace someip::e2e {
  * This interface allows external E2E profile implementations
  * (e.g., AUTOSAR profiles) to be plugged in via the plugin mechanism.
  */
-class E2EProfile {
+class OPENSOMEIP_API E2EProfile {
 public:
     virtual ~E2EProfile() = default;
 

@@ -14,6 +14,8 @@
 #ifndef SOMEIP_RPC_SERVER_H
 #define SOMEIP_RPC_SERVER_H
 
+#include "common/export.h"
+
 #include "platform/buffer_pool.h"
 #include "platform/containers.h"
 #include "rpc/rpc_types.h"
@@ -57,7 +59,7 @@ using MethodHandler = platform::Function<RpcResult(
  * This interface allows applications to register method handlers and respond
  * to incoming RPC method calls from clients.
  */
-class RpcServer {
+class OPENSOMEIP_API RpcServer {
 public:
     /**
      * @brief Constructor
@@ -201,7 +203,7 @@ public:
      *
      * @return Statistics about handled RPC calls
      */
-    struct Statistics {
+    struct OPENSOMEIP_API Statistics {
         uint32_t total_calls_received{0};
         uint32_t successful_calls{0};
         uint32_t failed_calls{0};

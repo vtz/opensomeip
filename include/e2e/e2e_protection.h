@@ -14,6 +14,8 @@
 #ifndef E2E_PROTECTION_H
 #define E2E_PROTECTION_H
 
+#include "common/export.h"
+
 #include "e2e_config.h"
 #include "e2e_header.h"
 #include "e2e_profile.h"
@@ -29,7 +31,7 @@ namespace someip::e2e {
  * Provides interface for protecting and validating SOME/IP messages
  * with End-to-End protection according to SOME/IP specification.
  */
-class E2EProtection {
+class OPENSOMEIP_API E2EProtection {
 public:
     /**
      * @brief Constructor

@@ -14,6 +14,8 @@
 #ifndef E2E_RECEIVE_POLICY_H
 #define E2E_RECEIVE_POLICY_H
 
+#include "common/export.h"
+
 #include "common/result.h"
 #include "someip/message.h"
 
@@ -52,7 +54,7 @@ enum class E2EReceivePolicy : uint8_t {
  * profile and registers it if needed. Checks use the default Offset-64
  * 12-byte layout only.
  */
-struct E2EReceiveBinding {
+struct OPENSOMEIP_API E2EReceiveBinding {
     uint16_t service_id{0};
     uint16_t method_id{0};
     uint16_t data_id{0};
@@ -76,7 +78,7 @@ inline constexpr size_t MAX_E2E_RECEIVE_BINDINGS = SOMEIP_MAX_E2E_RECEIVE_BINDIN
  *
  * @implements REQ_E2E_RECEIVE_001
  */
-class E2EReceiveTable {
+class OPENSOMEIP_API E2EReceiveTable {
 public:
     Result add(const E2EReceiveBinding& binding);
     const E2EReceiveBinding* find(uint16_t service_id, uint16_t method_id) const;
@@ -97,7 +99,7 @@ enum class E2EReceiveStatus : uint8_t {
     REJECTED         ///< Do not deliver; report @p result
 };
 
-struct E2EReceiveOutcome {
+struct OPENSOMEIP_API E2EReceiveOutcome {
     E2EReceiveStatus status{E2EReceiveStatus::NOT_CONFIGURED};
     Result result{Result::SUCCESS};
     /// True when status is Rejected because validate() failed (E2E_INTEGRITY).
@@ -113,8 +115,8 @@ struct E2EReceiveOutcome {
  *
  * @implements REQ_E2E_RECEIVE_001
  */
-E2EReceiveOutcome receive_if_e2e_protected(const E2EReceiveTable& table, const uint8_t* data,
-                                           size_t size, Message& message);
+OPENSOMEIP_API E2EReceiveOutcome receive_if_e2e_protected(
+    const E2EReceiveTable& table, const uint8_t* data, size_t size, Message& message);
 
 }  // namespace someip::e2e
 

@@ -14,6 +14,8 @@
 #ifndef SOMEIP_SD_MESSAGE_H
 #define SOMEIP_SD_MESSAGE_H
 
+#include "common/export.h"
+
 #include "sd_types.h"
 
 #include "platform/buffer_pool.h"
@@ -26,7 +28,7 @@
 namespace someip::sd {
 
 /** @implements REQ_SD_200A, REQ_SD_200B, REQ_SD_200C */
-class SdEntry {
+class OPENSOMEIP_API SdEntry {
 public:
     explicit SdEntry(EntryType type, uint32_t ttl = 0)
         : type_(type), ttl_(ttl) {}
@@ -65,7 +67,7 @@ protected:
 };
 
 /** @implements REQ_SD_200B */
-class ServiceEntry : public SdEntry {
+class OPENSOMEIP_API ServiceEntry : public SdEntry {
 public:
     explicit ServiceEntry(EntryType type = EntryType::FIND_SERVICE)
         : SdEntry(type) {}
@@ -100,7 +102,7 @@ private:
 /**
  * @brief Event Group Entry (Subscribe/Unsubscribe Event Group)
  */
-class EventGroupEntry : public SdEntry {
+class OPENSOMEIP_API EventGroupEntry : public SdEntry {
 public:
     explicit EventGroupEntry(EntryType type = EntryType::SUBSCRIBE_EVENTGROUP)
         : SdEntry(type) {}
@@ -152,7 +154,7 @@ private:
 /**
  * @brief SD Option base class
  */
-class SdOption {
+class OPENSOMEIP_API SdOption {
 public:
     explicit SdOption(OptionType type) : type_(type) {}
     virtual ~SdOption() = default;
@@ -176,7 +178,7 @@ protected:
 /**
  * @brief IPv4 Endpoint Option
  */
-class IPv4EndpointOption : public SdOption {
+class OPENSOMEIP_API IPv4EndpointOption : public SdOption {
 public:
     IPv4EndpointOption() : SdOption(OptionType::IPV4_ENDPOINT) {}
     ~IPv4EndpointOption() override = default;
@@ -216,7 +218,7 @@ private:
  * @implements REQ_SD_122, REQ_SD_236
  * @satisfies feat_req_someipsd_1085, feat_req_someipsd_1086, feat_req_someipsd_1087
  */
-class IPv4SdEndpointOption : public IPv4EndpointOption {
+class OPENSOMEIP_API IPv4SdEndpointOption : public IPv4EndpointOption {
 public:
     IPv4SdEndpointOption() {
         type_ = OptionType::IPV4_SD_ENDPOINT;
@@ -231,7 +233,7 @@ public:
 /**
  * @brief IPv4 Multicast Option
  */
-class IPv4MulticastOption : public SdOption {
+class OPENSOMEIP_API IPv4MulticastOption : public SdOption {
 public:
     IPv4MulticastOption() : SdOption(OptionType::IPV4_MULTICAST) {}
     ~IPv4MulticastOption() override = default;
@@ -266,7 +268,7 @@ private:
  * @implements REQ_SD_067, REQ_SD_068, REQ_SD_069, REQ_SD_070, REQ_SD_233
  * @satisfies feat_req_someipsd_140, feat_req_someipsd_163, feat_req_someipsd_164
  */
-class IPv6EndpointOption : public SdOption {
+class OPENSOMEIP_API IPv6EndpointOption : public SdOption {
 public:
     using Address = std::array<uint8_t, 16>;
 
@@ -303,7 +305,7 @@ private:
  * @satisfies feat_req_someipsd_737, feat_req_someipsd_738, feat_req_someipsd_739,
  *            feat_req_someipsd_750
  */
-class IPv6MulticastOption : public SdOption {
+class OPENSOMEIP_API IPv6MulticastOption : public SdOption {
 public:
     using Address = std::array<uint8_t, 16>;
 
@@ -337,7 +339,7 @@ private:
 /**
  * @brief Configuration option for SD messages
  */
-class ConfigurationOption : public SdOption {
+class OPENSOMEIP_API ConfigurationOption : public SdOption {
 public:
     ConfigurationOption() : SdOption(OptionType::CONFIGURATION) {}
 
@@ -373,7 +375,7 @@ inline SdOption* get_option_ptr(SdOptionStorage& v) {
 }
 
 /** @implements REQ_SD_200A, REQ_SD_200C, REQ_MSG_113 */
-class SdMessage {
+class OPENSOMEIP_API SdMessage {
 public:
     SdMessage() = default;
 

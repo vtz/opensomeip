@@ -14,6 +14,8 @@
 #ifndef SOMEIP_RPC_CLIENT_H
 #define SOMEIP_RPC_CLIENT_H
 
+#include "common/export.h"
+
 #include "platform/buffer_pool.h"
 #include "rpc/rpc_types.h"
 #include "transport/endpoint.h"
@@ -41,7 +43,7 @@ class RpcClientImpl;
  * This interface provides synchronous and asynchronous RPC method call capabilities.
  * Applications use this interface to invoke methods on remote SOME/IP services.
  */
-class RpcClient {
+class OPENSOMEIP_API RpcClient {
 public:
     /**
      * @brief Constructor
@@ -213,7 +215,7 @@ public:
      *
      * @return Statistics about RPC calls (success rate, timing, etc.)
      */
-    struct Statistics {
+    struct OPENSOMEIP_API Statistics {
         uint32_t total_calls{0};
         uint32_t successful_calls{0};
         uint32_t failed_calls{0};

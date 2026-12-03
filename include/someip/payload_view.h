@@ -17,6 +17,8 @@
  * @implements REQ_MSG_151
  */
 
+#include "common/export.h"
+
 #include <cassert>
 #include <cstddef>
 #include <cstdint>
@@ -31,7 +33,7 @@ namespace someip {
  * out-of-range access; in release builds the caller is responsible for
  * staying within `[0, size())`.  Use `subview()` for safe sub-ranging.
  */
-class PayloadView {
+class OPENSOMEIP_API PayloadView {
 public:
     constexpr PayloadView() noexcept = default;
 

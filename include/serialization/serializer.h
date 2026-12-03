@@ -14,6 +14,8 @@
 #ifndef SOMEIP_SERIALIZATION_SERIALIZER_H
 #define SOMEIP_SERIALIZATION_SERIALIZER_H
 
+#include "common/export.h"
+
 #include <climits>
 #include <cstdint>
 #include <cstdlib>
@@ -110,7 +112,7 @@ private:
  * This class provides serialization capabilities for SOME/IP data types
  * following the SOME/IP serialization rules (big-endian, aligned).
  */
-class Serializer {
+class OPENSOMEIP_API Serializer {
 public:
     /**
      * @brief Constructor
@@ -179,7 +181,7 @@ private:
  * This class provides deserialization capabilities for SOME/IP data types
  * following the SOME/IP serialization rules.
  */
-class Deserializer {
+class OPENSOMEIP_API Deserializer {
 public:
     /**
      * @brief Constructor
