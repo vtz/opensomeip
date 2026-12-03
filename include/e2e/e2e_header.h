@@ -14,6 +14,8 @@
 #ifndef E2E_HEADER_H
 #define E2E_HEADER_H
 
+#include "common/export.h"
+
 #include "platform/buffer_pool.h"
 
 #include <cstddef>
@@ -31,7 +33,7 @@ namespace someip::e2e {
  * the stored header is exactly 12 bytes. Placement is E2EConfig::offset_bits,
  * not a field of this struct (feat_req_someip_102 / feat_req_someip_103).
  */
-struct E2EHeader {
+struct OPENSOMEIP_API E2EHeader {
     /**
      * @brief CRC value for data integrity checking
      * Uses SAE-J1850 (8-bit) or ITU-T X.25 (16-bit) or CRC32

@@ -14,6 +14,8 @@
 #ifndef SOMEIP_TRANSPORT_TCP_SOCKET_ADAPTER_H
 #define SOMEIP_TRANSPORT_TCP_SOCKET_ADAPTER_H
 
+#include "common/export.h"
+
 #include "common/result.h"
 #include "platform/buffer_pool.h"
 #include "platform/containers.h"
@@ -42,7 +44,7 @@ using TcpDisconnectedCallback = platform::Function<void()>;
  * Implemented by integrators using non-BSD stacks. The adapter owns the
  * semantics of connect/accept; it must invoke callbacks from its event context.
  */
-class ITcpSocketAdapter {
+class OPENSOMEIP_API ITcpSocketAdapter {
    public:
     virtual ~ITcpSocketAdapter() = default;
 

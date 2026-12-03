@@ -264,15 +264,17 @@ set_target_properties(opensomeip PROPERTIES
     POSITION_INDEPENDENT_CODE ON
 )
 
-# The C++ API has no export macro. Hiding symbols here builds a shared
-# library that exports nothing, so tests, examples, and downstream C++
-# callers fail to link. Keep default visibility until those classes are
-# annotated. opensomeip_capi still hides its own symbols and exports the
-# C ABI through OPENSOMEIP_CAPI_API.
+# Shared builds hide symbols by default. OPENSOMEIP_API (include/common/export.h)
+# exports the supported C++ API. opensomeip_capi keeps its own hidden
+# visibility and exports the C ABI through OPENSOMEIP_CAPI_API.
 if(BUILD_SHARED_LIBS)
     set_target_properties(opensomeip PROPERTIES
-        CXX_VISIBILITY_PRESET default
-        VISIBILITY_INLINES_HIDDEN OFF
+        CXX_VISIBILITY_PRESET hidden
+        VISIBILITY_INLINES_HIDDEN ON
+    )
+    target_compile_definitions(opensomeip
+        PUBLIC  OPENSOMEIP_SHARED
+        PRIVATE OPENSOMEIP_BUILDING
     )
 endif()
 

@@ -14,6 +14,8 @@
 #ifndef SOMEIP_TRANSPORT_UDP_SOCKET_ADAPTER_H
 #define SOMEIP_TRANSPORT_UDP_SOCKET_ADAPTER_H
 
+#include "common/export.h"
+
 #include "common/result.h"
 #include "platform/buffer_pool.h"
 #include "platform/containers.h"
@@ -36,7 +38,7 @@ using UdpReceiveCallback =
  * Implemented by integrators using non-BSD stacks (e.g. custom datagram sockets).
  * Must not depend on platform socket headers.
  */
-class IUdpSocketAdapter {
+class OPENSOMEIP_API IUdpSocketAdapter {
    public:
     virtual ~IUdpSocketAdapter() = default;
 

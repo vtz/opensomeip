@@ -14,6 +14,8 @@
 #ifndef SOMEIP_TRANSPORT_EVENT_DRIVEN_TCP_TRANSPORT_H
 #define SOMEIP_TRANSPORT_EVENT_DRIVEN_TCP_TRANSPORT_H
 
+#include "common/export.h"
+
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
@@ -33,7 +35,7 @@ namespace someip::transport {
 /**
  * @brief Configuration for event-driven TCP transport (stream reassembly limits).
  */
-struct EventDrivenTcpTransportConfig {
+struct OPENSOMEIP_API EventDrivenTcpTransportConfig {
     size_t max_receive_buffer{65536};
 
     // Filled before the transport is constructed. Default layout only.
@@ -57,7 +59,7 @@ struct EventDrivenTcpTransportConfig {
  * OUT_OF_MEMORY via on_error; parsing continues so the TCP stream is not
  * stalled with complete unparsed PDUs.
  */
-class EventDrivenTcpTransport : public ITransport {
+class OPENSOMEIP_API EventDrivenTcpTransport : public ITransport {
    public:
     explicit EventDrivenTcpTransport(
         ITcpSocketAdapter& adapter,

@@ -11,13 +11,15 @@
  * @brief Host ConditionVariable backend.
  */
 
+#include "common/export.h"
+
 #include <mutex>
 #include <condition_variable>
 
 namespace someip::platform {
 
 /** @implements REQ_PAL_CV_WAIT, REQ_PAL_CV_WAIT_PRED, REQ_PAL_CV_NOTIFY_ONE, REQ_PAL_CV_NOTIFY_ALL, REQ_PAL_CV_OWNERSHIP, REQ_PAL_CV_EXCEPT_E01 */
-class ConditionVariable {
+class OPENSOMEIP_API ConditionVariable {
 public:
     /** @implements REQ_PAL_CV_NOTIFY_ONE */
     void notify_one() { cv_.notify_one(); }
@@ -58,7 +60,7 @@ private:
     //   reached so the destructor calls lk.release(), which also hands ownership
     //   back to the caller — preventing unique_lock's destructor from unlocking
     //   the caller-owned mutex.
-    struct ReleaseOnExit {
+    struct OPENSOMEIP_API ReleaseOnExit {
     public:
         explicit ReleaseOnExit(std::unique_lock<std::mutex>& lk) : lk_(lk) {}
         ~ReleaseOnExit() {

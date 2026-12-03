@@ -14,6 +14,8 @@
 #ifndef SOMEIP_TRANSPORT_ENDPOINT_H
 #define SOMEIP_TRANSPORT_ENDPOINT_H
 
+#include "common/export.h"
+
 #include "platform/containers.h"
 
 #include <cstdint>
@@ -35,7 +37,7 @@ enum class TransportProtocol : uint8_t {
  *
  * This class represents a network endpoint (IP address + port) for SOME/IP communication.
  */
-class Endpoint {
+class OPENSOMEIP_API Endpoint {
 public:
     /**
      * @brief Unresolved endpoint
@@ -106,7 +108,7 @@ public:
     bool operator<(const Endpoint& other) const;
 
     // Hash function for use in unordered containers
-    struct Hash {
+    struct OPENSOMEIP_API Hash {
         size_t operator()(const Endpoint& endpoint) const;
     };
 
@@ -127,9 +129,9 @@ private:
 // application endpoints: empty address, port 0, not a remote destination, and
 // not the SD port. They are not a substitute application port. An ephemeral
 // local bind is an explicit address with port 0.
-extern const Endpoint SOMEIP_SD_MULTICAST_ENDPOINT;
-extern const Endpoint SOMEIP_DEFAULT_UDP_ENDPOINT;
-extern const Endpoint SOMEIP_DEFAULT_TCP_ENDPOINT;
+OPENSOMEIP_API extern const Endpoint SOMEIP_SD_MULTICAST_ENDPOINT;
+OPENSOMEIP_API extern const Endpoint SOMEIP_DEFAULT_UDP_ENDPOINT;
+OPENSOMEIP_API extern const Endpoint SOMEIP_DEFAULT_TCP_ENDPOINT;
 
 }  // namespace someip::transport
 

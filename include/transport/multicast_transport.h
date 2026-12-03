@@ -14,6 +14,8 @@
 #ifndef SOMEIP_TRANSPORT_MULTICAST_TRANSPORT_H
 #define SOMEIP_TRANSPORT_MULTICAST_TRANSPORT_H
 
+#include "common/export.h"
+
 #include "common/result.h"
 #include "platform/containers.h"
 
@@ -26,7 +28,7 @@ namespace someip::transport {
  * implement this so that SD and other callers can join/leave multicast groups
  * without knowing the concrete transport type.
  */
-class IMulticastTransport {
+class OPENSOMEIP_API IMulticastTransport {
    public:
     virtual ~IMulticastTransport() = default;
 

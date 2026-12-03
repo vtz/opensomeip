@@ -14,6 +14,8 @@
 #ifndef SOMEIP_TRANSPORT_UDP_TRANSPORT_H
 #define SOMEIP_TRANSPORT_UDP_TRANSPORT_H
 
+#include "common/export.h"
+
 #include "e2e/e2e_receive_policy.h"
 #include "transport/transport.h"
 #include "transport/multicast_transport.h"
@@ -38,7 +40,7 @@ namespace someip::transport {
  *
  * Default values are aligned with SOME/IP specification recommendations.
  */
-struct UdpTransportConfig {
+struct OPENSOMEIP_API UdpTransportConfig {
     bool blocking{true};                    // Use blocking I/O (recommended for efficiency)
     size_t receive_buffer_size{65536};      // Receive buffer size
     size_t send_buffer_size{65536};         // Send buffer size
@@ -84,7 +86,7 @@ struct UdpTransportConfig {
  * when a join fails. The project has no logging facility, so the context is
  * exposed through the API instead of written to a log.
  */
-struct MulticastError {
+struct OPENSOMEIP_API MulticastError {
     platform::String<> group_address;      ///< Multicast group the operation targeted
     platform::String<> interface_address;  ///< Configured interface; empty when INADDR_ANY
     int system_error{0};                   ///< Platform socket error captured at failure
@@ -100,7 +102,7 @@ struct MulticastError {
  * - Blocking mode (default): More efficient, eliminates busy loops
  * - Non-blocking mode: Allows integration with event loops/polling
  */
-class UdpTransport : public ITransport, public IMulticastTransport {
+class OPENSOMEIP_API UdpTransport : public ITransport, public IMulticastTransport {
 public:
     /**
      * @brief Constructor

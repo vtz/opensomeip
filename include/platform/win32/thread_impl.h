@@ -7,6 +7,8 @@
 #ifndef SOMEIP_PLATFORM_WIN32_THREAD_IMPL_H
 #define SOMEIP_PLATFORM_WIN32_THREAD_IMPL_H
 
+#include "common/export.h"
+
 #include <thread>
 #include <mutex>
 #include <condition_variable>
@@ -26,7 +28,7 @@ using Mutex = std::mutex;
 using ThreadId = std::thread::id;
 
 /** @implements REQ_PAL_THREAD_CREATE, REQ_PAL_THREAD_JOINABLE, REQ_PAL_THREAD_JOIN, REQ_PAL_THREAD_NONCOPY, REQ_PAL_THREAD_CREATE_E01, REQ_PAL_THREAD_DTOR_E01 */
-class Thread {
+class OPENSOMEIP_API Thread {
 public:
     Thread() = default;
 

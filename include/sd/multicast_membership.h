@@ -14,6 +14,8 @@
 #ifndef SOMEIP_SD_MULTICAST_MEMBERSHIP_H
 #define SOMEIP_SD_MULTICAST_MEMBERSHIP_H
 
+#include "common/export.h"
+
 #include "platform/containers.h"
 
 #include <chrono>
@@ -40,7 +42,7 @@ enum class MulticastState : uint8_t {
  *
  * @implements REQ_TRANSPORT_011_E03
  */
-struct MulticastRejoinConfig {
+struct OPENSOMEIP_API MulticastRejoinConfig {
     /// Re-attempts after the initial failure (0 disables re-attempt).
     uint8_t max_attempts{5};
     /// Minimum wall-clock spacing between re-attempts.
@@ -56,7 +58,7 @@ struct MulticastRejoinConfig {
  *
  * @implements REQ_TRANSPORT_011_E01, REQ_TRANSPORT_011_E03
  */
-class MulticastMembership {
+class OPENSOMEIP_API MulticastMembership {
 public:
     using clock = std::chrono::steady_clock;
 

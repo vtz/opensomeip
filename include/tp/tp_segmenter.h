@@ -14,6 +14,8 @@
 #ifndef SOMEIP_TP_SEGMENTER_H
 #define SOMEIP_TP_SEGMENTER_H
 
+#include "common/export.h"
+
 #include "tp_types.h"
 
 #include "platform/buffer_pool.h"
@@ -30,7 +32,7 @@ namespace someip::tp {
  * Breaks large messages into smaller segments for transmission over networks
  * with MTU limitations (typically UDP).
  */
-class TpSegmenter {
+class OPENSOMEIP_API TpSegmenter {
 public:
     /**
      * @brief Constructor

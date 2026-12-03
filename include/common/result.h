@@ -14,6 +14,8 @@
 #ifndef SOMEIP_COMMON_RESULT_H
 #define SOMEIP_COMMON_RESULT_H
 
+#include "common/export.h"
+
 #include <cstdint>
 #include <string>
 
@@ -79,7 +81,7 @@ enum class Result : uint8_t {
  * @param result The result code to convert
  * @return String representation of the result
  */
-std::string to_string(Result result);
+OPENSOMEIP_API std::string to_string(Result result);
 
 /**
  * @brief Check if result indicates success

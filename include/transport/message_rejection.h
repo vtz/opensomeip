@@ -14,6 +14,8 @@
 #ifndef SOMEIP_TRANSPORT_MESSAGE_REJECTION_H
 #define SOMEIP_TRANSPORT_MESSAGE_REJECTION_H
 
+#include "common/export.h"
+
 #include "common/result.h"
 #include "someip/message.h"
 #include "transport/endpoint.h"
@@ -40,7 +42,7 @@ enum class MessageRejectionStage : uint8_t {
  *
  * @implements REQ_TRANSPORT_026
  */
-struct MessageRejectionInfo {
+struct OPENSOMEIP_API MessageRejectionInfo {
     Endpoint sender;
     Result result{Result::MALFORMED_MESSAGE};
     MessageRejectionStage stage{MessageRejectionStage::DESERIALIZE};

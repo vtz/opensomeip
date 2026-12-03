@@ -22,12 +22,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **Build**: Shared builds of `opensomeip` no longer hide C++ symbols.
-  The library had no export macro, so `libopensomeip.so` exported nothing
-  and linking tests, the C API, examples, and downstream C++ callers failed.
-  Default visibility stays until those classes grow an export macro. A host
-  CI job builds and tests `-DBUILD_SHARED_LIBS=ON`
-  ([#418](https://github.com/vtz/opensomeip/issues/418)).
+- **Build**: Shared builds of `opensomeip` export the supported C++ API
+  and hide internal symbols. Public classes and free functions are marked
+  with `OPENSOMEIP_API`, then `CXX_VISIBILITY_PRESET` is `hidden` again.
+  Without those annotations the shared library exported nothing and tests,
+  the C API, examples, and downstream C++ callers failed to link.
+  `opensomeip_capi` still exports the C ABI through `OPENSOMEIP_CAPI_API`.
+  A host CI job builds and tests `-DBUILD_SHARED_LIBS=ON`
+  ([#421](https://github.com/vtz/opensomeip/issues/421),
+  [#418](https://github.com/vtz/opensomeip/issues/418)).
 
 - **Docs**: Pin `drawsvg` to 2.4.2 for the specification build. 2.5.0
   raises `NameError` on import because `Drawing` references

@@ -11,6 +11,8 @@
  * @brief Zephyr threading backend.
  */
 
+#include "common/export.h"
+
 #include <zephyr/kernel.h>
 
 #include "platform/containers.h"
@@ -30,7 +32,7 @@ namespace platform {
 using ThreadId = k_tid_t;
 
 /** @implements REQ_PLATFORM_ZEPHYR_001, REQ_PAL_MUTEX_LOCK, REQ_PAL_MUTEX_UNLOCK, REQ_PAL_MUTEX_TRYLOCK, REQ_PAL_MUTEX_NONCOPY, REQ_PAL_MUTEX_UNLOCK_E01 */
-class Mutex {
+class OPENSOMEIP_API Mutex {
 public:
     Mutex()  { k_mutex_init(&m_); }
     ~Mutex() = default;
@@ -55,7 +57,7 @@ private:
 };
 
 /** @implements REQ_PAL_CV_WAIT, REQ_PAL_CV_WAIT_PRED, REQ_PAL_CV_NOTIFY_ONE, REQ_PAL_CV_NOTIFY_ALL, REQ_PAL_CV_OWNERSHIP */
-class ConditionVariable {
+class OPENSOMEIP_API ConditionVariable {
 public:
     ConditionVariable()  { k_condvar_init(&cv_); }
     ~ConditionVariable() = default;
@@ -85,7 +87,7 @@ private:
 };
 
 /** @implements REQ_PAL_THREAD_CREATE, REQ_PAL_THREAD_JOINABLE, REQ_PAL_THREAD_JOIN, REQ_PAL_THREAD_NONCOPY, REQ_PAL_THREAD_CREATE_E01, REQ_PAL_THREAD_DTOR_E01 */
-class Thread {
+class OPENSOMEIP_API Thread {
 public:
     Thread() = default;
 

@@ -14,6 +14,8 @@
 #ifndef E2E_PROFILE_REGISTRY_H
 #define E2E_PROFILE_REGISTRY_H
 
+#include "common/export.h"
+
 #include "e2e_profile.h"
 #include "platform/containers.h"
 #include "platform/thread.h"
@@ -28,7 +30,7 @@ namespace someip::e2e {
  * Manages registration and lookup of E2E protection profiles.
  * Allows external profiles (e.g., AUTOSAR) to be plugged in.
  */
-class E2EProfileRegistry {
+class OPENSOMEIP_API E2EProfileRegistry {
 public:
     /**
      * @brief Get the singleton instance

@@ -14,6 +14,8 @@
 #ifndef SOMEIP_TP_MANAGER_H
 #define SOMEIP_TP_MANAGER_H
 
+#include "common/export.h"
+
 #include "tp_types.h"
 
 #include "platform/buffer_pool.h"
@@ -45,7 +47,7 @@ namespace someip::tp {
  * instructions and cost depend on the compiler and target (e.g.
  * @c lock @c xadd on x86, @c ldxr/@c stxr loop on ARM).
  */
-struct AtomicTpStatistics {
+struct OPENSOMEIP_API AtomicTpStatistics {
     std::atomic<uint32_t> messages_segmented{0};
     std::atomic<uint32_t> messages_reassembled{0};
     std::atomic<uint32_t> segments_sent{0};
@@ -80,7 +82,7 @@ struct AtomicTpStatistics {
  * Handles segmentation of large messages and reassembly of received segments.
  * Integrates with the transport layer to provide transparent large message support.
  */
-class TpManager {
+class OPENSOMEIP_API TpManager {
 public:
     /**
      * @brief Constructor

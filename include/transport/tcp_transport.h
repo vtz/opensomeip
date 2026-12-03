@@ -14,6 +14,8 @@
 #ifndef SOMEIP_TRANSPORT_TCP_TRANSPORT_H
 #define SOMEIP_TRANSPORT_TCP_TRANSPORT_H
 
+#include "common/export.h"
+
 #include "e2e/e2e_receive_policy.h"
 #include "transport/transport.h"
 #include "platform/buffer_pool.h"
@@ -73,7 +75,7 @@ enum class TcpParseOutcome : uint8_t {
 /**
  * @brief TCP Connection Information
  */
-struct TcpConnection {
+struct OPENSOMEIP_API TcpConnection {
     someip_socket_t socket_fd{SOMEIP_INVALID_SOCKET};
     Endpoint remote_endpoint;
     TcpConnectionState state{TcpConnectionState::DISCONNECTED};
@@ -96,7 +98,7 @@ struct TcpConnection {
 /**
  * @brief TCP Transport Configuration
  */
-struct TcpTransportConfig {
+struct OPENSOMEIP_API TcpTransportConfig {
     std::chrono::milliseconds connection_timeout{5000};     // Connection timeout
     std::chrono::milliseconds receive_timeout{100};        // Receive timeout
     std::chrono::milliseconds send_timeout{1000};          // Send timeout
@@ -118,7 +120,7 @@ struct TcpTransportConfig {
  * Provides reliable, connection-oriented transport for SOME/IP messages
  * using TCP sockets. Supports both client and server modes.
  */
-class TcpTransport : public ITransport {
+class OPENSOMEIP_API TcpTransport : public ITransport {
 public:
     /**
      * @brief Constructor
@@ -369,7 +371,7 @@ private:
      * which a vector could not hold because erase() moves its elements and a
      * mutex is not movable.
      */
-    struct ConnectionSlot {
+    struct OPENSOMEIP_API ConnectionSlot {
         TcpConnection conn;
         /// Held across this peer's blocking socket calls. Never acquired while
         /// table_mutex_ is held; see the lock-order note on table_mutex_.
