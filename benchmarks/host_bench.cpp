@@ -485,14 +485,6 @@ static std::string get_build_type() {
 #endif
 }
 
-static int64_t get_static_footprint() {
-#ifdef HOST_BENCH_STATIC_FOOTPRINT
-    return HOST_BENCH_STATIC_FOOTPRINT;
-#else
-    return 0;
-#endif
-}
-
 // ---------- JSON + table output ----------
 
 static std::string escape_json(const std::string& s) {
@@ -514,7 +506,6 @@ static bool write_json(const std::string& path,
     auto compiler = get_compiler_info();
     auto os = get_os_info();
     auto cpu = get_cpu_info();
-    auto footprint = get_static_footprint();
 
     std::ofstream f(path);
     if (!f) {
@@ -554,7 +545,13 @@ static bool write_json(const std::string& path,
     f << R"(  "static_footprint": {)" << "\n";
     f << R"(    "source": "scripts/static_memory_budget.py",)" << "\n";
     f << R"(    "kind": "estimate of reserved static storage, not a measured process size",)" << "\n";
-    f << R"(    "total_bytes": )" << footprint << "\n";
+#ifdef HOST_BENCH_STATIC_FOOTPRINT
+    f << R"(    "total_bytes": )" << HOST_BENCH_STATIC_FOOTPRINT << "\n";
+#else
+    // Configuration refuses to build this target without the macro. A binary
+    // compiled outside that path must not report a failed estimate as zero.
+    f << "    \"total_bytes\": null\n";
+#endif
     f << "  }\n";
     f << "}\n";
     f.close();
