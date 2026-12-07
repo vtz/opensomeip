@@ -12,6 +12,7 @@
  ********************************************************************************/
 
 #include "sd/sd_client.h"
+#include "sd/sd_session_state.h"
 
 // NOLINTNEXTLINE(misc-include-cleaner) - placement new used under SOMEIP_STATIC_ALLOC
 #include <new>
@@ -64,7 +65,7 @@ transport::UdpTransportConfig make_sd_transport_config(const SdConfig& config) {
  */
 class SdClientImpl : public transport::ITransportListener {
 public:
-    explicit SdClientImpl(const SdConfig& config)
+    explicit SdClientImpl(const SdConfig& config, SdSessionState* sessions = nullptr)
         : config_(config),
           transport_session_(transport::Endpoint("0.0.0.0", config.multicast_port),
                              make_sd_transport_config(config)),
@@ -72,16 +73,19 @@ public:
           multicast_(transport_session_.multicast()),
           next_request_id_(1),
           running_(false),
+          sessions_(sessions),
           initial_wait_until_(std::chrono::steady_clock::now()) {
     }
 
-    SdClientImpl(const SdConfig& config, transport::ITransport& transport)
+    SdClientImpl(const SdConfig& config, transport::ITransport& transport,
+                 SdSessionState* sessions = nullptr)
         : config_(config),
           transport_session_(transport),
           transport_(transport_session_.get()),
           multicast_(transport_session_.multicast()),
           next_request_id_(1),
           running_(false),
+          sessions_(sessions),
           initial_wait_until_(std::chrono::steady_clock::now()) {
     }
 
@@ -1261,6 +1265,8 @@ private:
     SdSessionIdCounter multicast_session_id_;
     platform::UnorderedMap<platform::String<>, SdSessionIdCounter, 16> unicast_session_ids_;
     mutable platform::Mutex session_id_mutex_;
+    /// Non-owning. Null keeps the private counters above.
+    SdSessionState* sessions_{nullptr};
 
     platform::UnorderedMap<uint64_t, transport::Endpoint, 32> sd_unicast_endpoints_;
     platform::UnorderedMap<platform::String<>, RebootChannel, 32> reboot_channels_;
@@ -1268,12 +1274,18 @@ private:
     std::chrono::steady_clock::time_point initial_wait_until_;
 
     uint16_t stamp_multicast_tx(SdMessage& message) {
+        if (sessions_ != nullptr) {
+            return sessions_->stamp_multicast(message);
+        }
         platform::ScopedLock const lock(session_id_mutex_);
         apply_sd_tx_flags(message, multicast_session_id_);
         return multicast_session_id_.next();
     }
 
     uint16_t stamp_unicast_tx(SdMessage& message, const platform::String<>& peer) {
+        if (sessions_ != nullptr) {
+            return sessions_->stamp_unicast(message, peer);
+        }
         platform::ScopedLock const lock(session_id_mutex_);
         if (unicast_session_ids_.size() >= unicast_session_ids_.max_size() &&
             unicast_session_ids_.find(peer) == unicast_session_ids_.end()) {
@@ -1492,6 +1504,27 @@ SdClient::SdClient(const SdConfig& config, transport::ITransport& transport)
 }
 #else
     : impl_(std::make_unique<SdClientImpl>(config, transport)) {
+}
+#endif
+
+SdClient::SdClient(const SdConfig& config, SdSessionState& sessions)
+#ifdef SOMEIP_STATIC_ALLOC
+{
+    new (impl_storage_) SdClientImpl(config, &sessions);
+}
+#else
+    : impl_(std::make_unique<SdClientImpl>(config, &sessions)) {
+}
+#endif
+
+SdClient::SdClient(const SdConfig& config, transport::ITransport& transport,
+                   SdSessionState& sessions)
+#ifdef SOMEIP_STATIC_ALLOC
+{
+    new (impl_storage_) SdClientImpl(config, transport, &sessions);
+}
+#else
+    : impl_(std::make_unique<SdClientImpl>(config, transport, &sessions)) {
 }
 #endif
 

@@ -15,7 +15,7 @@
 #define SOMEIP_SD_SERVER_H
 
 #include "common/export.h"
-
+#include "sd_session_state.h"
 #include "sd_types.h"
 #include "transport/endpoint.h"
 #include "transport/transport.h"
@@ -55,6 +55,21 @@ public:
      * @see transport::ITransport for the injected-transport lifecycle contract.
      */
     SdServer(const SdConfig& config, transport::ITransport& transport);
+
+    /**
+     * @brief Borrow shared session counters for this source address.
+     *
+     * `sessions` must outlive this server. Co-located SdClient and SdServer on
+     * one source address must share one SdSessionState even when they use two
+     * sockets. Omit this constructor to keep a private counter.
+     */
+    SdServer(const SdConfig& config, SdSessionState& sessions);
+
+    /**
+     * @brief Borrow a transport and shared session counters.
+     * @param sessions Must outlive this server. See SdSessionState.
+     */
+    SdServer(const SdConfig& config, transport::ITransport& transport, SdSessionState& sessions);
 
     /**
      * @brief Destructor
