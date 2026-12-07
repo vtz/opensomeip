@@ -5281,6 +5281,64 @@ TEST_F(SdIntegrationTest, SharedSessionStateIsOneSequence) {
 }
 
 /**
+ * @test_case TC_SD_SESSION_QUEUED_FIND
+ * @tests REQ_SD_070, REQ_SD_071
+ * @brief A Find held for the initial wait takes its session id when it is sent.
+ */
+TEST_F(SdIntegrationTest, QueuedFindStampsSessionAtSend) {
+    const uint16_t server_port = get_unique_port();
+    const uint16_t client_port = get_unique_port();
+    auto server_config = quiet_session_config(server_port);
+    auto client_config = quiet_session_config(client_port);
+    client_config.initial_delay_override_ms = 2500;
+
+    SdSessionState sessions;
+    SdClient client(client_config, sessions);
+    ASSERT_TRUE(client.initialize());
+    ASSERT_TRUE(client.find_service(0x9999, [](const platform::Vector<ServiceInstance>&) {}));
+
+    transport::UdpTransportConfig sniff_cfg;
+    sniff_cfg.blocking = false;
+    sniff_cfg.reuse_port = true;
+    sniff_cfg.multicast_interface = "127.0.0.1";
+    transport::UdpTransport server_sniffer(transport::Endpoint("0.0.0.0", server_port), sniff_cfg);
+    ASSERT_EQ(server_sniffer.start(), Result::SUCCESS);
+    static_cast<void>(join_sd_sniffer(server_sniffer, server_config));
+
+    SdServer server(server_config, sessions);
+    ASSERT_TRUE(server.initialize());
+    ServiceInstance offered(0x1234, 0x0001, 1, 0);
+    offered.ttl_seconds = 30;
+    ASSERT_TRUE(server.offer_service(offered, "127.0.0.1:30509"));
+
+    SdMessage offer_msg;
+    const bool got_offer =
+        receive_sd_message(server_sniffer, offer_msg, std::chrono::milliseconds(2000));
+    server_sniffer.stop();
+    if (!got_offer) {
+        server.shutdown();
+        client.shutdown();
+        GTEST_SKIP() << "Offer not received (loopback may be unavailable)";
+    }
+    EXPECT_EQ(offer_msg.get_session_id(), 0x0001);
+
+    transport::UdpTransport client_sniffer(transport::Endpoint("0.0.0.0", client_port), sniff_cfg);
+    ASSERT_EQ(client_sniffer.start(), Result::SUCCESS);
+    static_cast<void>(join_sd_sniffer(client_sniffer, client_config));
+    SdMessage find_msg;
+    const bool got_find =
+        receive_sd_message(client_sniffer, find_msg, std::chrono::milliseconds(4000));
+    client_sniffer.stop();
+    server.shutdown();
+    client.shutdown();
+    if (!got_find) {
+        GTEST_SKIP() << "Find not received (loopback may be unavailable)";
+    }
+    EXPECT_EQ(find_msg.get_session_id(), 0x0002);
+    EXPECT_TRUE(find_msg.get_reboot_flag());
+}
+
+/**
  * @test_case TC_SD_SESSION_PRIVATE
  * @tests REQ_SD_070, REQ_SD_071
  * @brief Default constructors keep independent counters that each start at session 1.

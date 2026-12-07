@@ -214,33 +214,20 @@ public:
 
         SdMessage sd_message;
         sd_message.add_entry(std::move(find_entry));
-        const uint16_t session_id = stamp_multicast_tx(sd_message);
 
-        Message someip_message(MessageId(0xFFFF, SOMEIP_SD_METHOD_ID),
-                                     RequestId(SOMEIP_SD_CLIENT_ID, session_id),
-                                     MessageType::NOTIFICATION,
-                                     ReturnCode::E_OK);
-        someip_message.set_interface_version(SOMEIP_SD_INTERFACE_VERSION);
-        auto serialized = sd_message.serialize();
-        if (serialized.empty()) {
-            platform::ScopedLock const lock(pending_finds_mutex_);
-            pending_finds_.erase(request_id);
-            return false;
-        }
-        someip_message.set_payload(std::move(serialized));
-
+        // Stamp at dispatch. A Find queued for the initial wait must not take
+        // a session id that a co-located sender can pass before the Find goes out.
         if (std::chrono::steady_clock::now() < initial_wait_until_) {
             platform::ScopedLock const lock(pending_finds_mutex_);
             if (pending_find_messages_.size() >= pending_find_messages_.max_size()) {
                 pending_finds_.erase(request_id);
                 return false;
             }
-            pending_find_messages_.push_back(std::move(someip_message));
+            pending_find_messages_.push_back(std::move(sd_message));
             return true;
         }
 
-        transport::Endpoint const multicast_endpoint(config_.multicast_address, config_.multicast_port);
-        if (transport_.send_message(someip_message, multicast_endpoint) != Result::SUCCESS) {
+        if (!transmit_multicast(std::move(sd_message))) {
             platform::ScopedLock const lock(pending_finds_mutex_);
             pending_finds_.erase(request_id);
             return false;
@@ -1270,7 +1257,7 @@ private:
 
     platform::UnorderedMap<uint64_t, transport::Endpoint, 32> sd_unicast_endpoints_;
     platform::UnorderedMap<platform::String<>, RebootChannel, 32> reboot_channels_;
-    platform::Vector<Message> pending_find_messages_;
+    platform::Vector<SdMessage> pending_find_messages_;
     std::chrono::steady_clock::time_point initial_wait_until_;
 
     uint16_t stamp_multicast_tx(SdMessage& message) {
@@ -1312,19 +1299,35 @@ private:
         return true;
     }
 
+    bool transmit_multicast(SdMessage sd_message) {
+        const uint16_t session_id = stamp_multicast_tx(sd_message);
+        auto serialized = sd_message.serialize();
+        if (serialized.empty() || session_id == 0) {
+            return false;
+        }
+        Message someip_message(MessageId(0xFFFF, SOMEIP_SD_METHOD_ID),
+                               RequestId(SOMEIP_SD_CLIENT_ID, session_id),
+                               MessageType::NOTIFICATION,
+                               ReturnCode::E_OK);
+        someip_message.set_interface_version(SOMEIP_SD_INTERFACE_VERSION);
+        someip_message.set_payload(std::move(serialized));
+        const transport::Endpoint multicast_endpoint(config_.multicast_address,
+                                                     config_.multicast_port);
+        return transport_.send_message(someip_message, multicast_endpoint) == Result::SUCCESS;
+    }
+
     void flush_pending_finds() {
         if (std::chrono::steady_clock::now() < initial_wait_until_) {
             return;
         }
-        platform::Vector<Message> to_send;
+        platform::Vector<SdMessage> to_send;
         {
             platform::ScopedLock const lock(pending_finds_mutex_);
             to_send = std::move(pending_find_messages_);
             pending_find_messages_.clear();
         }
-        const transport::Endpoint multicast_endpoint(config_.multicast_address, config_.multicast_port);
-        for (const auto& msg : to_send) {
-            static_cast<void>(transport_.send_message(msg, multicast_endpoint));
+        for (auto& sd_message : to_send) {
+            static_cast<void>(transmit_multicast(std::move(sd_message)));
         }
     }
 
