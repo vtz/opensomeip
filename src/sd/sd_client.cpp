@@ -288,17 +288,30 @@ public:
                              (static_cast<uint64_t>(instance_id) << 16U) |
                              eventgroup_id;
 
+        // The success path already has a cached offer (lookup_sd_unicast).
+        // Subscribe major version is that offer's major, not a fixed 0x01.
+        // Reboot replay runs after the cache is taken and before the new
+        // offer is stored, so a live subscription remains the major source.
+        uint8_t offered_major = 0;
+        bool have_offered_major = false;
         bool peer_explicit = false;
         {
             platform::ScopedLock const lock(available_services_mutex_);
             const auto cached = cached_services_.find(make_service_key(service_id, instance_id));
             if (cached != cached_services_.end()) {
                 peer_explicit = cached->second.explicit_initial_data;
+                offered_major = cached->second.instance.major_version;
+                have_offered_major = true;
             }
         }
 
         bool request_initial = true;
         bool legacy_missed_ack = false;
+        // StopSubscribe names the subscription already stored. A newer offer
+        // must not invent a second major for that stop entry.
+        uint8_t stop_major = offered_major;
+        bool have_prior = false;
+        uint8_t subscribe_major = offered_major;
         {
             platform::ScopedLock const lock(eventgroup_subscriptions_mutex_);
             // Cap at membership bound in both static and dynamic builds so an
@@ -311,13 +324,14 @@ public:
             sub.service_id = service_id;
             sub.instance_id = instance_id;
             sub.eventgroup_id = eventgroup_id;
-            sub.major_version = 0x01;
             sub.ttl_seconds = 3600;
             sub.state = SubscriptionState::PENDING_ACK;
             // Preserve prior multicast ownership across replay / resubscribe so
             // a later ACK does not double-acquire the same group.
             const auto existing = eventgroup_subscriptions_.find(key);
             if (existing != eventgroup_subscriptions_.end()) {
+                have_prior = true;
+                stop_major = existing->second.major_version;
                 sub.multicast_group = existing->second.multicast_group;
                 const auto& prior = existing->second;
                 const bool ttl_alive = prior.ttl_seconds > 0 &&
@@ -335,6 +349,13 @@ public:
                     legacy_missed_ack = true;
                 }
             }
+            if (!have_offered_major && !have_prior) {
+                return false;
+            }
+            if (!have_offered_major) {
+                subscribe_major = stop_major;
+            }
+            sub.major_version = subscribe_major;
             eventgroup_subscriptions_[key] = sub;
         }
 
@@ -342,7 +363,7 @@ public:
         subscribe_entry.set_service_id(service_id);
         subscribe_entry.set_instance_id(instance_id);
         subscribe_entry.set_eventgroup_id(eventgroup_id);
-        subscribe_entry.set_major_version(0x01);
+        subscribe_entry.set_major_version(subscribe_major);
         subscribe_entry.set_ttl(3600);
         subscribe_entry.set_initial_data_requested(request_initial);
 
@@ -355,7 +376,7 @@ public:
             stop_entry.set_service_id(service_id);
             stop_entry.set_instance_id(instance_id);
             stop_entry.set_eventgroup_id(eventgroup_id);
-            stop_entry.set_major_version(0x01);
+            stop_entry.set_major_version(stop_major);
             stop_entry.set_ttl(0);
             stop_entry.set_index1(0);
             stop_entry.set_num_opts1(1);
@@ -415,11 +436,38 @@ public:
             return false;
         }
 
+        // The live subscription is the source for StopSubscribe. Fall back to
+        // the cached offer only when no subscription was stored.
+        const uint64_t key = (static_cast<uint64_t>(service_id) << 32U) |
+                             (static_cast<uint64_t>(instance_id) << 16U) |
+                             eventgroup_id;
+        uint8_t stop_major = 0;
+        bool have_stop_major = false;
+        {
+            platform::ScopedLock const lock(eventgroup_subscriptions_mutex_);
+            const auto it = eventgroup_subscriptions_.find(key);
+            if (it != eventgroup_subscriptions_.end()) {
+                stop_major = it->second.major_version;
+                have_stop_major = true;
+            }
+        }
+        if (!have_stop_major) {
+            platform::ScopedLock const lock(available_services_mutex_);
+            const auto cached = cached_services_.find(make_service_key(service_id, instance_id));
+            if (cached != cached_services_.end()) {
+                stop_major = cached->second.instance.major_version;
+                have_stop_major = true;
+            }
+        }
+        if (!have_stop_major) {
+            return false;
+        }
+
         EventGroupEntry unsubscribe_entry(EntryType::STOP_SUBSCRIBE_EVENTGROUP);
         unsubscribe_entry.set_service_id(service_id);
         unsubscribe_entry.set_instance_id(instance_id);
         unsubscribe_entry.set_eventgroup_id(eventgroup_id);
-        unsubscribe_entry.set_major_version(0x01);
+        unsubscribe_entry.set_major_version(stop_major);
         unsubscribe_entry.set_ttl(0);  // TTL = 0 means unsubscribe
 
         SdMessage sd_message;
@@ -448,9 +496,6 @@ public:
             platform::String<> group;
             {
                 platform::ScopedLock const lock(eventgroup_subscriptions_mutex_);
-                const uint64_t key = (static_cast<uint64_t>(service_id) << 32U) |
-                                     (static_cast<uint64_t>(instance_id) << 16U) |
-                                     eventgroup_id;
                 const auto it = eventgroup_subscriptions_.find(key);
                 if (it != eventgroup_subscriptions_.end()) {
                     group = it->second.multicast_group;
