@@ -144,6 +144,10 @@ public:
      *
      * The eventgroup major version is the major version of the cached offer
      * for this service instance. The three-argument signature is unchanged.
+     * The IPv4 endpoint option advertises this client's SD socket: the
+     * configured unicast address and the SD transport's local port, protocol
+     * UDP (0x11). A daemon that receives events on another UDP port uses the
+     * overload that takes an event endpoint.
      *
      * @param service_id Service ID
      * @param instance_id Service instance ID
@@ -151,6 +155,21 @@ public:
      * @return true if subscription request sent, false on error
      */
     bool subscribe_eventgroup(uint16_t service_id, uint16_t instance_id, uint16_t eventgroup_id);
+
+    /**
+     * @brief Subscribe to event group and name the UDP socket that receives events
+     *
+     * The IPv4 endpoint option carries `event_endpoint`'s address and port,
+     * protocol UDP (0x11).
+     *
+     * @param service_id Service ID
+     * @param instance_id Service instance ID
+     * @param eventgroup_id Event group ID
+     * @param event_endpoint Event socket, not the SD socket
+     * @return true if subscription request sent, false on error
+     */
+    bool subscribe_eventgroup(uint16_t service_id, uint16_t instance_id, uint16_t eventgroup_id,
+                              const transport::Endpoint& event_endpoint);
 
     /**
      * @brief Unsubscribe from event group

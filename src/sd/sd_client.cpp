@@ -254,10 +254,19 @@ public:
         return service_subscriptions_.erase(service_id) > 0;
     }
 
+    bool subscribe_eventgroup(uint16_t service_id, uint16_t instance_id, uint16_t eventgroup_id) {
+        // This overload still advertises the SD socket. Callers that receive
+        // events elsewhere pass that socket to the endpoint overload.
+        const transport::Endpoint sd_socket(
+            config_.unicast_address, transport_.get_local_endpoint().get_port());
+        return subscribe_eventgroup(service_id, instance_id, eventgroup_id, sd_socket);
+    }
+
     /** @implements REQ_SD_120_E01, REQ_SD_123_E01, REQ_SD_211, REQ_SD_230, REQ_SD_231, REQ_SD_232, REQ_SD_234, REQ_SD_240, REQ_SD_241, REQ_SD_270, REQ_SD_818, REQ_SD_331
      *  @satisfies feat_req_someipsd_818, feat_req_someipsd_322, feat_req_someipsd_1191, feat_req_someipsd_1192
      */
-    bool subscribe_eventgroup(uint16_t service_id, uint16_t instance_id, uint16_t eventgroup_id) {
+    bool subscribe_eventgroup(uint16_t service_id, uint16_t instance_id, uint16_t eventgroup_id,
+                              const transport::Endpoint& event_endpoint) {
         if (!running_) {
             return false;
         }
@@ -376,8 +385,8 @@ public:
         }
 
         IPv4EndpointOption endpoint_option;
-        endpoint_option.set_ipv4_address_from_string(config_.unicast_address);
-        endpoint_option.set_port(transport_.get_local_endpoint().get_port());
+        endpoint_option.set_ipv4_address_from_string(event_endpoint.get_address());
+        endpoint_option.set_port(event_endpoint.get_port());
         endpoint_option.set_protocol(0x11);  // UDP
         sd_message.add_option(std::move(endpoint_option));
 
@@ -1574,6 +1583,11 @@ bool SdClient::unsubscribe_service(uint16_t service_id) {
 
 bool SdClient::subscribe_eventgroup(uint16_t service_id, uint16_t instance_id, uint16_t eventgroup_id) {
     return impl()->subscribe_eventgroup(service_id, instance_id, eventgroup_id);
+}
+
+bool SdClient::subscribe_eventgroup(uint16_t service_id, uint16_t instance_id, uint16_t eventgroup_id,
+                                    const transport::Endpoint& event_endpoint) {
+    return impl()->subscribe_eventgroup(service_id, instance_id, eventgroup_id, event_endpoint);
 }
 
 bool SdClient::unsubscribe_eventgroup(uint16_t service_id, uint16_t instance_id, uint16_t eventgroup_id) {
