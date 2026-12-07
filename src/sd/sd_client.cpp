@@ -319,6 +319,7 @@ public:
             sub.eventgroup_id = eventgroup_id;
             sub.ttl_seconds = 3600;
             sub.state = SubscriptionState::PENDING_ACK;
+            sub.event_endpoint = event_endpoint;
             // Preserve prior multicast ownership across replay / resubscribe so
             // a later ACK does not double-acquire the same group.
             const auto existing = eventgroup_subscriptions_.find(key);
@@ -1490,8 +1491,8 @@ private:
         }
 
         for (const auto& sub : subs_to_renew) {
-            subscribe_eventgroup(sub.service_id, sub.instance_id,
-                                 sub.eventgroup_id);
+            subscribe_eventgroup(sub.service_id, sub.instance_id, sub.eventgroup_id,
+                                 sub.event_endpoint);
         }
     }
 };

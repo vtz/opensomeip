@@ -19,6 +19,7 @@
 #include "platform/buffer_pool.h"
 #include "platform/containers.h"
 #include "sd/multicast_membership.h"
+#include "transport/endpoint.h"
 
 #include <chrono>
 #include <cstdint>
@@ -219,6 +220,8 @@ struct OPENSOMEIP_API EventGroupSubscription {
     std::chrono::steady_clock::time_point timestamp{std::chrono::steady_clock::now()};
     /// Eventgroup multicast group from SubscribeEventgroupAck; empty when unicast.
     platform::String<> multicast_group;
+    /// UDP socket advertised in the Subscribe endpoint option.
+    transport::Endpoint event_endpoint;
 
     explicit EventGroupSubscription(uint16_t svc_id = 0, uint16_t inst_id = 0, uint16_t eg_id = 0)
         : service_id(svc_id), instance_id(inst_id), eventgroup_id(eg_id) {

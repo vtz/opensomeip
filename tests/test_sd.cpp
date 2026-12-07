@@ -3047,6 +3047,94 @@ TEST_F(SdIntegrationTest, SubscribeEventEndpointOverload) {
 }
 
 /**
+ * @test_case TC_SD_SUBSCRIBE_ENDPOINT_REPLAY
+ * @tests REQ_SD_270, REQ_SD_340
+ * @brief A reboot replay keeps the event socket from the original Subscribe.
+ */
+TEST_F(SdIntegrationTest, SubscribeReplayKeepsEventEndpoint) {
+    const uint16_t client_port = get_unique_port();
+    const uint16_t offerer_sd_port = get_unique_port();
+    auto client_config = create_test_config(get_unique_port(), client_port);
+    const transport::Endpoint event_endpoint("192.0.2.10", 41234);
+
+    SdClient client(client_config);
+    ASSERT_TRUE(client.initialize());
+
+    transport::UdpTransportConfig offerer_cfg;
+    offerer_cfg.blocking = false;
+    transport::UdpTransport offerer(transport::Endpoint("0.0.0.0", offerer_sd_port), offerer_cfg);
+    ASSERT_EQ(offerer.start(), Result::SUCCESS);
+
+    auto offer_msg = build_offer_service_message(0x1234, 0x0001, 30, "127.0.0.1", 30509);
+    ASSERT_EQ(offerer.send_message(offer_msg, transport::Endpoint("127.0.0.1", client_port)),
+              Result::SUCCESS);
+
+    bool offer_seen = false;
+    for (int i = 0; i < 50 && !offer_seen; ++i) {
+        offer_seen = !client.get_available_services(0x1234).empty();
+        if (!offer_seen) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        }
+    }
+    if (!offer_seen) {
+        offerer.stop();
+        client.shutdown();
+        GTEST_SKIP() << "Offer not received (loopback may be unavailable)";
+    }
+
+    auto wait_event_port = [&]() {
+        auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(1500);
+        while (std::chrono::steady_clock::now() < deadline) {
+            auto msg = offerer.receive_message();
+            if (!msg) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                continue;
+            }
+            SdMessage sd_msg;
+            if (!sd_msg.deserialize(msg->get_payload())) {
+                continue;
+            }
+            bool subscribe = false;
+            for (const auto& entry_var : sd_msg.get_entries()) {
+                if (const auto* eg = std::get_if<EventGroupEntry>(&entry_var)) {
+                    if (eg->get_type() == EntryType::SUBSCRIBE_EVENTGROUP && eg->get_ttl() > 0) {
+                        subscribe = true;
+                    }
+                }
+            }
+            if (!subscribe || sd_msg.get_options().empty()) {
+                continue;
+            }
+            const auto* option = std::get_if<IPv4EndpointOption>(&sd_msg.get_options()[0]);
+            if (option == nullptr) {
+                continue;
+            }
+            EXPECT_EQ(option->get_ipv4_address_string(), event_endpoint.get_address());
+            EXPECT_EQ(option->get_port(), event_endpoint.get_port());
+            EXPECT_EQ(option->get_protocol(), 0x11);
+            return true;
+        }
+        return false;
+    };
+
+    ASSERT_TRUE(client.subscribe_eventgroup(0x1234, 0x0001, 0x0001, event_endpoint));
+    const bool first = wait_event_port();
+    if (!first) {
+        offerer.stop();
+        client.shutdown();
+        GTEST_SKIP() << "Subscribe not received (loopback may be unavailable)";
+    }
+
+    ASSERT_EQ(offerer.send_message(offer_msg, transport::Endpoint("127.0.0.1", client_port)),
+              Result::SUCCESS);
+    const bool replayed = wait_event_port();
+
+    offerer.stop();
+    client.shutdown();
+    EXPECT_TRUE(replayed);
+}
+
+/**
  * @test_case TC_SD_SPEC_613
  * @tests REQ_SD_119, feat_req_someipsd_613
  * @brief Client activates the subscription when SubscribeEventgroupAck (TTL>0) arrives.
