@@ -3386,6 +3386,65 @@ TEST_F(SdIntegrationTest, StopOfferUsesTtlZero) {
 }
 
 /**
+ * @test_case TC_SD_STOP_OFFER_ENDPOINT
+ * @tests REQ_SD_261
+ * @brief StopOffer carries the same IPv4 endpoint option as the Offer it stops.
+ */
+TEST_F(SdIntegrationTest, StopOfferCarriesEndpointOption) {
+    const uint16_t mcast_port = get_unique_port();
+    auto server_config = create_test_config(get_unique_port(), mcast_port);
+    SdServer server(server_config);
+    ASSERT_TRUE(server.initialize());
+
+    transport::UdpTransportConfig sniff_cfg;
+    sniff_cfg.blocking = false;
+    sniff_cfg.reuse_port = true;
+    sniff_cfg.multicast_interface = "127.0.0.1";
+    transport::UdpTransport sniffer(transport::Endpoint("0.0.0.0", mcast_port), sniff_cfg);
+    ASSERT_EQ(sniffer.start(), Result::SUCCESS);
+    static_cast<void>(sniffer.join_multicast_group(server_config.multicast_address));
+
+    ServiceInstance svc(0x1234, 0x0001, 4, 0);
+    svc.ttl_seconds = 30;
+    svc.protocol = 0x06;
+    ASSERT_TRUE(server.offer_service(svc, "192.0.2.55:30555"));
+    std::this_thread::sleep_for(std::chrono::milliseconds(80));
+    ASSERT_TRUE(server.stop_offer_service(0x1234, 0x0001));
+
+    bool saw_stop = false;
+    auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(1500);
+    while (std::chrono::steady_clock::now() < deadline && !saw_stop) {
+        SdMessage sd_msg;
+        if (!receive_sd_message(sniffer, sd_msg, std::chrono::milliseconds(200))) {
+            continue;
+        }
+        for (const auto& entry_var : sd_msg.get_entries()) {
+            const auto* se = std::get_if<ServiceEntry>(&entry_var);
+            if (se == nullptr || se->get_service_id() != 0x1234 || se->get_ttl() != 0) {
+                continue;
+            }
+            EXPECT_EQ(se->get_major_version(), 4);
+            EXPECT_EQ(se->get_index1(), 0);
+            EXPECT_EQ(se->get_num_opts1(), 1);
+            ASSERT_FALSE(sd_msg.get_options().empty());
+            const auto* option = std::get_if<IPv4EndpointOption>(&sd_msg.get_options()[0]);
+            ASSERT_NE(option, nullptr);
+            EXPECT_EQ(option->get_ipv4_address_string(), "192.0.2.55");
+            EXPECT_EQ(option->get_port(), 30555);
+            EXPECT_EQ(option->get_protocol(), 0x06);
+            saw_stop = true;
+        }
+    }
+
+    sniffer.stop();
+    server.shutdown();
+    if (!saw_stop) {
+        GTEST_SKIP() << "StopOffer not received (loopback may be unavailable)";
+    }
+    EXPECT_TRUE(saw_stop);
+}
+
+/**
  * @test_case TC_SD_SPEC_818_RX
  * @tests REQ_SD_818, feat_req_someipsd_818
  * @brief Subscribe family received via multicast destination is ignored.

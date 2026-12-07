@@ -589,16 +589,31 @@ private:
 
     /** @implements REQ_SD_220, REQ_SD_221, REQ_SD_222, REQ_SD_223 */
     void send_service_stop_offer(const OfferedService& service) {
-        // Create stop offer service entry
+        // Same entry as the Offer this stops, except TTL is 0. The endpoint
+        // option is the one Offer attached (address, port, instance protocol).
         ServiceEntry stop_entry(EntryType::STOP_OFFER_SERVICE);
         stop_entry.set_service_id(service.instance.service_id);
         stop_entry.set_instance_id(service.instance.instance_id);
         stop_entry.set_major_version(service.instance.major_version);
         stop_entry.set_minor_version(service.instance.minor_version);
         stop_entry.set_ttl(0);  // TTL = 0 means stop offering
+        stop_entry.set_index1(0);
+        stop_entry.set_num_opts1(1);
 
         SdMessage sd_message;
         sd_message.add_entry(std::move(stop_entry));
+
+        IPv4EndpointOption endpoint_option;
+        platform::String<> ep_ip;
+        uint16_t ep_port = 0;
+        if (parse_endpoint_string(service.unicast_endpoint, ep_ip, ep_port)) {
+            endpoint_option.set_ipv4_address_from_string(ep_ip);
+            endpoint_option.set_port(ep_port);
+            endpoint_option.set_protocol(service.instance.protocol);
+        } else {
+            return;
+        }
+        sd_message.add_option(std::move(endpoint_option));
 
         const transport::Endpoint multicast_endpoint(config_.multicast_address, config_.multicast_port);
         static_cast<void>(commit_multicast_send(sd_message, multicast_endpoint));
