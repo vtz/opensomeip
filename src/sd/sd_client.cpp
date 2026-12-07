@@ -311,6 +311,7 @@ public:
         // must not invent a second major for that stop entry.
         uint8_t stop_major = offered_major;
         bool have_prior = false;
+        EventGroupSubscription prior;
         uint8_t subscribe_major = offered_major;
         {
             platform::ScopedLock const lock(eventgroup_subscriptions_mutex_);
@@ -331,6 +332,7 @@ public:
             const auto existing = eventgroup_subscriptions_.find(key);
             if (existing != eventgroup_subscriptions_.end()) {
                 have_prior = true;
+                prior = existing->second;
                 stop_major = existing->second.major_version;
                 sub.multicast_group = existing->second.multicast_group;
                 const auto& prior = existing->second;
@@ -381,12 +383,12 @@ public:
             stop_entry.set_index1(0);
             stop_entry.set_num_opts1(1);
             if (!sd_message.add_entry(std::move(stop_entry))) {
-                erase_eventgroup_subscription(key);
+                restore_or_erase_subscription(key, have_prior, prior);
                 return false;
             }
         }
         if (!sd_message.add_entry(std::move(subscribe_entry))) {
-            erase_eventgroup_subscription(key);
+            restore_or_erase_subscription(key, have_prior, prior);
             return false;
         }
 
@@ -398,13 +400,13 @@ public:
 
         const uint16_t session_id = stamp_unicast_tx(sd_message, sd_unicast.get_address());
         if (session_id == 0) {
-            erase_eventgroup_subscription(key);
+            restore_or_erase_subscription(key, have_prior, prior);
             return false;
         }
 
         auto serialized = sd_message.serialize();
         if (serialized.empty()) {
-            erase_eventgroup_subscription(key);
+            restore_or_erase_subscription(key, have_prior, prior);
             return false;
         }
 
@@ -416,7 +418,7 @@ public:
         someip_message.set_payload(std::move(serialized));
 
         if (transport_.send_message(someip_message, sd_unicast) != Result::SUCCESS) {
-            erase_eventgroup_subscription(key);
+            restore_or_erase_subscription(key, have_prior, prior);
             return false;
         }
 
@@ -848,6 +850,22 @@ private:
     // Bound equals max eventgroup subscriptions so a peer cannot grow membership
     // tracking beyond what subscribe_eventgroup already admits.
     static constexpr size_t MAX_MULTICAST_MEMBERSHIPS = 32;
+
+    /**
+     * @brief Put back the subscription a failed replacement overwrote.
+     *
+     * Erasing that record would also drop multicast ownership the peer still
+     * has, and a later StopSubscribe would name the cached offer major.
+     */
+    void restore_or_erase_subscription(uint64_t key, bool have_prior,
+                                       const EventGroupSubscription& prior) {
+        if (!have_prior) {
+            erase_eventgroup_subscription(key);
+            return;
+        }
+        platform::ScopedLock const lock(eventgroup_subscriptions_mutex_);
+        eventgroup_subscriptions_[key] = prior;
+    }
 
     /**
      * @brief Erase a subscription record and release any multicast ownership it held.
@@ -1318,6 +1336,10 @@ private:
             platform::ScopedLock const lock(eventgroup_subscriptions_mutex_);
             auto it = eventgroup_subscriptions_.find(key);
             if (it == eventgroup_subscriptions_.end()) {
+                return;
+            }
+            // A delayed ACK for an older major must not accept the major now stored.
+            if (it->second.major_version != entry.get_major_version()) {
                 return;
             }
             it->second.state = accepted ? SubscriptionState::SUBSCRIBED
