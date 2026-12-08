@@ -34,6 +34,8 @@
  *   because a token may have been given before the waiter entered wait).
  */
 
+#include "common/export.h"
+
 #include <FreeRTOS.h>
 #include <task.h>
 #include <semphr.h>
@@ -61,7 +63,7 @@ namespace platform {
 using ThreadId = TaskHandle_t;
 
 /** @implements REQ_PLATFORM_FREERTOS_001 */
-class Mutex {
+class OPENSOMEIP_API Mutex {
 public:
     Mutex() : handle_(xSemaphoreCreateMutex()) {
         configASSERT(handle_ != nullptr);
@@ -96,7 +98,7 @@ private:
 };
 
 /** @implements REQ_PAL_CV_WAIT, REQ_PAL_CV_WAIT_PRED, REQ_PAL_CV_NOTIFY_ONE, REQ_PAL_CV_NOTIFY_ALL, REQ_PAL_CV_OWNERSHIP */
-class ConditionVariable {
+class OPENSOMEIP_API ConditionVariable {
 public:
     ConditionVariable()
         : sem_(xSemaphoreCreateCounting(
@@ -145,7 +147,7 @@ private:
 };
 
 /** @implements REQ_PAL_THREAD_CREATE, REQ_PAL_THREAD_JOINABLE, REQ_PAL_THREAD_JOIN, REQ_PAL_THREAD_NONCOPY, REQ_PAL_THREAD_CREATE_E01, REQ_PAL_THREAD_DTOR_E01 */
-class Thread {
+class OPENSOMEIP_API Thread {
 public:
     Thread() = default;
 

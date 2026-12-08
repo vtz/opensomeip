@@ -14,6 +14,8 @@
 #ifndef SOMEIP_EVENTS_TYPES_H
 #define SOMEIP_EVENTS_TYPES_H
 
+#include "common/export.h"
+
 #include <chrono>
 #include <cstdint>
 #include <memory>
@@ -65,7 +67,7 @@ enum class SubscriptionState : uint8_t { REQUESTED, SUBSCRIBED, PENDING, REJECTE
 /**
  * @brief Event subscription information
  */
-struct EventSubscription {
+struct OPENSOMEIP_API EventSubscription {
     uint16_t service_id{0};
     uint16_t instance_id{0};
     uint16_t event_id{0};
@@ -87,7 +89,7 @@ struct EventSubscription {
 /**
  * @brief Event notification data
  */
-struct EventNotification {
+struct OPENSOMEIP_API EventNotification {
     uint16_t service_id{0};
     uint16_t instance_id{0};
     uint16_t event_id{0};
@@ -111,7 +113,7 @@ struct EventNotification {
 /**
  * @brief Event configuration
  */
-struct EventConfig {
+struct OPENSOMEIP_API EventConfig {
     uint16_t event_id{0};
     uint16_t eventgroup_id{0};
     Reliability reliability{Reliability::UNKNOWN};
@@ -137,7 +139,7 @@ struct EventConfig {
  * Above 1, unicast while the active subscriber count is below this value
  * and send one multicast datagram at and above it.
  */
-struct EventgroupConfig {
+struct OPENSOMEIP_API EventgroupConfig {
     uint16_t eventgroup_id{0};
     uint16_t multicast_threshold{0};
     platform::String<> multicast_address;
@@ -166,7 +168,7 @@ using FieldSetter = platform::Function<FieldSetOutcome(uint16_t setter_method_id
  * @brief Event filter for selective notifications
  * @note Filter metadata is currently stored but not evaluated during event delivery.
  */
-struct EventFilter {
+struct OPENSOMEIP_API EventFilter {
     uint16_t event_id{0};
     platform::ByteBuffer filter_data;
     bool operator==(const EventFilter& other) const

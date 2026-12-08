@@ -14,6 +14,8 @@
 #ifndef SOMEIP_RPC_TYPES_H
 #define SOMEIP_RPC_TYPES_H
 
+#include "common/export.h"
+
 #include "platform/buffer_pool.h"
 #include "platform/containers.h"
 
@@ -63,7 +65,7 @@ enum class MethodSemantics : uint8_t {
 /**
  * @brief Timeout configuration for RPC calls
  */
-struct RpcTimeout {
+struct OPENSOMEIP_API RpcTimeout {
     std::chrono::milliseconds request_timeout{1000};  // Default 1 second
     std::chrono::milliseconds response_timeout{5000}; // Default 5 seconds
 };
@@ -71,7 +73,7 @@ struct RpcTimeout {
 /**
  * @brief RPC request context
  */
-struct RpcRequest {
+struct OPENSOMEIP_API RpcRequest {
     uint16_t service_id;
     MethodId method_id;
     uint16_t client_id;
@@ -86,7 +88,7 @@ struct RpcRequest {
 /**
  * @brief RPC response context
  */
-struct RpcResponse {
+struct OPENSOMEIP_API RpcResponse {
     uint16_t service_id;
     MethodId method_id;
     uint16_t client_id;
@@ -106,7 +108,7 @@ using RpcCallback = platform::Function<void(const RpcResponse&)>;
 /**
  * @brief Synchronous RPC call result
  */
-struct RpcSyncResult {
+struct OPENSOMEIP_API RpcSyncResult {
     RpcResult result;
     platform::ByteBuffer return_values;
     std::chrono::milliseconds response_time{0};

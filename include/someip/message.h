@@ -14,6 +14,8 @@
 #ifndef SOMEIP_MESSAGE_H
 #define SOMEIP_MESSAGE_H
 
+#include "common/export.h"
+
 #include "someip/types.h"
 #include "someip/payload_view.h"
 #include "e2e/e2e_header.h"
@@ -36,7 +38,7 @@ namespace someip {
  * This class represents a complete SOME/IP message including header and payload.
  * It provides serialization/deserialization capabilities and safety checks.
  */
-class Message {
+class OPENSOMEIP_API Message {
 public:
     /**
      * @brief Constructor for creating a new message
@@ -235,8 +237,8 @@ private:
 
     mutable std::atomic<uint16_t> ref_count_{0};
 
-    friend void intrusive_ptr_add_ref(const Message* p);
-    friend void intrusive_ptr_release(const Message* p);
+    friend OPENSOMEIP_API void intrusive_ptr_add_ref(const Message* p);
+    friend OPENSOMEIP_API void intrusive_ptr_release(const Message* p);
 
     // Constants
     static constexpr size_t HEADER_SIZE = 16;
@@ -255,8 +257,8 @@ private:
     void reset_e2e();
 };
 
-void intrusive_ptr_add_ref(const Message* p);
-void intrusive_ptr_release(const Message* p);
+OPENSOMEIP_API void intrusive_ptr_add_ref(const Message* p);
+OPENSOMEIP_API void intrusive_ptr_release(const Message* p);
 
 }  // namespace someip
 

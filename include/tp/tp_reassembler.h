@@ -14,6 +14,8 @@
 #ifndef SOMEIP_TP_REASSEMBLER_H
 #define SOMEIP_TP_REASSEMBLER_H
 
+#include "common/export.h"
+
 #include "tp_types.h"
 
 #include "platform/buffer_pool.h"
@@ -31,7 +33,8 @@ namespace someip::tp {
  * @implements REQ_TP_011, REQ_TP_012, REQ_TP_013, REQ_TP_014, REQ_TP_015
  * @return true if the datagram is large enough and the header was parsed
  */
-bool parse_tp_header(const uint8_t* data, size_t size, uint32_t& offset, bool& more_segments);
+OPENSOMEIP_API bool parse_tp_header(
+    const uint8_t* data, size_t size, uint32_t& offset, bool& more_segments);
 
 /**
  * @brief Parse a raw SOME/IP-TP UDP datagram into a TpSegment
@@ -39,7 +42,7 @@ bool parse_tp_header(const uint8_t* data, size_t size, uint32_t& offset, bool& m
  * Does not require Message::deserialize. Sets header.message_length to 0
  * because the wire TP header does not carry the total message size.
  */
-bool parse_wire_segment(const uint8_t* data, size_t size, TpSegment& out_segment);
+OPENSOMEIP_API bool parse_wire_segment(const uint8_t* data, size_t size, TpSegment& out_segment);
 
 
 /**
@@ -48,7 +51,7 @@ bool parse_wire_segment(const uint8_t* data, size_t size, TpSegment& out_segment
  * Reassembles TP segments back into complete messages on the receiving side.
  * Handles out-of-order delivery and duplicate segments.
  */
-class TpReassembler {
+class OPENSOMEIP_API TpReassembler {
 public:
     /**
      * @brief Constructor

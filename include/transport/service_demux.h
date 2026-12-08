@@ -14,6 +14,8 @@
 #ifndef SOMEIP_TRANSPORT_SERVICE_DEMUX_H
 #define SOMEIP_TRANSPORT_SERVICE_DEMUX_H
 
+#include "common/export.h"
+
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -60,7 +62,7 @@ static_assert(MAX_DEMUX_SERVICES <= 256, "SOMEIP_MAX_DEMUX_SERVICES is bounded")
  * @satisfies feat_req_someip_445
  * @satisfies feat_req_someip_732
  */
-class ServiceDemux : public ITransportListener {
+class OPENSOMEIP_API ServiceDemux : public ITransportListener {
    public:
     /**
      * @brief Borrow a stopped transport.
@@ -151,7 +153,7 @@ class ServiceDemux : public ITransportListener {
     void on_message_rejected(const MessageRejectionInfo& info) override;
 
    private:
-    struct Slot {
+    struct OPENSOMEIP_API Slot {
         uint16_t service_id{0};
         ITransportListener* handler{nullptr};
         uint32_t in_flight{0};
@@ -159,17 +161,17 @@ class ServiceDemux : public ITransportListener {
         bool closing{false};
     };
 
-    struct Claimed {
+    struct OPENSOMEIP_API Claimed {
         ITransportListener* handler{nullptr};
         std::size_t index{0};
     };
 
-    struct BroadcastTarget {
+    struct OPENSOMEIP_API BroadcastTarget {
         std::size_t index{0};
         uint16_t service_id{0};
     };
 
-    class FlightGuard {
+    class OPENSOMEIP_API FlightGuard {
        public:
         FlightGuard(ServiceDemux& demux, std::size_t index);
         ~FlightGuard();

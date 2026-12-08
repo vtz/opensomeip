@@ -14,6 +14,8 @@
 #ifndef E2E_BASIC_PROFILE_H
 #define E2E_BASIC_PROFILE_H
 
+#include "common/export.h"
+
 #include "e2e/e2e_profile.h"
 
 namespace someip::e2e {
@@ -33,7 +35,7 @@ namespace someip::e2e {
  *
  * Should be called during library initialization.
  */
-void initialize_basic_profile();
+OPENSOMEIP_API void initialize_basic_profile();
 
 }  // namespace someip::e2e
 

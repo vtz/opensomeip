@@ -11,6 +11,7 @@
  * SPDX-License-Identifier: Apache-2.0
  ********************************************************************************/
 
+#include "e2e/e2e_profiles/standard_profile.h"
 #include "e2e/e2e_profile.h"
 
 #include "e2e/e2e_header.h"

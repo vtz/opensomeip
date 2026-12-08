@@ -14,6 +14,7 @@
 #ifndef SOMEIP_PLATFORM_STATIC_BUFFER_POOL_IMPL_H
 #define SOMEIP_PLATFORM_STATIC_BUFFER_POOL_IMPL_H
 
+#include "common/export.h"
 #include "static_config.h"
 
 #include <cstddef>
@@ -24,7 +25,7 @@
 
 namespace someip::platform {
 
-struct BufferSlot {
+struct OPENSOMEIP_API BufferSlot {
     uint8_t* data;
     size_t   capacity;
     size_t   size;
@@ -32,8 +33,8 @@ struct BufferSlot {
     uint16_t index;
 };
 
-BufferSlot* acquire_buffer(size_t requested_size);
-void        release_buffer(BufferSlot* slot);
+OPENSOMEIP_API BufferSlot* acquire_buffer(size_t requested_size);
+OPENSOMEIP_API void release_buffer(BufferSlot* slot);
 
 /**
  * @brief Non-heap byte buffer backed by the tiered slab pool.
@@ -44,7 +45,7 @@ void        release_buffer(BufferSlot* slot);
  *
  * @implements REQ_PAL_BUFPOOL_ACQUIRE, REQ_PAL_BUFPOOL_RELEASE
  */
-class ByteBuffer {
+class OPENSOMEIP_API ByteBuffer {
 public:
     using value_type = uint8_t;
     using iterator = uint8_t*;

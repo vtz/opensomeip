@@ -29,6 +29,8 @@
  * TX_TIMER_TICKS_PER_SECOND.
  */
 
+#include "common/export.h"
+
 #include <tx_api.h>
 
 #include "platform/containers.h"
@@ -53,7 +55,7 @@ namespace platform {
 using ThreadId = TX_THREAD*;
 
 /** @implements REQ_PLATFORM_THREADX_001, REQ_PAL_MUTEX_LOCK, REQ_PAL_MUTEX_UNLOCK, REQ_PAL_MUTEX_TRYLOCK, REQ_PAL_MUTEX_NONCOPY, REQ_PAL_MUTEX_UNLOCK_E01 */
-class Mutex {
+class OPENSOMEIP_API Mutex {
 public:
     Mutex() {
         tx_mutex_create(&mtx_, const_cast<CHAR*>("someip_mtx"), TX_INHERIT);
@@ -86,7 +88,7 @@ private:
 };
 
 /** @implements REQ_PAL_CV_WAIT, REQ_PAL_CV_WAIT_PRED, REQ_PAL_CV_NOTIFY_ONE, REQ_PAL_CV_NOTIFY_ALL, REQ_PAL_CV_OWNERSHIP */
-class ConditionVariable {
+class OPENSOMEIP_API ConditionVariable {
 public:
     ConditionVariable() {
         tx_event_flags_create(&ev_, const_cast<CHAR*>("someip_cv"));
@@ -130,7 +132,7 @@ private:
 };
 
 /** @implements REQ_PAL_THREAD_CREATE, REQ_PAL_THREAD_JOINABLE, REQ_PAL_THREAD_JOIN, REQ_PAL_THREAD_NONCOPY, REQ_PAL_THREAD_CREATE_E01, REQ_PAL_THREAD_DTOR_E01 */
-class Thread {
+class OPENSOMEIP_API Thread {
 public:
     Thread() = default;
 

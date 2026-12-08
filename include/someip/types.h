@@ -14,6 +14,8 @@
 #ifndef SOMEIP_TYPES_H
 #define SOMEIP_TYPES_H
 
+#include "common/export.h"
+
 #include <cstdint>
 #include <string>
 
@@ -67,7 +69,7 @@ static constexpr uint8_t SOMEIP_SD_MESSAGE_TYPE = 0x02;
 static constexpr uint8_t SOMEIP_SD_RETURN_CODE = 0x00;
 
 /** @implements REQ_MSG_111 */
-struct MessageId {
+struct OPENSOMEIP_API MessageId {
     uint16_t service_id{0};
     uint16_t method_id{0};
 
@@ -94,7 +96,7 @@ struct MessageId {
 /**
  * @brief Request ID structure combining Client ID and Session ID
  */
-struct RequestId {
+struct OPENSOMEIP_API RequestId {
     uint16_t client_id{0};
     uint16_t session_id{0};
 
@@ -179,37 +181,37 @@ enum class ReturnCode : uint8_t {
 /**
  * @brief Convert message type to string
  */
-std::string to_string(MessageType type);
+OPENSOMEIP_API std::string to_string(MessageType type);
 
 /**
  * @brief Convert return code to string
  */
-std::string to_string(ReturnCode code);
+OPENSOMEIP_API std::string to_string(ReturnCode code);
 
 /**
  * @brief Check if message type indicates a request
  */
-bool is_request(MessageType type);
+OPENSOMEIP_API bool is_request(MessageType type);
 
 /**
  * @brief Check if message type indicates a response
  */
-bool is_response(MessageType type);
+OPENSOMEIP_API bool is_response(MessageType type);
 
 /**
  * @brief Check if message type uses TP (Transport Protocol)
  */
-bool uses_tp(MessageType type);
+OPENSOMEIP_API bool uses_tp(MessageType type);
 
 /**
  * @brief Get the ACK variant of a message type
  */
-MessageType get_ack_type(MessageType type);
+OPENSOMEIP_API MessageType get_ack_type(MessageType type);
 
 /**
  * @brief Check if return code indicates success
  */
-bool is_success(ReturnCode code);
+OPENSOMEIP_API bool is_success(ReturnCode code);
 
 } // namespace someip
 
