@@ -18,6 +18,8 @@
 
 #include "platform/thread.h"
 
+#include <utility>
+
 namespace someip::sd {
 
 /**
@@ -68,7 +70,7 @@ public:
     uint16_t commit_multicast(SdMessage& message, Publish&& publish) {
         platform::ScopedLock const lock(mutex_);
         const uint16_t session_id = stamp_multicast_locked(message);
-        if (!publish(session_id)) {
+        if (!std::forward<Publish>(publish)(session_id)) {
             return 0;
         }
         return session_id;
@@ -92,7 +94,7 @@ public:
     uint16_t commit_unicast(SdMessage& message, const platform::String<>& peer, Publish&& publish) {
         platform::ScopedLock const lock(mutex_);
         const uint16_t session_id = stamp_unicast_locked(message, peer);
-        if (session_id == 0 || !publish(session_id)) {
+        if (session_id == 0 || !std::forward<Publish>(publish)(session_id)) {
             return 0;
         }
         return session_id;
