@@ -3652,12 +3652,15 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
 <ul>
 <li>
-<p><strong>Build</strong>: Shared builds of <code>opensomeip</code> no longer hide C++ symbols.
-  The library had no export macro, so <code>libopensomeip.so</code> exported nothing
-  and linking tests, the C API, examples, and downstream C++ callers failed.
-  Default visibility stays until those classes grow an export macro. A host
-  CI job builds and tests <code>-DBUILD_SHARED_LIBS=ON</code>
-  (<a href="https://github.com/vtz/opensomeip/issues/418">#418</a>).</p>
+<p><strong>Build</strong>: Shared builds of <code>opensomeip</code> export the supported C++ API
+  and hide internal symbols. Public classes and free functions are marked
+  with <code>OPENSOMEIP_API</code>, then <code>CXX_VISIBILITY_PRESET</code> is <code>hidden</code> again.
+  Without those annotations the shared library exported nothing and tests,
+  the C API, examples, and downstream C++ callers failed to link.
+  <code>opensomeip_capi</code> still exports the C ABI through <code>OPENSOMEIP_CAPI_API</code>.
+  A host CI job builds and tests <code>-DBUILD_SHARED_LIBS=ON</code>
+  (<a href="https://github.com/vtz/opensomeip/issues/421">#421</a>,
+  <a href="https://github.com/vtz/opensomeip/issues/418">#418</a>).</p>
 </li>
 <li>
 <p><strong>Docs</strong>: Pin <code>drawsvg</code> to 2.4.2 for the specification build. 2.5.0
