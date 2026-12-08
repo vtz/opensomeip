@@ -1927,6 +1927,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/capi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    C API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3623,6 +3651,14 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
 <ul>
+<li>
+<p><strong>Build</strong>: Shared builds of <code>opensomeip</code> no longer hide C++ symbols.
+  The library had no export macro, so <code>libopensomeip.so</code> exported nothing
+  and linking tests, the C API, examples, and downstream C++ callers failed.
+  Default visibility stays until those classes grow an export macro. A host
+  CI job builds and tests <code>-DBUILD_SHARED_LIBS=ON</code>
+  (<a href="https://github.com/vtz/opensomeip/issues/418">#418</a>).</p>
+</li>
 <li>
 <p><strong>Docs</strong>: Pin <code>drawsvg</code> to 2.4.2 for the specification build. 2.5.0
   raises <code>NameError</code> on import because <code>Drawing</code> references

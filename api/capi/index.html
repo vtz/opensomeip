@@ -15,6 +15,10 @@
         <link rel="canonical" href="https://vtz.github.io/opensomeip/api/capi/">
       
       
+        <link rel="prev" href="../serialization/">
+      
+      
+        <link rel="next" href="../../examples/">
       
       
         
@@ -25,7 +29,7 @@
     
     
       
-        <title>Capi - OpenSOME/IP</title>
+        <title>C API - OpenSOME/IP</title>
       
     
     
@@ -74,14 +78,14 @@
 
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://vtz.github.io/opensomeip/api/capi/">
-  <meta property="og:title" content="Capi">
+  <meta property="og:title" content="C API">
   <meta property="og:description" content="Open-source C++17 SOME/IP protocol stack for automotive and embedded systems">
   <meta property="og:site_name" content="OpenSOME/IP">
   <meta property="og:image" content="https://vtz.github.io/opensomeip/images/social-card.png">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="https://vtz.github.io/opensomeip/api/capi/">
-  <meta name="twitter:title" content="Capi">
+  <meta name="twitter:title" content="C API">
   <meta name="twitter:description" content="Open-source C++17 SOME/IP protocol stack for automotive and embedded systems">
   <meta name="twitter:image" content="https://vtz.github.io/opensomeip/images/social-card.png">
 
@@ -145,7 +149,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Capi
+              C API
             
           </span>
         </div>
@@ -368,10 +372,12 @@
   
   
   
+    
+  
   
     
     
-      <li class="md-tabs__item">
+      <li class="md-tabs__item md-tabs__item--active">
         <a href="../" class="md-tabs__link">
           
   
@@ -1675,28 +1681,31 @@
       
   
   
+    
   
   
+  
     
     
     
     
+      
+        
+        
       
       
         
       
     
     
-    <li class="md-nav__item md-nav__item--nested">
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
       
         
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
         
           
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
-        
-          
-          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
             
   
   
@@ -1714,7 +1723,7 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
           <label class="md-nav__title" for="__nav_7">
             <span class="md-nav__icon md-icon"></span>
             
@@ -1916,6 +1925,497 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    C API
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    C API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#table-of-contents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Table of Contents
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#building-with-the-c-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Building with the C API
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cmake-integration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CMake Integration
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="CMake Integration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#as-a-subdirectory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        As a subdirectory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#with-find_package-after-install" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        With find_package (after install)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pkg-config-alternative" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pkg-config (alternative)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#error-handling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Error Handling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#version-checking" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Version Checking
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#messages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Messages
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Messages">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#create-and-populate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Create and populate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#read-header-fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Read header fields
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-payload" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get payload
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#serialize-deserialize" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Serialize / deserialize
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cleanup
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#serialization-and-deserialization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Serialization and Deserialization
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Serialization and Deserialization">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#serializer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Serializer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deserializer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deserializer
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#udp-transport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        UDP Transport
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="UDP Transport">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#loopback-example-send-and-receive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Loopback example (send and receive)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tcp-transport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TCP Transport
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rpc-remote-procedure-calls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RPC (Remote Procedure Calls)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RPC (Remote Procedure Calls)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#synchronous-client-call" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Synchronous client call
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#asynchronous-client-call" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Asynchronous client call
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#server-with-method-handler" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Server with method handler
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#service-discovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Service Discovery
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Service Discovery">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#client-find-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Client: find services
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#server-offer-a-service" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Server: offer a service
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#events-publishsubscribe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Events (Publish/Subscribe)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Events (Publish/Subscribe)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#publisher" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Publisher
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#subscriber" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Subscriber
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tp-transport-protocol-large-messages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TP (Transport Protocol / Large Messages)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e2e-protection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E2E Protection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#thread-safety" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Thread Safety
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lifetime-and-ownership-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lifetime and Ownership Rules
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
     </li>
   
 
@@ -3589,6 +4089,44 @@ segmentation and reassembly.</p>
       
         <footer class="md-footer">
   
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../serialization/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Serialization">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Serialization
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../examples/" class="md-footer__link md-footer__link--next" aria-label="Next: Overview">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Overview
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
     
   
   <div class="md-footer-meta md-typeset">
