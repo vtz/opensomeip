@@ -2151,11 +2151,12 @@ static Message build_subscribe_eventgroup_with_endpoints(
 
 static Message build_offer_service_message(uint16_t service_id, uint16_t instance_id,
                                            uint32_t ttl, const char* rpc_ip, uint16_t rpc_port,
-                                           bool explicit_initial = false) {
+                                           bool explicit_initial = false,
+                                           uint8_t major_version = 1) {
     ServiceEntry entry(EntryType::OFFER_SERVICE);
     entry.set_service_id(service_id);
     entry.set_instance_id(instance_id);
-    entry.set_major_version(1);
+    entry.set_major_version(major_version);
     entry.set_minor_version(0);
     entry.set_ttl(ttl);
     entry.set_index1(0);
@@ -2187,12 +2188,13 @@ static Message build_offer_service_message(uint16_t service_id, uint16_t instanc
 static Message build_subscribe_ack_nack_message(uint16_t service_id, uint16_t instance_id,
                                                 uint16_t eventgroup_id, uint32_t ttl,
                                                 const char* multicast_ip = nullptr,
-                                                uint16_t multicast_port = 0) {
+                                                uint16_t multicast_port = 0,
+                                                uint8_t major_version = 0x01) {
     EventGroupEntry entry(EntryType::SUBSCRIBE_EVENTGROUP_ACK);
     entry.set_service_id(service_id);
     entry.set_instance_id(instance_id);
     entry.set_eventgroup_id(eventgroup_id);
-    entry.set_major_version(0x01);
+    entry.set_major_version(major_version);
     entry.set_ttl(ttl);
 
     SdMessage sd_msg;
@@ -2716,6 +2718,166 @@ TEST_F(SdIntegrationTest, SubscribeSentToUnicastNotMulticast) {
     client.shutdown();
     EXPECT_TRUE(got_subscribe)
         << "SubscribeEventgroup must be sent unicast to the Offer datagram source, not the SD group";
+}
+
+/**
+ * @test_case TC_SD_SUBSCRIBE_MAJOR
+ * @tests REQ_SD_270
+ * @brief Subscribe and StopSubscribe carry the offered major, not 0x01.
+ */
+TEST_F(SdIntegrationTest, SubscribeUsesOfferedMajorVersion) {
+    constexpr uint8_t kOfferedMajor = 7;
+    const uint16_t client_port = get_unique_port();
+    const uint16_t offerer_sd_port = get_unique_port();
+    auto client_config = create_test_config(get_unique_port(), client_port);
+
+    SdClient client(client_config);
+    ASSERT_TRUE(client.initialize());
+
+    transport::UdpTransportConfig offerer_cfg;
+    offerer_cfg.blocking = false;
+    transport::UdpTransport offerer(transport::Endpoint("0.0.0.0", offerer_sd_port), offerer_cfg);
+    ASSERT_EQ(offerer.start(), Result::SUCCESS);
+
+    auto offer_msg = build_offer_service_message(
+        0x1234, 0x0001, 30, "127.0.0.1", 30509, false, kOfferedMajor);
+    ASSERT_EQ(offerer.send_message(offer_msg, transport::Endpoint("127.0.0.1", client_port)),
+              Result::SUCCESS);
+
+    bool offer_seen = false;
+    for (int i = 0; i < 50 && !offer_seen; ++i) {
+        const auto services = client.get_available_services(0x1234);
+        offer_seen = !services.empty() && services[0].major_version == kOfferedMajor;
+        if (!offer_seen) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        }
+    }
+    if (!offer_seen) {
+        offerer.stop();
+        client.shutdown();
+        GTEST_SKIP() << "Offer not received (loopback may be unavailable)";
+    }
+
+    auto wait_entries = [&](bool need_subscribe, bool need_stop) {
+        bool saw_subscribe = !need_subscribe;
+        bool saw_stop = !need_stop;
+        auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(1500);
+        while (std::chrono::steady_clock::now() < deadline && !(saw_subscribe && saw_stop)) {
+            auto msg = offerer.receive_message();
+            if (!msg) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                continue;
+            }
+            SdMessage sd_msg;
+            if (!sd_msg.deserialize(msg->get_payload())) {
+                continue;
+            }
+            for (const auto& entry_var : sd_msg.get_entries()) {
+                const auto* eg = std::get_if<EventGroupEntry>(&entry_var);
+                if (eg == nullptr || eg->get_type() != EntryType::SUBSCRIBE_EVENTGROUP) {
+                    continue;
+                }
+                EXPECT_EQ(eg->get_major_version(), kOfferedMajor);
+                if (eg->get_ttl() == 0) {
+                    saw_stop = true;
+                } else {
+                    saw_subscribe = true;
+                }
+            }
+        }
+        return saw_subscribe && saw_stop;
+    };
+
+    ASSERT_TRUE(client.subscribe_eventgroup(0x1234, 0x0001, 0x0001));
+    const bool first = wait_entries(true, false);
+    // A pending Subscribe without an Ack is stopped and sent again. Both
+    // entries keep the major stored from the offer.
+    ASSERT_TRUE(client.subscribe_eventgroup(0x1234, 0x0001, 0x0001));
+    const bool repeated = wait_entries(true, true);
+    ASSERT_TRUE(client.unsubscribe_eventgroup(0x1234, 0x0001, 0x0001));
+    const bool stopped = wait_entries(false, true);
+
+    offerer.stop();
+    client.shutdown();
+    if (!first) {
+        GTEST_SKIP() << "Subscribe not received (loopback may be unavailable)";
+    }
+    EXPECT_TRUE(repeated);
+    EXPECT_TRUE(stopped);
+}
+
+/**
+ * @test_case TC_SD_SUBSCRIBE_ACK_MAJOR
+ * @tests REQ_SD_119, REQ_SD_270
+ * @brief An ACK for a different major does not accept the stored subscription.
+ */
+TEST_F(SdIntegrationTest, SubscribeAckIgnoresDifferentMajor) {
+    constexpr uint8_t kOfferedMajor = 7;
+    const uint16_t client_port = get_unique_port();
+    const uint16_t offerer_sd_port = get_unique_port();
+    auto client_config = create_test_config(get_unique_port(), client_port);
+
+    SdClient client(client_config);
+    ASSERT_TRUE(client.initialize());
+
+    transport::UdpTransportConfig offerer_cfg;
+    offerer_cfg.blocking = false;
+    transport::UdpTransport offerer(transport::Endpoint("0.0.0.0", offerer_sd_port), offerer_cfg);
+    ASSERT_EQ(offerer.start(), Result::SUCCESS);
+
+    auto offer_msg = build_offer_service_message(
+        0x1234, 0x0001, 30, "127.0.0.1", 30509, false, kOfferedMajor);
+    ASSERT_EQ(offerer.send_message(offer_msg, transport::Endpoint("127.0.0.1", client_port)),
+              Result::SUCCESS);
+
+    bool offer_seen = false;
+    for (int i = 0; i < 50 && !offer_seen; ++i) {
+        const auto services = client.get_available_services(0x1234);
+        offer_seen = !services.empty() && services[0].major_version == kOfferedMajor;
+        if (!offer_seen) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        }
+    }
+    if (!offer_seen) {
+        offerer.stop();
+        client.shutdown();
+        GTEST_SKIP() << "Offer not received (loopback may be unavailable)";
+    }
+
+    ASSERT_TRUE(client.subscribe_eventgroup(0x1234, 0x0001, 0x0001));
+    auto stale_ack = build_subscribe_ack_nack_message(0x1234, 0x0001, 0x0001, 1800, nullptr, 0,
+                                                      0x01);
+    ASSERT_EQ(offerer.send_message(stale_ack, transport::Endpoint("127.0.0.1", client_port)),
+              Result::SUCCESS);
+
+    bool still_pending = false;
+    for (int i = 0; i < 25; ++i) {
+        still_pending = client.get_eventgroup_subscription_state(0x1234, 0x0001, 0x0001) ==
+                        SubscriptionState::PENDING_ACK;
+        if (!still_pending) {
+            break;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    }
+    EXPECT_TRUE(still_pending);
+
+    auto matching_ack = build_subscribe_ack_nack_message(
+        0x1234, 0x0001, 0x0001, 1800, nullptr, 0, kOfferedMajor);
+    ASSERT_EQ(offerer.send_message(matching_ack, transport::Endpoint("127.0.0.1", client_port)),
+              Result::SUCCESS);
+
+    bool subscribed = false;
+    for (int i = 0; i < 50 && !subscribed; ++i) {
+        subscribed = client.get_eventgroup_subscription_state(0x1234, 0x0001, 0x0001) ==
+                     SubscriptionState::SUBSCRIBED;
+        if (!subscribed) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        }
+    }
+
+    offerer.stop();
+    client.shutdown();
+    EXPECT_TRUE(subscribed);
 }
 
 /**

@@ -127,6 +127,9 @@ public:
     /**
      * @brief Subscribe to event group
      *
+     * The eventgroup major version is the major version of the cached offer
+     * for this service instance. The three-argument signature is unchanged.
+     *
      * @param service_id Service ID
      * @param instance_id Service instance ID
      * @param eventgroup_id Event group ID
