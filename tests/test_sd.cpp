@@ -3031,6 +3031,11 @@ TEST_F(SdIntegrationTest, SubscribeEventEndpointOverload) {
         return matched;
     };
 
+    EXPECT_FALSE(client.subscribe_eventgroup(
+        0x1234, 0x0001, 0x0003, transport::Endpoint("2001:db8::1", 41234)));
+    EXPECT_EQ(client.get_eventgroup_subscription_state(0x1234, 0x0001, 0x0003),
+              SubscriptionState::REQUESTED);
+
     ASSERT_TRUE(client.subscribe_eventgroup(0x1234, 0x0001, 0x0001));
     const bool sd_port = wait_option("127.0.0.1", client_port);
     ASSERT_TRUE(client.subscribe_eventgroup(0x1234, 0x0001, 0x0002, event_endpoint));
@@ -3039,9 +3044,6 @@ TEST_F(SdIntegrationTest, SubscribeEventEndpointOverload) {
 
     offerer.stop();
     client.shutdown();
-    if (!sd_port || !event_port) {
-        GTEST_SKIP() << "Subscribe not received (loopback may be unavailable)";
-    }
     EXPECT_TRUE(sd_port);
     EXPECT_TRUE(event_port);
 }
@@ -3119,11 +3121,7 @@ TEST_F(SdIntegrationTest, SubscribeReplayKeepsEventEndpoint) {
 
     ASSERT_TRUE(client.subscribe_eventgroup(0x1234, 0x0001, 0x0001, event_endpoint));
     const bool first = wait_event_port();
-    if (!first) {
-        offerer.stop();
-        client.shutdown();
-        GTEST_SKIP() << "Subscribe not received (loopback may be unavailable)";
-    }
+    ASSERT_TRUE(first);
 
     ASSERT_EQ(offerer.send_message(offer_msg, transport::Endpoint("127.0.0.1", client_port)),
               Result::SUCCESS);

@@ -270,6 +270,10 @@ public:
         if (!running_) {
             return false;
         }
+        // The option is IPv4. An unencodable address would otherwise be sent as 0.0.0.0.
+        if (!event_endpoint.is_ipv4()) {
+            return false;
+        }
 
         transport::Endpoint sd_unicast;
         if (!lookup_sd_unicast(service_id, instance_id, sd_unicast)) {
