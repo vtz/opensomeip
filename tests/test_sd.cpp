@@ -5318,9 +5318,9 @@ TEST_F(SdIntegrationTest, SharedSessionStateIsOneSequence) {
     peer.stop();
     server.shutdown();
     client.shutdown();
-    if (!got_unicast) {
-        GTEST_SKIP() << "Unicast offer not received (loopback may be unavailable)";
-    }
+    // Offer, Find, and Subscribe already arrived, so loopback is up. A missing
+    // unicast offer is a server regression, not an environment skip.
+    ASSERT_TRUE(got_unicast) << "Unicast offer not received";
     EXPECT_EQ(unicast_offer.get_session_id(), 0x0002);
     EXPECT_TRUE(unicast_offer.get_reboot_flag());
 }
