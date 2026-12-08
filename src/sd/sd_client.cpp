@@ -206,28 +206,20 @@ public:
             };
         }
 
-        ServiceEntry find_entry(EntryType::FIND_SERVICE);
-        find_entry.set_service_id(service_id);
-        find_entry.set_instance_id(0xFFFF);
-        find_entry.set_major_version(0xFF);
-        find_entry.set_ttl(3);
-
-        SdMessage sd_message;
-        sd_message.add_entry(std::move(find_entry));
-
         // Stamp at dispatch. A Find queued for the initial wait must not take
         // a session id that a co-located sender can pass before the Find goes out.
+        // Queue the service id only. SdMessage does not fit in the static pimpl.
         if (std::chrono::steady_clock::now() < initial_wait_until_) {
             platform::ScopedLock const lock(pending_finds_mutex_);
             if (pending_find_messages_.size() >= pending_find_messages_.max_size()) {
                 pending_finds_.erase(request_id);
                 return false;
             }
-            pending_find_messages_.push_back(std::move(sd_message));
+            pending_find_messages_.push_back(service_id);
             return true;
         }
 
-        if (!transmit_multicast(std::move(sd_message))) {
+        if (!transmit_find(service_id)) {
             platform::ScopedLock const lock(pending_finds_mutex_);
             pending_finds_.erase(request_id);
             return false;
@@ -1257,7 +1249,7 @@ private:
 
     platform::UnorderedMap<uint64_t, transport::Endpoint, 32> sd_unicast_endpoints_;
     platform::UnorderedMap<platform::String<>, RebootChannel, 32> reboot_channels_;
-    platform::Vector<SdMessage> pending_find_messages_;
+    platform::Vector<uint16_t> pending_find_messages_;
     std::chrono::steady_clock::time_point initial_wait_until_;
 
     uint16_t stamp_multicast_tx(SdMessage& message) {
@@ -1299,6 +1291,19 @@ private:
         return true;
     }
 
+    bool transmit_find(uint16_t service_id) {
+        ServiceEntry find_entry(EntryType::FIND_SERVICE);
+        find_entry.set_service_id(service_id);
+        find_entry.set_instance_id(0xFFFF);
+        find_entry.set_major_version(0xFF);
+        find_entry.set_ttl(3);
+        SdMessage sd_message;
+        if (!sd_message.add_entry(std::move(find_entry))) {
+            return false;
+        }
+        return transmit_multicast(std::move(sd_message));
+    }
+
     bool transmit_multicast(SdMessage sd_message) {
         const uint16_t session_id = stamp_multicast_tx(sd_message);
         auto serialized = sd_message.serialize();
@@ -1320,14 +1325,14 @@ private:
         if (std::chrono::steady_clock::now() < initial_wait_until_) {
             return;
         }
-        platform::Vector<SdMessage> to_send;
+        platform::Vector<uint16_t> to_send;
         {
             platform::ScopedLock const lock(pending_finds_mutex_);
             to_send = std::move(pending_find_messages_);
             pending_find_messages_.clear();
         }
-        for (auto& sd_message : to_send) {
-            static_cast<void>(transmit_multicast(std::move(sd_message)));
+        for (const uint16_t service_id : to_send) {
+            static_cast<void>(transmit_find(service_id));
         }
     }
 
