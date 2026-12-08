@@ -124,6 +124,7 @@ nav:
     - Events: api/events.md
     - E2E Protection: api/e2e.md
     - Serialization: api/serialization.md
+    - C API: api/capi.md
   - Examples:
     - Overview: examples/index.md
   - Testing:
