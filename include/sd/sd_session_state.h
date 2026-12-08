@@ -35,6 +35,13 @@ namespace someip::sd {
  * sequences from that source treats the second as a reboot. This object must
  * outlive every role that borrows it. A role constructed without one keeps
  * private counters and starts at session 1.
+ *
+ * commit_multicast and commit_unicast hold the mutex from the session id
+ * through the publisher. The publisher serializes the datagram and submits it
+ * to the transport, and it must not call back into this object. A later id
+ * therefore cannot be sent before an earlier one on the same sequence.
+ * Application callbacks run only after commit returns. stamp_multicast and
+ * stamp_unicast only allocate an id; they do not order a later send.
  */
 class SdSessionState {
 public:
@@ -49,8 +56,22 @@ public:
     /// Next multicast session id. Same wrap and reboot rules as SdSessionIdCounter.
     uint16_t stamp_multicast(SdMessage& message) {
         platform::ScopedLock const lock(mutex_);
-        apply_sd_tx_flags(message, multicast_);
-        return multicast_.next();
+        return stamp_multicast_locked(message);
+    }
+
+    /**
+     * @brief Allocate the next multicast id and run @p publish before releasing it.
+     * @return The session id when @p publish returns true, otherwise 0.
+     *         A failed publish still consumes the id.
+     */
+    template <typename Publish>
+    uint16_t commit_multicast(SdMessage& message, Publish&& publish) {
+        platform::ScopedLock const lock(mutex_);
+        const uint16_t session_id = stamp_multicast_locked(message);
+        if (!publish(session_id)) {
+            return 0;
+        }
+        return session_id;
     }
 
     /**
@@ -59,6 +80,31 @@ public:
      */
     uint16_t stamp_unicast(SdMessage& message, const platform::String<>& peer) {
         platform::ScopedLock const lock(mutex_);
+        return stamp_unicast_locked(message, peer);
+    }
+
+    /**
+     * @brief Allocate the next unicast id for @p peer and run @p publish before releasing it.
+     * @return 0 when the per-peer table is full or @p publish returns false.
+     *         A failed publish still consumes the id.
+     */
+    template <typename Publish>
+    uint16_t commit_unicast(SdMessage& message, const platform::String<>& peer, Publish&& publish) {
+        platform::ScopedLock const lock(mutex_);
+        const uint16_t session_id = stamp_unicast_locked(message, peer);
+        if (session_id == 0 || !publish(session_id)) {
+            return 0;
+        }
+        return session_id;
+    }
+
+private:
+    uint16_t stamp_multicast_locked(SdMessage& message) {
+        apply_sd_tx_flags(message, multicast_);
+        return multicast_.next();
+    }
+
+    uint16_t stamp_unicast_locked(SdMessage& message, const platform::String<>& peer) {
         if (unicast_.size() >= unicast_.max_size() &&
             unicast_.find(peer) == unicast_.end()) {
             return 0;
@@ -68,7 +114,6 @@ public:
         return counter.next();
     }
 
-private:
     mutable platform::Mutex mutex_;
     SdSessionIdCounter multicast_;
     platform::UnorderedMap<platform::String<>, SdSessionIdCounter, 16> unicast_;

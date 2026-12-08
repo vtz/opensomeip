@@ -381,26 +381,9 @@ public:
         endpoint_option.set_protocol(0x11);  // UDP
         sd_message.add_option(std::move(endpoint_option));
 
-        const uint16_t session_id = stamp_unicast_tx(sd_message, sd_unicast.get_address());
+        const uint16_t session_id =
+            commit_unicast_send(sd_message, sd_unicast.get_address(), sd_unicast);
         if (session_id == 0) {
-            restore_or_erase_subscription(key, have_prior, prior);
-            return false;
-        }
-
-        auto serialized = sd_message.serialize();
-        if (serialized.empty()) {
-            restore_or_erase_subscription(key, have_prior, prior);
-            return false;
-        }
-
-        Message someip_message(MessageId(0xFFFF, SOMEIP_SD_METHOD_ID),
-                                     RequestId(SOMEIP_SD_CLIENT_ID, session_id),
-                                     MessageType::NOTIFICATION,
-                                     ReturnCode::E_OK);
-        someip_message.set_interface_version(SOMEIP_SD_INTERFACE_VERSION);
-        someip_message.set_payload(std::move(serialized));
-
-        if (transport_.send_message(someip_message, sd_unicast) != Result::SUCCESS) {
             restore_or_erase_subscription(key, have_prior, prior);
             return false;
         }
@@ -458,24 +441,9 @@ public:
         SdMessage sd_message;
         sd_message.add_entry(std::move(unsubscribe_entry));
 
-        const uint16_t session_id = stamp_unicast_tx(sd_message, sd_unicast.get_address());
-        if (session_id == 0) {
-            return false;
-        }
-
-        auto serialized = sd_message.serialize();
-        if (serialized.empty()) {
-            return false;
-        }
-
-        Message someip_message(MessageId(0xFFFF, SOMEIP_SD_METHOD_ID),
-                                     RequestId(SOMEIP_SD_CLIENT_ID, session_id),
-                                     MessageType::NOTIFICATION,
-                                     ReturnCode::E_OK);
-        someip_message.set_interface_version(SOMEIP_SD_INTERFACE_VERSION);
-        someip_message.set_payload(std::move(serialized));
-
-        const bool sent = transport_.send_message(someip_message, sd_unicast) == Result::SUCCESS;
+        const uint16_t session_id =
+            commit_unicast_send(sd_message, sd_unicast.get_address(), sd_unicast);
+        const bool sent = session_id != 0;
 
         if (sent) {
             platform::String<> group;
@@ -1252,6 +1220,47 @@ private:
     platform::Vector<uint16_t> pending_find_messages_;
     std::chrono::steady_clock::time_point initial_wait_until_;
 
+    bool submit_sd(SdMessage& sd_message, uint16_t session_id,
+                   const transport::Endpoint& destination) {
+        if (session_id == 0) {
+            return false;
+        }
+        auto serialized = sd_message.serialize();
+        if (serialized.empty()) {
+            return false;
+        }
+        Message someip_message(MessageId(0xFFFF, SOMEIP_SD_METHOD_ID),
+                               RequestId(SOMEIP_SD_CLIENT_ID, session_id),
+                               MessageType::NOTIFICATION,
+                               ReturnCode::E_OK);
+        someip_message.set_interface_version(SOMEIP_SD_INTERFACE_VERSION);
+        someip_message.set_payload(std::move(serialized));
+        return transport_.send_message(someip_message, destination) == Result::SUCCESS;
+    }
+
+    uint16_t commit_multicast_send(SdMessage& sd_message, const transport::Endpoint& destination) {
+        auto publish = [&](uint16_t session_id) {
+            return submit_sd(sd_message, session_id, destination);
+        };
+        if (sessions_ != nullptr) {
+            return sessions_->commit_multicast(sd_message, publish);
+        }
+        const uint16_t session_id = stamp_multicast_tx(sd_message);
+        return publish(session_id) ? session_id : 0;
+    }
+
+    uint16_t commit_unicast_send(SdMessage& sd_message, const platform::String<>& peer,
+                                 const transport::Endpoint& destination) {
+        auto publish = [&](uint16_t session_id) {
+            return submit_sd(sd_message, session_id, destination);
+        };
+        if (sessions_ != nullptr) {
+            return sessions_->commit_unicast(sd_message, peer, publish);
+        }
+        const uint16_t session_id = stamp_unicast_tx(sd_message, peer);
+        return publish(session_id) ? session_id : 0;
+    }
+
     uint16_t stamp_multicast_tx(SdMessage& message) {
         if (sessions_ != nullptr) {
             return sessions_->stamp_multicast(message);
@@ -1305,20 +1314,9 @@ private:
     }
 
     bool transmit_multicast(SdMessage sd_message) {
-        const uint16_t session_id = stamp_multicast_tx(sd_message);
-        auto serialized = sd_message.serialize();
-        if (serialized.empty() || session_id == 0) {
-            return false;
-        }
-        Message someip_message(MessageId(0xFFFF, SOMEIP_SD_METHOD_ID),
-                               RequestId(SOMEIP_SD_CLIENT_ID, session_id),
-                               MessageType::NOTIFICATION,
-                               ReturnCode::E_OK);
-        someip_message.set_interface_version(SOMEIP_SD_INTERFACE_VERSION);
-        someip_message.set_payload(std::move(serialized));
         const transport::Endpoint multicast_endpoint(config_.multicast_address,
                                                      config_.multicast_port);
-        return transport_.send_message(someip_message, multicast_endpoint) == Result::SUCCESS;
+        return commit_multicast_send(sd_message, multicast_endpoint) != 0;
     }
 
     void flush_pending_finds() {

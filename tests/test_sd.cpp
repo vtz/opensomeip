@@ -2084,6 +2084,51 @@ TEST_F(SdTest, SharedSessionStateSequencesAndWraps) {
 }
 
 /**
+ * @test_case TC_SD_SESSION_SHARED_ORDER
+ * @tests REQ_SD_070, REQ_SD_071
+ * @brief commit holds one sequence until the datagram is submitted.
+ */
+TEST_F(SdTest, SharedCommitKeepsTransmitOrder) {
+    SdSessionState shared;
+    std::atomic<int> phase{0};
+    uint16_t first_id = 0;
+    uint16_t second_id = 0;
+
+    std::thread held([&] {
+        SdMessage message;
+        first_id = shared.commit_multicast(message, [&](uint16_t) {
+            phase.store(1);
+            while (phase.load() == 1) {
+                std::this_thread::yield();
+            }
+            return true;
+        });
+    });
+
+    while (phase.load() == 0) {
+        std::this_thread::yield();
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    EXPECT_EQ(phase.load(), 1);
+
+    std::thread waiting([&] {
+        SdMessage message;
+        second_id = shared.commit_multicast(message, [&](uint16_t) {
+            EXPECT_EQ(phase.load(), 2);
+            return true;
+        });
+    });
+
+    std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    EXPECT_EQ(phase.load(), 1);
+    phase.store(2);
+    held.join();
+    waiting.join();
+    EXPECT_EQ(first_id, 0x0001);
+    EXPECT_EQ(second_id, 0x0002);
+}
+
+/**
  * @test_case TC_SD_SESSION_005
  * @tests REQ_SD_070, REQ_SD_071
  * @brief SdMessage session_id tracking field round-trips
