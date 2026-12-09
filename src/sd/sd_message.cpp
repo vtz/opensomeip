@@ -1030,8 +1030,8 @@ bool SdMessage::deserialize(const platform::ByteBuffer& data) {
             }
             offset += 3 + option_len;
         }
-        if (options_.size() > option_wire_indices_.size() && wire_index <= 0xFFFFU) {
-            option_wire_indices_.push_back(static_cast<uint16_t>(wire_index));
+        if (options_.size() > option_wire_indices_.size()) {
+            option_wire_indices_.push_back(wire_index);
         }
         if (wire_index < 0xFFFFU) {
             ++wire_index;
