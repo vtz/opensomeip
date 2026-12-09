@@ -1,6 +1,6 @@
 # ASPICE Traceability Gap Analysis Report
 
-Generated: 2026-12-09 16:12:43
+Generated: 2026-12-09 19:49:43
 
 ## Summary
 
@@ -48,7 +48,7 @@ an ID starting with `REQ_CAPI_` or `REQ_PAL_`; an ID ending with `_ATOM`; or one
 
 | Test Type | Count |
 |-----------|-------|
-| Unit Tests | 659 |
+| Unit Tests | 660 |
 | Integration Tests | 22 |
 | System Tests | 6 |
 

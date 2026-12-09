@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-09T16:12:43.849459",
+  "generated": "2026-12-09T19:49:43.436710",
   "requirements": {
     "REQ_MY_001": {
       "id": "REQ_MY_001",
@@ -9313,7 +9313,8 @@
       ],
       "tested_by": [
         "TC_test_sd_SetUp",
-        "TC_SD_SPEC_299_STOP"
+        "TC_SD_SPEC_299_STOP",
+        "TC_SD_STOP_OFFER_ENDPOINT"
       ]
     },
     "REQ_SD_270": {
@@ -9372,7 +9373,7 @@
       "implemented_by": [
         "CODE_sd_server_sd_265",
         "CODE_sd_server_sd_283",
-        "CODE_sd_server_sd_839"
+        "CODE_sd_server_sd_854"
       ],
       "tested_by": [
         "TC_test_sd_SetUp",
@@ -9423,7 +9424,7 @@
         "feat_req_someipsd_72"
       ],
       "implemented_by": [
-        "CODE_sd_server_sd_908"
+        "CODE_sd_server_sd_923"
       ],
       "tested_by": [
         "TC_test_sd_SetUp"
@@ -9475,7 +9476,7 @@
         "feat_req_someipsd_109"
       ],
       "implemented_by": [
-        "CODE_sd_server_sd_908"
+        "CODE_sd_server_sd_923"
       ],
       "tested_by": [
         "TC_test_sd_SetUp"
@@ -9493,7 +9494,7 @@
         "feat_req_someipsd_811"
       ],
       "implemented_by": [
-        "CODE_sd_server_sd_607"
+        "CODE_sd_server_sd_622"
       ],
       "tested_by": [
         "TC_test_sd_SetUp",
@@ -9532,7 +9533,7 @@
         "feat_req_someipsd_758"
       ],
       "implemented_by": [
-        "CODE_sd_server_sd_607"
+        "CODE_sd_server_sd_622"
       ],
       "tested_by": [
         "TC_test_sd_SetUp"
@@ -9568,7 +9569,7 @@
         "feat_req_someipsd_829"
       ],
       "implemented_by": [
-        "CODE_sd_server_sd_650"
+        "CODE_sd_server_sd_665"
       ],
       "tested_by": [
         "TC_test_sd_SetUp"
@@ -9658,8 +9659,8 @@
       "implemented_by": [
         "CODE_sd_client_sd_257",
         "CODE_sd_client_sd_394",
-        "CODE_sd_server_sd_607",
-        "CODE_sd_server_sd_650"
+        "CODE_sd_server_sd_622",
+        "CODE_sd_server_sd_665"
       ],
       "tested_by": [
         "TC_test_sd_SetUp",
@@ -9677,7 +9678,7 @@
         "feat_req_someipsd_848"
       ],
       "implemented_by": [
-        "CODE_sd_server_sd_699"
+        "CODE_sd_server_sd_714"
       ],
       "tested_by": [
         "TC_SD_848",
@@ -9695,9 +9696,9 @@
         "CODE_sd_client_sd_635",
         "CODE_sd_client_sd_969",
         "CODE_sd_client_sd_1041",
-        "CODE_sd_server_sd_650",
-        "CODE_sd_server_sd_699",
-        "CODE_sd_server_sd_839",
+        "CODE_sd_server_sd_665",
+        "CODE_sd_server_sd_714",
+        "CODE_sd_server_sd_854",
         "CODE_sd_message_sd_485"
       ],
       "tested_by": [
@@ -9745,7 +9746,7 @@
         "feat_req_someipsd_834"
       ],
       "implemented_by": [
-        "CODE_sd_server_sd_650"
+        "CODE_sd_server_sd_665"
       ],
       "tested_by": [
         "TC_test_sd_SetUp"
@@ -9783,7 +9784,7 @@
         "feat_req_someipsd_1168"
       ],
       "implemented_by": [
-        "CODE_sd_server_sd_682"
+        "CODE_sd_server_sd_697"
       ],
       "tested_by": [
         "TC_test_sd_SetUp"
@@ -9809,7 +9810,7 @@
         "CODE_sd_client_sd_936",
         "CODE_sd_client_sd_969",
         "CODE_sd_message_sd_667",
-        "CODE_sd_server_sd_839"
+        "CODE_sd_server_sd_854"
       ],
       "tested_by": [
         "TC_test_sd_SetUp",
@@ -9849,7 +9850,7 @@
       ],
       "implemented_by": [
         "CODE_sd_client_sd_1443",
-        "CODE_sd_server_sd_682"
+        "CODE_sd_server_sd_697"
       ],
       "tested_by": [
         "TC_test_sd_SetUp"
@@ -9870,7 +9871,7 @@
       ],
       "implemented_by": [
         "CODE_sd_client_sd_1443",
-        "CODE_sd_server_sd_682"
+        "CODE_sd_server_sd_697"
       ],
       "tested_by": [
         "TC_test_sd_SetUp"
@@ -9894,8 +9895,8 @@
         "CODE_sd_client_sd_1443",
         "CODE_sd_message_sd_903",
         "CODE_sd_message_sd_936",
-        "CODE_sd_server_sd_650",
-        "CODE_sd_server_sd_682",
+        "CODE_sd_server_sd_665",
+        "CODE_sd_server_sd_697",
         "CODE_sd_message_sd_436",
         "CODE_sd_message_sd_449",
         "CODE_sd_message_sd_485"
@@ -9925,7 +9926,7 @@
       ],
       "implemented_by": [
         "CODE_sd_client_sd_1443",
-        "CODE_sd_server_sd_682"
+        "CODE_sd_server_sd_697"
       ],
       "tested_by": [
         "TC_test_sd_SetUp"
@@ -9940,7 +9941,7 @@
         "feat_req_someipsd_1188"
       ],
       "implemented_by": [
-        "CODE_sd_server_sd_682"
+        "CODE_sd_server_sd_697"
       ],
       "tested_by": [
         "TC_test_sd_SetUp"
@@ -9976,7 +9977,7 @@
         "feat_req_someipsd_843"
       ],
       "implemented_by": [
-        "CODE_sd_server_sd_699"
+        "CODE_sd_server_sd_714"
       ],
       "tested_by": [
         "TC_test_sd_SetUp"
@@ -10011,7 +10012,7 @@
         "feat_req_someipsd_851"
       ],
       "implemented_by": [
-        "CODE_sd_server_sd_699"
+        "CODE_sd_server_sd_714"
       ],
       "tested_by": [
         "TC_test_sd_SetUp"
@@ -10029,7 +10030,7 @@
         "feat_req_someipsd_856"
       ],
       "implemented_by": [
-        "CODE_sd_server_sd_699"
+        "CODE_sd_server_sd_714"
       ],
       "tested_by": [
         "TC_test_sd_SetUp"
@@ -10046,7 +10047,7 @@
         "feat_req_someipsd_864"
       ],
       "implemented_by": [
-        "CODE_sd_server_sd_699"
+        "CODE_sd_server_sd_714"
       ],
       "tested_by": [
         "TC_test_sd_SetUp"
@@ -10062,7 +10063,7 @@
         "feat_req_someipsd_798"
       ],
       "implemented_by": [
-        "CODE_sd_server_sd_699"
+        "CODE_sd_server_sd_714"
       ],
       "tested_by": [
         "TC_test_sd_SetUp"
@@ -10077,7 +10078,7 @@
         "feat_req_someipsd_791"
       ],
       "implemented_by": [
-        "CODE_sd_server_sd_699"
+        "CODE_sd_server_sd_714"
       ],
       "tested_by": [
         "TC_test_sd_SetUp"
@@ -10094,7 +10095,7 @@
         "feat_req_someipsd_1137"
       ],
       "implemented_by": [
-        "CODE_sd_server_sd_699"
+        "CODE_sd_server_sd_714"
       ],
       "tested_by": [
         "TC_test_sd_SetUp"
@@ -13294,9 +13295,9 @@
       ],
       "satisfies": []
     },
-    "CODE_sd_server_sd_607": {
-      "id": "CODE_sd_server_sd_607",
-      "location": "src/sd/sd_server.cpp:607",
+    "CODE_sd_server_sd_622": {
+      "id": "CODE_sd_server_sd_622",
+      "location": "src/sd/sd_server.cpp:622",
       "implements": [
         "REQ_SD_290",
         "REQ_SD_292",
@@ -13306,9 +13307,9 @@
         "feat_req_someipsd_818"
       ]
     },
-    "CODE_sd_server_sd_650": {
-      "id": "CODE_sd_server_sd_650",
-      "location": "src/sd/sd_server.cpp:650",
+    "CODE_sd_server_sd_665": {
+      "id": "CODE_sd_server_sd_665",
+      "location": "src/sd/sd_server.cpp:665",
       "implements": [
         "REQ_SD_300",
         "REQ_SD_312",
@@ -13321,9 +13322,9 @@
         "feat_req_someipsd_1151"
       ]
     },
-    "CODE_sd_server_sd_682": {
-      "id": "CODE_sd_server_sd_682",
-      "location": "src/sd/sd_server.cpp:682",
+    "CODE_sd_server_sd_697": {
+      "id": "CODE_sd_server_sd_697",
+      "location": "src/sd/sd_server.cpp:697",
       "implements": [
         "REQ_SD_330",
         "REQ_SD_341",
@@ -13334,9 +13335,9 @@
       ],
       "satisfies": []
     },
-    "CODE_sd_server_sd_699": {
-      "id": "CODE_sd_server_sd_699",
-      "location": "src/sd/sd_server.cpp:699",
+    "CODE_sd_server_sd_714": {
+      "id": "CODE_sd_server_sd_714",
+      "location": "src/sd/sd_server.cpp:714",
       "implements": [
         "REQ_SD_347",
         "REQ_SD_349",
@@ -13353,9 +13354,9 @@
         "feat_req_someipsd_1084"
       ]
     },
-    "CODE_sd_server_sd_839": {
-      "id": "CODE_sd_server_sd_839",
-      "location": "src/sd/sd_server.cpp:839",
+    "CODE_sd_server_sd_854": {
+      "id": "CODE_sd_server_sd_854",
+      "location": "src/sd/sd_server.cpp:854",
       "implements": [
         "REQ_SD_272",
         "REQ_SD_1084",
@@ -13367,9 +13368,9 @@
         "feat_req_someipsd_1194"
       ]
     },
-    "CODE_sd_server_sd_908": {
-      "id": "CODE_sd_server_sd_908",
-      "location": "src/sd/sd_server.cpp:908",
+    "CODE_sd_server_sd_923": {
+      "id": "CODE_sd_server_sd_923",
+      "location": "src/sd/sd_server.cpp:923",
       "implements": [
         "REQ_SD_280",
         "REQ_SD_283"
@@ -16757,9 +16758,9 @@
         "feat_req_someip_813"
       ]
     },
-    "CODE_test_sd_4495": {
-      "id": "CODE_test_sd_4495",
-      "location": "tests/test_sd.cpp:4495",
+    "CODE_test_sd_4588": {
+      "id": "CODE_test_sd_4588",
+      "location": "tests/test_sd.cpp:4588",
       "implements": [],
       "satisfies": [
         "feat_req_someipsd_1114"
@@ -20533,10 +20534,18 @@
         "REQ_SD_261"
       ]
     },
+    "TC_SD_STOP_OFFER_ENDPOINT": {
+      "id": "TC_SD_STOP_OFFER_ENDPOINT",
+      "name": "TEST_F (tests/test_sd.cpp:3405)",
+      "location": "tests/test_sd.cpp:3405",
+      "tests": [
+        "REQ_SD_261"
+      ]
+    },
     "TC_SD_SPEC_818_RX": {
       "id": "TC_SD_SPEC_818_RX",
-      "name": "TEST_F (tests/test_sd.cpp:3388)",
-      "location": "tests/test_sd.cpp:3388",
+      "name": "TEST_F (tests/test_sd.cpp:3481)",
+      "location": "tests/test_sd.cpp:3481",
       "tests": [
         "REQ_SD_818",
         "feat_req_someipsd_818"
@@ -20544,8 +20553,8 @@
     },
     "TC_SD_848": {
       "id": "TC_SD_848",
-      "name": "TEST_F (tests/test_sd.cpp:3444)",
-      "location": "tests/test_sd.cpp:3444",
+      "name": "TEST_F (tests/test_sd.cpp:3537)",
+      "location": "tests/test_sd.cpp:3537",
       "tests": [
         "REQ_SD_848",
         "feat_req_someipsd_848"
@@ -20553,16 +20562,16 @@
     },
     "TC_SD_848_DUP": {
       "id": "TC_SD_848_DUP",
-      "name": "TEST_F (tests/test_sd.cpp:3493)",
-      "location": "tests/test_sd.cpp:3493",
+      "name": "TEST_F (tests/test_sd.cpp:3586)",
+      "location": "tests/test_sd.cpp:3586",
       "tests": [
         "REQ_SD_848"
       ]
     },
     "TC_SD_1084": {
       "id": "TC_SD_1084",
-      "name": "TEST_F (tests/test_sd.cpp:3539)",
-      "location": "tests/test_sd.cpp:3539",
+      "name": "TEST_F (tests/test_sd.cpp:3632)",
+      "location": "tests/test_sd.cpp:3632",
       "tests": [
         "REQ_SD_1084",
         "feat_req_someipsd_1084"
@@ -20570,8 +20579,8 @@
     },
     "TC_SD_1194_FLAG": {
       "id": "TC_SD_1194_FLAG",
-      "name": "TEST_F (tests/test_sd.cpp:3590)",
-      "location": "tests/test_sd.cpp:3590",
+      "name": "TEST_F (tests/test_sd.cpp:3683)",
+      "location": "tests/test_sd.cpp:3683",
       "tests": [
         "REQ_SD_331",
         "feat_req_someipsd_1187",
@@ -20580,8 +20589,8 @@
     },
     "TC_SD_1194_CLIENT": {
       "id": "TC_SD_1194_CLIENT",
-      "name": "TEST_F (tests/test_sd.cpp:3683)",
-      "location": "tests/test_sd.cpp:3683",
+      "name": "TEST_F (tests/test_sd.cpp:3776)",
+      "location": "tests/test_sd.cpp:3776",
       "tests": [
         "REQ_SD_331",
         "feat_req_someipsd_1191",
@@ -20592,8 +20601,8 @@
     },
     "TC_SD_1194_CAPABLE": {
       "id": "TC_SD_1194_CAPABLE",
-      "name": "TEST_F (tests/test_sd.cpp:3770)",
-      "location": "tests/test_sd.cpp:3770",
+      "name": "TEST_F (tests/test_sd.cpp:3863)",
+      "location": "tests/test_sd.cpp:3863",
       "tests": [
         "REQ_SD_331",
         "feat_req_someipsd_1192",
@@ -20602,8 +20611,8 @@
     },
     "TC_SD_1194_FIELD": {
       "id": "TC_SD_1194_FIELD",
-      "name": "TEST_F (tests/test_sd.cpp:3873)",
-      "location": "tests/test_sd.cpp:3873",
+      "name": "TEST_F (tests/test_sd.cpp:3966)",
+      "location": "tests/test_sd.cpp:3966",
       "tests": [
         "REQ_SD_331",
         "REQ_MSG_125",
@@ -20613,8 +20622,8 @@
     },
     "TC_SD_024_WIRE": {
       "id": "TC_SD_024_WIRE",
-      "name": "TEST_F (tests/test_sd.cpp:4005)",
-      "location": "tests/test_sd.cpp:4005",
+      "name": "TEST_F (tests/test_sd.cpp:4098)",
+      "location": "tests/test_sd.cpp:4098",
       "tests": [
         "REQ_SD_122",
         "REQ_SD_236",
@@ -20625,24 +20634,24 @@
     },
     "TC_SD_024_BADLEN": {
       "id": "TC_SD_024_BADLEN",
-      "name": "TEST_F (tests/test_sd.cpp:4042)",
-      "location": "tests/test_sd.cpp:4042",
+      "name": "TEST_F (tests/test_sd.cpp:4135)",
+      "location": "tests/test_sd.cpp:4135",
       "tests": [
         "REQ_SD_236"
       ]
     },
     "TC_SD_024_TRUNC": {
       "id": "TC_SD_024_TRUNC",
-      "name": "TEST_F (tests/test_sd.cpp:4058)",
-      "location": "tests/test_sd.cpp:4058",
+      "name": "TEST_F (tests/test_sd.cpp:4151)",
+      "location": "tests/test_sd.cpp:4151",
       "tests": [
         "REQ_SD_236"
       ]
     },
     "TC_SD_024_PLACE": {
       "id": "TC_SD_024_PLACE",
-      "name": "TEST_F (tests/test_sd.cpp:4074)",
-      "location": "tests/test_sd.cpp:4074",
+      "name": "TEST_F (tests/test_sd.cpp:4167)",
+      "location": "tests/test_sd.cpp:4167",
       "tests": [
         "REQ_SD_343",
         "feat_req_someipsd_1151",
@@ -20652,8 +20661,8 @@
     },
     "TC_SD_024_FIND": {
       "id": "TC_SD_024_FIND",
-      "name": "TEST_F (tests/test_sd.cpp:4160)",
-      "location": "tests/test_sd.cpp:4160",
+      "name": "TEST_F (tests/test_sd.cpp:4253)",
+      "location": "tests/test_sd.cpp:4253",
       "tests": [
         "REQ_SD_1084",
         "REQ_SD_343",
@@ -20662,8 +20671,8 @@
     },
     "TC_SD_024_SUB": {
       "id": "TC_SD_024_SUB",
-      "name": "TEST_F (tests/test_sd.cpp:4222)",
-      "location": "tests/test_sd.cpp:4222",
+      "name": "TEST_F (tests/test_sd.cpp:4315)",
+      "location": "tests/test_sd.cpp:4315",
       "tests": [
         "REQ_SD_1084",
         "REQ_SD_343",
@@ -20673,8 +20682,8 @@
     },
     "TC_SD_024_REBOOT": {
       "id": "TC_SD_024_REBOOT",
-      "name": "TEST_F (tests/test_sd.cpp:4331)",
-      "location": "tests/test_sd.cpp:4331",
+      "name": "TEST_F (tests/test_sd.cpp:4424)",
+      "location": "tests/test_sd.cpp:4424",
       "tests": [
         "REQ_SD_1084",
         "REQ_SD_311",
@@ -20684,8 +20693,8 @@
     },
     "TC_SD_024_SKIP": {
       "id": "TC_SD_024_SKIP",
-      "name": "TEST_F (tests/test_sd.cpp:4443)",
-      "location": "tests/test_sd.cpp:4443",
+      "name": "TEST_F (tests/test_sd.cpp:4536)",
+      "location": "tests/test_sd.cpp:4536",
       "tests": [
         "REQ_SD_343",
         "feat_req_someipsd_1151",
@@ -20694,8 +20703,8 @@
     },
     "TC_SD_024_INDEX16": {
       "id": "TC_SD_024_INDEX16",
-      "name": "TEST_F (tests/test_sd.cpp:4495)",
-      "location": "tests/test_sd.cpp:4495",
+      "name": "TEST_F (tests/test_sd.cpp:4588)",
+      "location": "tests/test_sd.cpp:4588",
       "tests": [
         "REQ_SD_343",
         "feat_req_someipsd_1114"
@@ -20703,8 +20712,8 @@
     },
     "TC_SD_024_MCAST": {
       "id": "TC_SD_024_MCAST",
-      "name": "TEST_F (tests/test_sd.cpp:4528)",
-      "location": "tests/test_sd.cpp:4528",
+      "name": "TEST_F (tests/test_sd.cpp:4621)",
+      "location": "tests/test_sd.cpp:4621",
       "tests": [
         "REQ_SD_343",
         "REQ_SD_1084"
@@ -20712,8 +20721,8 @@
     },
     "TC_SD_024_BUNDLE": {
       "id": "TC_SD_024_BUNDLE",
-      "name": "TEST_F (tests/test_sd.cpp:4558)",
-      "location": "tests/test_sd.cpp:4558",
+      "name": "TEST_F (tests/test_sd.cpp:4651)",
+      "location": "tests/test_sd.cpp:4651",
       "tests": [
         "REQ_SD_1084",
         "REQ_SD_311",
@@ -20722,8 +20731,8 @@
     },
     "TC_SD_171_SPLIT": {
       "id": "TC_SD_171_SPLIT",
-      "name": "TEST_F (tests/test_sd.cpp:4788)",
-      "location": "tests/test_sd.cpp:4788",
+      "name": "TEST_F (tests/test_sd.cpp:4881)",
+      "location": "tests/test_sd.cpp:4881",
       "tests": [
         "REQ_SD_171",
         "REQ_SD_311",
@@ -20734,8 +20743,8 @@
     },
     "TC_SD_171_ACK": {
       "id": "TC_SD_171_ACK",
-      "name": "TEST_F (tests/test_sd.cpp:4883)",
-      "location": "tests/test_sd.cpp:4883",
+      "name": "TEST_F (tests/test_sd.cpp:4976)",
+      "location": "tests/test_sd.cpp:4976",
       "tests": [
         "REQ_SD_171",
         "REQ_SD_311",
@@ -20746,8 +20755,8 @@
     },
     "TC_SD_171_INDEX": {
       "id": "TC_SD_171_INDEX",
-      "name": "TEST_F (tests/test_sd.cpp:4972)",
-      "location": "tests/test_sd.cpp:4972",
+      "name": "TEST_F (tests/test_sd.cpp:5065)",
+      "location": "tests/test_sd.cpp:5065",
       "tests": [
         "REQ_SD_171",
         "REQ_SD_1084",
@@ -20758,8 +20767,8 @@
     },
     "TC_SD_1084_STREAM": {
       "id": "TC_SD_1084_STREAM",
-      "name": "TEST_F (tests/test_sd.cpp:5068)",
-      "location": "tests/test_sd.cpp:5068",
+      "name": "TEST_F (tests/test_sd.cpp:5161)",
+      "location": "tests/test_sd.cpp:5161",
       "tests": [
         "REQ_SD_1084",
         "REQ_SD_311",
@@ -20768,8 +20777,8 @@
     },
     "TC_SD_SESSION_SHARED_WIRE": {
       "id": "TC_SD_SESSION_SHARED_WIRE",
-      "name": "TEST_F (tests/test_sd.cpp:5219)",
-      "location": "tests/test_sd.cpp:5219",
+      "name": "TEST_F (tests/test_sd.cpp:5312)",
+      "location": "tests/test_sd.cpp:5312",
       "tests": [
         "REQ_SD_070",
         "REQ_SD_071"
@@ -20777,8 +20786,8 @@
     },
     "TC_SD_SESSION_QUEUED_FIND": {
       "id": "TC_SD_SESSION_QUEUED_FIND",
-      "name": "TEST_F (tests/test_sd.cpp:5328)",
-      "location": "tests/test_sd.cpp:5328",
+      "name": "TEST_F (tests/test_sd.cpp:5421)",
+      "location": "tests/test_sd.cpp:5421",
       "tests": [
         "REQ_SD_070",
         "REQ_SD_071"
@@ -20786,8 +20795,8 @@
     },
     "TC_SD_SESSION_PRIVATE": {
       "id": "TC_SD_SESSION_PRIVATE",
-      "name": "TEST_F (tests/test_sd.cpp:5386)",
-      "location": "tests/test_sd.cpp:5386",
+      "name": "TEST_F (tests/test_sd.cpp:5479)",
+      "location": "tests/test_sd.cpp:5479",
       "tests": [
         "REQ_SD_070",
         "REQ_SD_071"
