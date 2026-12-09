@@ -3358,7 +3358,27 @@ TEST_F(SdIntegrationTest, StopOfferUsesTtlZero) {
     ServiceInstance svc(0x1234, 0x0001, 1, 0);
     svc.ttl_seconds = 30;
     ASSERT_TRUE(server.offer_service(svc, "127.0.0.1:30509"));
-    std::this_thread::sleep_for(std::chrono::milliseconds(80));
+
+    bool saw_offer = false;
+    auto offer_deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(1500);
+    while (std::chrono::steady_clock::now() < offer_deadline && !saw_offer) {
+        SdMessage sd_msg;
+        if (!receive_sd_message(sniffer, sd_msg, std::chrono::milliseconds(200))) {
+            continue;
+        }
+        for (const auto& entry_var : sd_msg.get_entries()) {
+            const auto* se = std::get_if<ServiceEntry>(&entry_var);
+            if (se != nullptr && se->get_service_id() == 0x1234 && se->get_ttl() != 0) {
+                saw_offer = true;
+            }
+        }
+    }
+    if (!saw_offer) {
+        sniffer.stop();
+        server.shutdown();
+        GTEST_SKIP() << "Offer not received (loopback may be unavailable)";
+    }
+
     ASSERT_TRUE(server.stop_offer_service(0x1234, 0x0001));
 
     bool saw_stop = false;
@@ -3379,10 +3399,7 @@ TEST_F(SdIntegrationTest, StopOfferUsesTtlZero) {
 
     sniffer.stop();
     server.shutdown();
-    if (!saw_stop) {
-        GTEST_SKIP() << "StopOffer not received (loopback may be unavailable)";
-    }
-    EXPECT_TRUE(saw_stop);
+    ASSERT_TRUE(saw_stop) << "StopOffer missing after multicast Offer was received";
 }
 
 /**
@@ -3408,7 +3425,27 @@ TEST_F(SdIntegrationTest, StopOfferCarriesEndpointOption) {
     svc.ttl_seconds = 30;
     svc.protocol = 0x06;
     ASSERT_TRUE(server.offer_service(svc, "192.0.2.55:30555"));
-    std::this_thread::sleep_for(std::chrono::milliseconds(80));
+
+    bool saw_offer = false;
+    auto offer_deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(1500);
+    while (std::chrono::steady_clock::now() < offer_deadline && !saw_offer) {
+        SdMessage sd_msg;
+        if (!receive_sd_message(sniffer, sd_msg, std::chrono::milliseconds(200))) {
+            continue;
+        }
+        for (const auto& entry_var : sd_msg.get_entries()) {
+            const auto* se = std::get_if<ServiceEntry>(&entry_var);
+            if (se != nullptr && se->get_service_id() == 0x1234 && se->get_ttl() != 0) {
+                saw_offer = true;
+            }
+        }
+    }
+    if (!saw_offer) {
+        sniffer.stop();
+        server.shutdown();
+        GTEST_SKIP() << "Offer not received (loopback may be unavailable)";
+    }
+
     ASSERT_TRUE(server.stop_offer_service(0x1234, 0x0001));
 
     bool saw_stop = false;
@@ -3438,10 +3475,7 @@ TEST_F(SdIntegrationTest, StopOfferCarriesEndpointOption) {
 
     sniffer.stop();
     server.shutdown();
-    if (!saw_stop) {
-        GTEST_SKIP() << "StopOffer not received (loopback may be unavailable)";
-    }
-    EXPECT_TRUE(saw_stop);
+    ASSERT_TRUE(saw_stop) << "StopOffer missing after multicast Offer was received";
 }
 
 /**
