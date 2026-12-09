@@ -1,0 +1,355 @@
+/********************************************************************************
+ * Copyright (c) 2026 Vinicius Tadeu Zein
+ *
+ * See the NOTICE file(s) distributed with this work for additional
+ * information regarding copyright ownership.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Apache License Version 2.0 which is available at
+ * https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ ********************************************************************************/
+
+#include "sd/sd_shared_socket.h"
+
+#include "platform/containers.h"
+#include "platform/thread.h"
+#include "transport/endpoint.h"
+#include "transport/multicast_transport.h"
+#include "transport/transport.h"
+#include "transport/udp_transport.h"
+
+namespace someip::sd {
+
+namespace {
+
+transport::UdpTransportConfig make_shared_socket_config(const SdConfig& config) {
+    transport::UdpTransportConfig cfg;
+    // Same socket options the individual SD roles use when they own the UDP
+    // socket. Sharing itself is one bind; a second socket is not required.
+    cfg.reuse_port = true;
+    cfg.multicast_interface = config.unicast_address;
+    return cfg;
+}
+
+struct RoleState {
+    transport::ITransportListener* listener{nullptr};
+    bool running{false};
+    int inflight{0};
+};
+
+class SharedSocket;
+
+class RolePort final : public transport::ITransport {
+public:
+    RolePort(SharedSocket* socket, RoleState* role) : socket_(socket), role_(role) {}
+
+    [[nodiscard]] Result send_message(const Message& message,
+                                      const transport::Endpoint& endpoint) override;
+    MessagePtr receive_message() override;
+    [[nodiscard]] Result connect(const transport::Endpoint& endpoint) override;
+    [[nodiscard]] Result disconnect() override;
+    bool is_connected() const override;
+    transport::Endpoint get_local_endpoint() const override;
+    void set_listener(transport::ITransportListener* listener) override;
+    [[nodiscard]] Result start() override;
+    [[nodiscard]] Result stop() override;
+    bool is_running() const override;
+    transport::IMulticastTransport* multicast_transport() noexcept override;
+
+private:
+    SharedSocket* socket_;
+    RoleState* role_;
+};
+
+class SharedMulticast final : public transport::IMulticastTransport {
+public:
+    explicit SharedMulticast(transport::UdpTransport& udp) : udp_(udp) {}
+
+    [[nodiscard]] Result join_multicast_group(
+        const platform::String<>& multicast_address) override {
+        platform::ScopedLock const lock(mutex_);
+        auto& count = membership_[multicast_address];
+        if (count > 0) {
+            if (count == 255) {
+                return Result::RESOURCE_EXHAUSTED;
+            }
+            ++count;
+            return Result::SUCCESS;
+        }
+        const Result joined = udp_.join_multicast_group(multicast_address);
+        if (joined != Result::SUCCESS) {
+            membership_.erase(multicast_address);
+            return joined;
+        }
+        count = 1;
+        return Result::SUCCESS;
+    }
+
+    [[nodiscard]] Result leave_multicast_group(
+        const platform::String<>& multicast_address) override {
+        platform::ScopedLock const lock(mutex_);
+        const auto it = membership_.find(multicast_address);
+        if (it == membership_.end() || it->second == 0) {
+            // A role leaves on shutdown even when its join failed. That must
+            // not drop a membership the other role still holds.
+            return Result::SUCCESS;
+        }
+        if (it->second > 1) {
+            --it->second;
+            return Result::SUCCESS;
+        }
+        const Result left = udp_.leave_multicast_group(multicast_address);
+        if (left == Result::SUCCESS) {
+            membership_.erase(it);
+        }
+        return left;
+    }
+
+private:
+    transport::UdpTransport& udp_;
+    platform::Mutex mutex_;
+    platform::UnorderedMap<platform::String<>, uint8_t, 48> membership_;
+};
+
+class SharedSocket final : public transport::ITransportListener {
+public:
+    explicit SharedSocket(const SdConfig& config)
+        : local_address_(config.unicast_address),
+          udp_(transport::Endpoint("0.0.0.0", config.multicast_port),
+               make_shared_socket_config(config)),
+          multicast_(udp_),
+          server_port_(this, &server_role_),
+          client_port_(this, &client_role_) {}
+
+    ~SharedSocket() override { static_cast<void>(udp_.stop()); }
+
+    SharedSocket(const SharedSocket&) = delete;
+    SharedSocket& operator=(const SharedSocket&) = delete;
+    SharedSocket(SharedSocket&&) = delete;
+    SharedSocket& operator=(SharedSocket&&) = delete;
+
+    transport::ITransport& server() { return server_port_; }
+    transport::ITransport& client() { return client_port_; }
+
+    [[nodiscard]] Result send_message(const Message& message,
+                                      const transport::Endpoint& endpoint) {
+        return udp_.send_message(message, endpoint);
+    }
+
+    [[nodiscard]] Result connect(const transport::Endpoint& endpoint) {
+        return udp_.connect(endpoint);
+    }
+
+    [[nodiscard]] Result disconnect() { return udp_.disconnect(); }
+
+    [[nodiscard]] bool socket_connected() const { return udp_.is_connected(); }
+
+    [[nodiscard]] transport::Endpoint local_endpoint() const {
+        return udp_.get_local_endpoint();
+    }
+
+    transport::IMulticastTransport* multicast() noexcept { return &multicast_; }
+
+    void set_role_listener(RoleState& role, transport::ITransportListener* listener) {
+        platform::ScopedLock const lock(mutex_);
+        role.listener = listener;
+    }
+
+    [[nodiscard]] bool role_running(const RoleState& role) const {
+        platform::ScopedLock const lock(mutex_);
+        return role.running;
+    }
+
+    [[nodiscard]] Result start_role(RoleState& role) {
+        bool start_socket = false;
+        {
+            platform::ScopedLock const lock(mutex_);
+            if (role.running) {
+                return Result::INVALID_STATE;
+            }
+            if (users_ == 0) {
+                udp_.set_listener(this);
+                start_socket = true;
+            }
+            role.running = true;
+            ++users_;
+        }
+        if (!start_socket) {
+            return Result::SUCCESS;
+        }
+        const Result started = udp_.start();
+        if (started != Result::SUCCESS) {
+            platform::ScopedLock const lock(mutex_);
+            role.running = false;
+            --users_;
+            return started;
+        }
+        return Result::SUCCESS;
+    }
+
+    [[nodiscard]] Result stop_role(RoleState& role) {
+        bool stop_socket = false;
+        mutex_.lock();
+        if (!role.running) {
+            role.listener = nullptr;
+            mutex_.unlock();
+            return Result::SUCCESS;
+        }
+        role.running = false;
+        role.listener = nullptr;
+        while (role.inflight > 0) {
+            idle_.wait(mutex_);
+        }
+        --users_;
+        stop_socket = users_ == 0;
+        mutex_.unlock();
+        if (!stop_socket) {
+            return Result::SUCCESS;
+        }
+        return udp_.stop();
+    }
+
+    void on_message_received(MessagePtr message, const transport::Endpoint& sender) override {
+        on_message_received(message, sender, transport::Endpoint("", 0));
+    }
+
+    void on_message_received(const MessagePtr& message, const transport::Endpoint& sender,
+                             const transport::Endpoint& destination) override {
+        // Multicast loopback and a unicast to this socket use our address and
+        // port. Peers on the same host use a different source port.
+        if (sent_by_this_socket(sender)) {
+            return;
+        }
+        deliver([&](transport::ITransportListener* listener) {
+            listener->on_message_received(message, sender, destination);
+        });
+    }
+
+    void on_connection_lost(const transport::Endpoint& endpoint) override {
+        deliver([&](transport::ITransportListener* listener) {
+            listener->on_connection_lost(endpoint);
+        });
+    }
+
+    void on_connection_established(const transport::Endpoint& endpoint) override {
+        deliver([&](transport::ITransportListener* listener) {
+            listener->on_connection_established(endpoint);
+        });
+    }
+
+    void on_error(Result error) override {
+        deliver([&](transport::ITransportListener* listener) { listener->on_error(error); });
+    }
+
+    void on_message_rejected(const transport::MessageRejectionInfo& info) override {
+        deliver([&](transport::ITransportListener* listener) {
+            listener->on_message_rejected(info);
+        });
+    }
+
+private:
+    [[nodiscard]] bool sent_by_this_socket(const transport::Endpoint& sender) const {
+        const transport::Endpoint local = udp_.get_local_endpoint();
+        return sender.get_port() != 0 && sender.get_port() == local.get_port() &&
+               sender.get_address() == local_address_;
+    }
+
+    template <typename Deliver>
+    void deliver(Deliver&& deliver_one) {
+        transport::ITransportListener* server_listener = nullptr;
+        transport::ITransportListener* client_listener = nullptr;
+        {
+            platform::ScopedLock const lock(mutex_);
+            if (server_role_.running && server_role_.listener != nullptr) {
+                server_listener = server_role_.listener;
+                ++server_role_.inflight;
+            }
+            if (client_role_.running && client_role_.listener != nullptr) {
+                client_listener = client_role_.listener;
+                ++client_role_.inflight;
+            }
+        }
+        if (server_listener != nullptr) {
+            deliver_one(server_listener);
+            finish(server_role_);
+        }
+        if (client_listener != nullptr) {
+            deliver_one(client_listener);
+            finish(client_role_);
+        }
+    }
+
+    void finish(RoleState& role) {
+        platform::ScopedLock const lock(mutex_);
+        --role.inflight;
+        if (role.inflight == 0) {
+            idle_.notify_all();
+        }
+    }
+
+    platform::String<> local_address_;
+    transport::UdpTransport udp_;
+    SharedMulticast multicast_;
+    mutable platform::Mutex mutex_;
+    platform::ConditionVariable idle_;
+    int users_{0};
+    RoleState server_role_{};
+    RoleState client_role_{};
+    RolePort server_port_;
+    RolePort client_port_;
+};
+
+Result RolePort::send_message(const Message& message, const transport::Endpoint& endpoint) {
+    return socket_->send_message(message, endpoint);
+}
+
+MessagePtr RolePort::receive_message() {
+    // Live datagrams are fanned out to the listeners. Draining one view must
+    // not consume a datagram still owed to the other role.
+    return nullptr;
+}
+
+Result RolePort::connect(const transport::Endpoint& endpoint) {
+    return socket_->connect(endpoint);
+}
+
+Result RolePort::disconnect() { return socket_->disconnect(); }
+
+bool RolePort::is_connected() const {
+    return socket_->role_running(*role_) && socket_->socket_connected();
+}
+
+transport::Endpoint RolePort::get_local_endpoint() const { return socket_->local_endpoint(); }
+
+void RolePort::set_listener(transport::ITransportListener* listener) {
+    socket_->set_role_listener(*role_, listener);
+}
+
+Result RolePort::start() { return socket_->start_role(*role_); }
+
+Result RolePort::stop() { return socket_->stop_role(*role_); }
+
+bool RolePort::is_running() const { return socket_->role_running(*role_); }
+
+transport::IMulticastTransport* RolePort::multicast_transport() noexcept {
+    return socket_->multicast();
+}
+
+}  // namespace
+
+struct SdSharedSocket::Impl {
+    explicit Impl(const SdConfig& config) : socket(config) {}
+    SharedSocket socket;
+};
+
+SdSharedSocket::SdSharedSocket(const SdConfig& config) : impl_(std::make_unique<Impl>(config)) {}
+
+SdSharedSocket::~SdSharedSocket() = default;
+
+transport::ITransport& SdSharedSocket::server() { return impl_->socket.server(); }
+
+transport::ITransport& SdSharedSocket::client() { return impl_->socket.client(); }
+
+}  // namespace someip::sd

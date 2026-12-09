@@ -33,8 +33,9 @@ namespace someip::sd {
  * still carries Reboot=1.
  *
  * Co-located SdClient and SdServer on one source address must borrow the same
- * SdSessionState, even when they use two sockets. A peer that sees two
- * sequences from that source treats the second as a reboot. This object must
+ * SdSessionState. SdSharedSocket runs both roles on one UDP socket. Two sockets
+ * on that port do not share unicast datagrams, and a peer that sees two
+ * sequences from one source treats the second as a reboot. This object must
  * outlive every role that borrows it. A role constructed without one keeps
  * private counters and starts at session 1.
  *
