@@ -2665,6 +2665,9 @@ TEST_F(TcpTransportTest, StackManagedE2ENotifiesRejection) {
  * @brief A payload above 65535 is a frame when max_receive_buffer allows it
  */
 TEST_F(TcpTransportTest, ConfiguredBufferAcceptsPayloadAbove64KiB) {
+#ifdef SOMEIP_STATIC_ALLOC
+    GTEST_SKIP() << "Static builds keep SOMEIP_MAX_TCP_PAYLOAD_SIZE";
+#endif
     constexpr size_t kPayload = 65536;
     Message original(MessageId(0x1234, 0x0001), RequestId(0x0001, 0x0001),
                      MessageType::REQUEST, ReturnCode::E_OK);

@@ -999,6 +999,9 @@ TEST(EventDrivenTcpTransport, ApplicationManagedE2EExposesMetadata) {
  * @brief Event-driven TCP delivers a payload above 65535 when the buffer allows it
  */
 TEST(EventDrivenTcpTransport, ConfiguredBufferAcceptsPayloadAbove64KiB) {
+#ifdef SOMEIP_STATIC_ALLOC
+    GTEST_SKIP() << "Static builds keep SOMEIP_MAX_TCP_PAYLOAD_SIZE";
+#endif
     constexpr size_t kPayload = 65536;
     Message original(MessageId(0x1234, 0x0001), RequestId(0x0001, 0x0001),
                      MessageType::REQUEST, ReturnCode::E_OK);
