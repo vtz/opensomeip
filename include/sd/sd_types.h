@@ -91,33 +91,34 @@ struct OPENSOMEIP_API EventGroup {
 
 /** @implements REQ_SD_131, REQ_SD_180, REQ_SD_281, REQ_SD_310, REQ_COMPAT_030 */
 struct OPENSOMEIP_API SdConfig {
-    platform::String<> multicast_address{"239.255.255.251"};  // Deployment default SD multicast group
-    uint16_t multicast_port{30490};                           // Specified SOME/IP SD port
-    platform::String<> unicast_address{"127.0.0.1"};         // Local unicast address
-    uint16_t unicast_port{0};                          // Auto-assign port
-    /// IPv4 subnet for endpoint and SD-endpoint checks. Prefix 0 leaves the
-    /// check off so existing deployments keep accepting every address.
-    platform::String<> sd_subnet_address{};
-    uint8_t sd_subnet_prefix{0};
+    // Field order keeps the struct padding at the clang-tidy optimum.
     std::chrono::milliseconds initial_delay_min{0};    // Initial Wait Phase minimum
     std::chrono::milliseconds initial_delay_max{100};  // Initial Wait Phase maximum
     std::chrono::milliseconds initial_delay{100};      // Source-compat alias of initial_delay_max
     std::chrono::milliseconds repetition_base{2000};   // Base repetition interval
     std::chrono::milliseconds repetition_max{3600000}; // Max repetition interval (1 hour)
-    uint8_t repetition_multiplier{2};                   // Exponential backoff multiplier
     std::chrono::milliseconds cyclic_offer{30000};     // Cyclic offer interval (30s)
     std::chrono::milliseconds ttl{3600000};           // Default TTL (1 hour, stored as milliseconds)
     size_t max_services{100};                          // Maximum number of services to track
+    /// Minimum wall-clock spacing between re-attempts. SD periodic loops tick
+    /// faster than a link typically comes up, so attempts are spaced by time.
+    std::chrono::milliseconds multicast_rejoin_interval{1000};
+    platform::String<> multicast_address{"239.255.255.251"};  // Deployment default SD multicast group
+    platform::String<> unicast_address{"127.0.0.1"};         // Local unicast address
+    /// IPv4 subnet for endpoint and SD-endpoint checks. Prefix 0 leaves the
+    /// check off so existing deployments keep accepting every address.
+    platform::String<> sd_subnet_address;
+    uint32_t initial_delay_override_ms{0};
+    uint16_t multicast_port{30490};                           // Specified SOME/IP SD port
+    uint16_t unicast_port{0};                          // Auto-assign port
+    uint8_t sd_subnet_prefix{0};
+    uint8_t repetition_multiplier{2};                   // Exponential backoff multiplier
     /// When true, pick_initial_wait_ms() returns initial_delay_override_ms exactly.
     bool has_initial_delay_override{false};
-    uint32_t initial_delay_override_ms{0};
     /// Bounded re-attempts after a failed multicast join (0 disables re-attempt).
     /// Counts re-attempts only; the initial join is not included.
     /// REQ_TRANSPORT_016_E01 establishes the same bounded shape for TCP reconnect.
     uint8_t multicast_rejoin_max_attempts{5};
-    /// Minimum wall-clock spacing between re-attempts. SD periodic loops tick
-    /// faster than a link typically comes up, so attempts are spaced by time.
-    std::chrono::milliseconds multicast_rejoin_interval{1000};
 };
 
 /**
