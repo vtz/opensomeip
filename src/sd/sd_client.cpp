@@ -280,7 +280,8 @@ public:
             return false;
         }
         // The option is IPv4. An unencodable address would otherwise be sent as 0.0.0.0.
-        if (!event_endpoint.is_ipv4()) {
+        // Port 0 is an unbound socket. The server nacks it, so do not store it.
+        if (!event_endpoint.is_ipv4() || event_endpoint.get_port() == 0) {
             return false;
         }
         return commit_eventgroup_subscribe(service_id, instance_id, eventgroup_id,
@@ -403,7 +404,12 @@ public:
         subscribe_entry.set_ttl(3600);
         subscribe_entry.set_initial_data_requested(request_initial);
 
-        subscribe_entry.set_index1(0);
+        // A legacy StopSubscribe must name the socket already registered.
+        // When that socket changed, it is option 0 and the new Subscribe is option 1.
+        // An unchanged socket stays a single shared option.
+        const bool stop_names_prior =
+            legacy_missed_ack && !(prior.event_endpoint == advertised);
+        subscribe_entry.set_index1(stop_names_prior ? 1 : 0);
         subscribe_entry.set_num_opts1(1);
 
         SdMessage sd_message;
@@ -426,6 +432,13 @@ public:
             return false;
         }
 
+        if (stop_names_prior) {
+            IPv4EndpointOption prior_option;
+            prior_option.set_ipv4_address_from_string(prior.event_endpoint.get_address());
+            prior_option.set_port(prior.event_endpoint.get_port());
+            prior_option.set_protocol(0x11);  // UDP
+            sd_message.add_option(std::move(prior_option));
+        }
         IPv4EndpointOption endpoint_option;
         endpoint_option.set_ipv4_address_from_string(advertised.get_address());
         endpoint_option.set_port(advertised.get_port());
