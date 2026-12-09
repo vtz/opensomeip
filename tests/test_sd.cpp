@@ -16,6 +16,8 @@
 #include <sd/sd_message.h>
 #include <sd/sd_server.h>
 #include <sd/sd_client.h>
+#include <sd/sd_shared_socket.h>
+#include <sd/sd_session_state.h>
 #include <events/event_publisher.h>
 #include <someip/types.h>
 #include <someip/message.h>
@@ -30,6 +32,7 @@
 #include <chrono>
 #include <atomic>
 #include <array>
+#include <vector>
 #include <cstdio>
 #include <utility>
 #include "multicast_fake.h"
@@ -7073,4 +7076,159 @@ TEST_F(SdTest, SdSubnetCheckEndpointInSecondRun)
     EXPECT_EQ(still_installed[0].ip_address, "192.0.2.40");
     EXPECT_EQ(still_installed[0].port, 30509);
     client.shutdown();
+}
+
+/**
+ * @brief Co-located roles on one UDP socket both see every peer datagram.
+ *
+ * Subscribes must be acknowledged and offers must reach the client. Neither
+ * may be lost to the other role's socket. One shared session counter is
+ * monotonic per channel. The server's own offer is not a remote service.
+ */
+TEST_F(SdIntegrationTest, SharedSocketFansOutUnicast) {
+    constexpr uint16_t kOfferedService = 0x1111;
+    constexpr uint16_t kWantedService = 0x2222;
+    constexpr int kBurst = 50;
+
+    const uint16_t sd_port = get_unique_port();
+    auto config = quiet_session_config(sd_port);
+
+    SdSharedSocket shared(config);
+    SdSessionState sessions;
+    SdServer server(config, shared.server(), sessions);
+    SdClient client(config, shared.client(), sessions);
+    ASSERT_TRUE(server.initialize());
+    ASSERT_TRUE(client.initialize());
+    EXPECT_EQ(server.multicast_state(), MulticastState::JOINED);
+
+    std::atomic<int> local_offers{0};
+    std::atomic<int> remote_offers{0};
+    ASSERT_TRUE(client.subscribe_service(
+        kOfferedService, [&](const ServiceInstance&) { local_offers.fetch_add(1); },
+        [](const ServiceInstance&) {}));
+    ASSERT_TRUE(client.subscribe_service(
+        kWantedService, [&](const ServiceInstance&) { remote_offers.fetch_add(1); },
+        [](const ServiceInstance&) {}));
+
+    transport::UdpTransportConfig sniff_cfg;
+    sniff_cfg.blocking = false;
+    sniff_cfg.reuse_port = true;
+    sniff_cfg.multicast_interface = "127.0.0.1";
+    transport::UdpTransport sniffer(transport::Endpoint("0.0.0.0", sd_port), sniff_cfg);
+    ASSERT_EQ(sniffer.start(), Result::SUCCESS);
+    static_cast<void>(join_sd_sniffer(sniffer, config));
+
+    ServiceInstance offered(kOfferedService, 0x0001, 1, 0);
+    offered.ttl_seconds = 30;
+    ASSERT_TRUE(server.offer_service(offered, "127.0.0.1:30509", "", {0x0001}));
+
+    SdMessage offer_msg;
+    const bool got_offer =
+        receive_sd_message(sniffer, offer_msg, std::chrono::milliseconds(2000));
+    if (!got_offer) {
+        sniffer.stop();
+        server.shutdown();
+        client.shutdown();
+        GTEST_SKIP() << "Multicast offer not received (loopback may be unavailable)";
+    }
+    EXPECT_EQ(offer_msg.get_session_id(), 0x0001);
+    ASSERT_FALSE(offer_msg.get_entries().empty());
+    EXPECT_EQ(get_entry_ptr(offer_msg.get_entries().front())->get_type(), EntryType::OFFER_SERVICE);
+
+    ASSERT_TRUE(client.find_service(kWantedService, [](const platform::Vector<ServiceInstance>&) {}));
+    SdMessage find_msg;
+    const bool got_find = receive_sd_message(sniffer, find_msg, std::chrono::milliseconds(2000));
+    sniffer.stop();
+    if (!got_find) {
+        server.shutdown();
+        client.shutdown();
+        GTEST_SKIP() << "Multicast find not received (loopback may be unavailable)";
+    }
+    EXPECT_EQ(find_msg.get_session_id(), 0x0002);
+    ASSERT_FALSE(find_msg.get_entries().empty());
+    EXPECT_EQ(get_entry_ptr(find_msg.get_entries().front())->get_type(), EntryType::FIND_SERVICE);
+
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    EXPECT_EQ(local_offers.load(), 0);
+    EXPECT_TRUE(client.get_available_services(kOfferedService).empty());
+
+    transport::UdpTransportConfig peer_cfg;
+    peer_cfg.blocking = false;
+    peer_cfg.multicast_interface = "127.0.0.1";
+    transport::UdpTransport peer(transport::Endpoint("0.0.0.0", 0), peer_cfg);
+    ASSERT_EQ(peer.start(), Result::SUCCESS);
+    const uint16_t peer_port = peer.get_local_endpoint().get_port();
+    const transport::Endpoint sd_unicast("127.0.0.1", sd_port);
+
+    const Message subscribe = build_subscribe_eventgroup_message(
+        kOfferedService, 0x0001, 0x0001, 1800, "127.0.0.1", peer_port);
+    for (int i = 0; i < kBurst; ++i) {
+        ASSERT_EQ(peer.send_message(subscribe, sd_unicast), Result::SUCCESS);
+    }
+
+    std::vector<uint16_t> ack_sessions;
+    ack_sessions.reserve(static_cast<size_t>(kBurst));
+    const auto ack_deadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+    while (ack_sessions.size() < static_cast<size_t>(kBurst) &&
+           std::chrono::steady_clock::now() < ack_deadline) {
+        auto msg = peer.receive_message();
+        if (!msg) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+            continue;
+        }
+        if (msg->get_service_id() != 0xFFFF) {
+            continue;
+        }
+        SdMessage parsed;
+        if (!parsed.deserialize(msg->get_payload())) {
+            continue;
+        }
+        bool ack = false;
+        for (const auto& entry_var : parsed.get_entries()) {
+            if (get_entry_ptr(entry_var)->get_type() == EntryType::SUBSCRIBE_EVENTGROUP_ACK) {
+                ack = true;
+                break;
+            }
+        }
+        if (ack) {
+            ack_sessions.push_back(msg->get_session_id());
+        }
+    }
+    ASSERT_EQ(ack_sessions.size(), static_cast<size_t>(kBurst));
+    for (size_t i = 0; i < ack_sessions.size(); ++i) {
+        EXPECT_EQ(ack_sessions[i], static_cast<uint16_t>(i + 1))
+            << "unicast session ids toward the peer must be one sequence";
+    }
+
+    const Message remote_offer =
+        build_offer_service_message(kWantedService, 0x0001, 30, "127.0.0.1", 30510);
+    for (int i = 0; i < kBurst; ++i) {
+        ASSERT_EQ(peer.send_message(remote_offer, sd_unicast), Result::SUCCESS);
+    }
+    const auto offer_deadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+    while (remote_offers.load() < kBurst && std::chrono::steady_clock::now() < offer_deadline) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+    EXPECT_EQ(remote_offers.load(), kBurst);
+    EXPECT_EQ(local_offers.load(), 0);
+    EXPECT_TRUE(client.get_available_services(kOfferedService).empty());
+    EXPECT_FALSE(client.get_available_services(kWantedService).empty());
+
+    client.shutdown();
+    EXPECT_TRUE(server.is_ready());
+    EXPECT_EQ(server.multicast_state(), MulticastState::JOINED);
+
+    auto find = make_find_message(kOfferedService);
+    ASSERT_EQ(peer.send_message(find, transport::Endpoint(config.multicast_address, sd_port,
+                                                         transport::TransportProtocol::MULTICAST_UDP)),
+              Result::SUCCESS);
+    SdMessage find_reply;
+    const bool got_reply = receive_sd_message(peer, find_reply, std::chrono::milliseconds(2000));
+    ASSERT_TRUE(got_reply);
+    EXPECT_EQ(find_reply.get_session_id(), static_cast<uint16_t>(kBurst + 1));
+    ASSERT_FALSE(find_reply.get_entries().empty());
+    EXPECT_EQ(get_entry_ptr(find_reply.get_entries().front())->get_type(), EntryType::OFFER_SERVICE);
+
+    peer.stop();
+    server.shutdown();
 }

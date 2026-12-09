@@ -59,8 +59,9 @@ public:
      * @brief Borrow shared session counters for this source address.
      *
      * `sessions` must outlive this client. Co-located SdClient and SdServer on
-     * one source address must share one SdSessionState even when they use two
-     * sockets. Omit this constructor to keep a private counter.
+     * one source address must share one SdSessionState. Use SdSharedSocket when
+     * both roles share one UDP socket. Omit this constructor to keep a private
+     * counter.
      */
     SdClient(const SdConfig& config, SdSessionState& sessions);
 
