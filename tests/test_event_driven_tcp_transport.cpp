@@ -1028,3 +1028,36 @@ TEST(EventDrivenTcpTransport, ConfiguredBufferAcceptsPayloadAbove64KiB) {
 
     transport.stop();
 }
+
+/**
+ * @test_case TC_ED_TCP_LENGTH_WRAP
+ * @brief A Length that wraps uint32 addition is rejected instead of spinning
+ */
+TEST(EventDrivenTcpTransport, HugeDeclaredLengthDoesNotSpin) {
+    MockTcpAdapter adapter;
+    EventDrivenTcpTransport transport(adapter);
+    TestEventTcpListener listener;
+    transport.set_listener(&listener);
+
+    ASSERT_EQ(transport.initialize(Endpoint{"127.0.0.1", 0}), Result::SUCCESS);
+    ASSERT_EQ(transport.start(), Result::SUCCESS);
+    adapter.inject_connected(Endpoint{"10.0.0.1", 5000, TransportProtocol::TCP});
+
+    platform::ByteBuffer header(16, 0);
+    header[0] = 0x12;
+    header[1] = 0x34;
+    header[3] = 0x01;
+    header[4] = 0xFF;
+    header[5] = 0xFF;
+    header[6] = 0xFF;
+    header[7] = 0xF8;
+    header[11] = 0x01;
+    header[12] = 0x01;
+    adapter.inject_receive(header);
+
+    ASSERT_TRUE(listener.wait_for_rejection());
+    EXPECT_EQ(listener.last_rejection_result(), Result::BUFFER_OVERFLOW);
+    EXPECT_EQ(listener.message_count(), 0u);
+
+    transport.stop();
+}

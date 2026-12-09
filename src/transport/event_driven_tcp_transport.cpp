@@ -404,7 +404,10 @@ EventDrivenTcpTransport::ParseOutcome EventDrivenTcpTransport::parse_next_messag
             continue;
         }
 
-        const size_t total_message_size = 8 + message_length;
+        // Cast before adding. message_length is uint32_t, so 8 + message_length
+        // wraps in 32 bits for Length >= 0xFFFFFFF8 and the frame check never
+        // fires.
+        const size_t total_message_size = 8U + static_cast<size_t>(message_length);
 
         if (total_message_size > config_.max_receive_buffer) {
             buffer.clear();
