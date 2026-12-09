@@ -192,6 +192,8 @@ config.ttl = std::chrono::milliseconds(3600000); // 1 hour
 
 The multicast **port** 30490 is specified. The multicast **group** `239.255.255.251` is a deployment default and must be the same on every peer; it is not a protocol-mandated address.
 
+Set `sd_subnet_address` and `sd_subnet_prefix` (1-32) to ignore Endpoint and SD Endpoint options outside that IPv4 subnet, and the entries that reference them. Prefix 0 leaves the check off.
+
 ### Timing Behavior
 
 1. **Initial Wait**: First Offer/Find is delayed by a random duration in `[initial_delay_min, initial_delay_max]` (override available for tests)

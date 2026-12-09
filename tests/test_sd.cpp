@@ -6525,3 +6525,227 @@ TEST_F(SdIntegrationTest, DefaultConstructorsStartSessionAtOne) {
     EXPECT_EQ(find_msg.get_session_id(), 0x0001);
     EXPECT_TRUE(find_msg.get_reboot_flag());
 }
+
+namespace {
+
+SdConfig subnet_sd_config()
+{
+    SdConfig config;
+    config.has_initial_delay_override = true;
+    config.initial_delay_override_ms = 600000;
+    config.repetition_base = std::chrono::milliseconds(600000);
+    config.repetition_max = std::chrono::milliseconds(600000);
+    config.cyclic_offer = std::chrono::milliseconds(600000);
+    config.unicast_address = "192.0.2.20";
+    config.sd_subnet_address = "192.0.2.20";
+    config.sd_subnet_prefix = 24;
+    return config;
+}
+
+void deliver_sd(someip::test::MulticastFake& net, SdMessage sd, const transport::Endpoint& sender)
+{
+    Message someip_msg(MessageId(SOMEIP_SD_SERVICE_ID, SOMEIP_SD_METHOD_ID),
+                       RequestId(SOMEIP_SD_CLIENT_ID, 0x0001), MessageType::NOTIFICATION,
+                       ReturnCode::E_OK);
+    someip_msg.set_interface_version(SOMEIP_SD_INTERFACE_VERSION);
+    someip_msg.set_payload(sd.serialize());
+    MessagePtr inbound = platform::allocate_message();
+    if (!inbound || net.listener() == nullptr) {
+        ADD_FAILURE() << "SD listener is not ready";
+        return;
+    }
+    *inbound = std::move(someip_msg);
+    net.listener()->on_message_received(std::move(inbound), sender);
+}
+
+SdMessage offer_with_endpoint(uint16_t service_id, uint8_t option_index)
+{
+    ServiceEntry offer(EntryType::OFFER_SERVICE);
+    offer.set_service_id(service_id);
+    offer.set_instance_id(0x0001);
+    offer.set_major_version(1);
+    offer.set_ttl(30);
+    offer.set_index1(option_index);
+    offer.set_num_opts1(1);
+    SdMessage message;
+    message.set_reboot(true);
+    message.set_unicast(true);
+    EXPECT_TRUE(message.add_entry(std::move(offer)));
+    return message;
+}
+
+IPv4EndpointOption ipv4_endpoint(const char* address)
+{
+    IPv4EndpointOption option;
+    option.set_ipv4_address_from_string(address);
+    option.set_port(30509);
+    option.set_protocol(0x11);
+    return option;
+}
+
+}  // namespace
+
+/**
+ * @test_case TC_SD_SUBNET
+ * @tests REQ_SD_357
+ * @tests feat_req_someipsd_1135
+ * @brief Prefix 0 accepts every address. A configured /24 keeps in-subnet
+ *        endpoints and drops entries that reference an outside address.
+ */
+TEST_F(SdTest, SdSubnetCheck)
+{
+    SdConfig open;
+    EXPECT_TRUE(sd_address_in_configured_subnet(open, "198.51.100.9"));
+    SdConfig slash24 = subnet_sd_config();
+    EXPECT_TRUE(sd_address_in_configured_subnet(slash24, "192.0.2.40"));
+    EXPECT_FALSE(sd_address_in_configured_subnet(slash24, "198.51.100.9"));
+    slash24.sd_subnet_prefix = 32;
+    EXPECT_TRUE(sd_address_in_configured_subnet(slash24, "192.0.2.20"));
+    EXPECT_FALSE(sd_address_in_configured_subnet(slash24, "192.0.2.21"));
+
+    someip::test::MulticastFake net;
+    SdClient client(subnet_sd_config(), net);
+    ASSERT_TRUE(client.initialize());
+
+    SdMessage outside = offer_with_endpoint(0x1235, 0);
+    ASSERT_TRUE(outside.add_option(ipv4_endpoint("198.51.100.9")));
+    deliver_sd(net, std::move(outside), transport::Endpoint("198.51.100.9", 40000));
+    EXPECT_TRUE(client.get_available_services(0x1235).empty());
+
+    SdMessage mixed;
+    mixed.set_reboot(true);
+    mixed.set_unicast(true);
+    ServiceEntry good(EntryType::OFFER_SERVICE);
+    good.set_service_id(0x1234);
+    good.set_instance_id(0x0001);
+    good.set_major_version(1);
+    good.set_ttl(30);
+    good.set_index1(0);
+    good.set_num_opts1(1);
+    ServiceEntry bad(EntryType::OFFER_SERVICE);
+    bad.set_service_id(0x1235);
+    bad.set_instance_id(0x0001);
+    bad.set_major_version(1);
+    bad.set_ttl(30);
+    bad.set_index1(1);
+    bad.set_num_opts1(1);
+    ASSERT_TRUE(mixed.add_entry(std::move(good)));
+    ASSERT_TRUE(mixed.add_entry(std::move(bad)));
+    ASSERT_TRUE(mixed.add_option(ipv4_endpoint("192.0.2.40")));
+    ASSERT_TRUE(mixed.add_option(ipv4_endpoint("198.51.100.9")));
+    deliver_sd(net, std::move(mixed), transport::Endpoint("192.0.2.8", 40000));
+
+    const auto installed = client.get_available_services(0x1234);
+    ASSERT_EQ(installed.size(), 1U);
+    EXPECT_EQ(installed[0].ip_address, "192.0.2.40");
+    EXPECT_TRUE(client.get_available_services(0x1235).empty());
+    client.shutdown();
+
+    someip::test::MulticastFake open_net;
+    SdConfig unchecked;
+    unchecked.has_initial_delay_override = true;
+    unchecked.initial_delay_override_ms = 600000;
+    unchecked.repetition_base = std::chrono::milliseconds(600000);
+    unchecked.repetition_max = std::chrono::milliseconds(600000);
+    unchecked.cyclic_offer = std::chrono::milliseconds(600000);
+    SdClient open_client(unchecked, open_net);
+    ASSERT_TRUE(open_client.initialize());
+    SdMessage any = offer_with_endpoint(0x1235, 0);
+    ASSERT_TRUE(any.add_option(ipv4_endpoint("198.51.100.9")));
+    deliver_sd(open_net, std::move(any), transport::Endpoint("198.51.100.9", 40000));
+    EXPECT_EQ(open_client.get_available_services(0x1235).size(), 1U);
+    open_client.shutdown();
+
+    someip::test::MulticastFake server_net;
+    SdServer server(subnet_sd_config(), server_net);
+    ASSERT_TRUE(server.initialize());
+    ServiceInstance offered(0x1234, 0x0001, 1, 0);
+    offered.ttl_seconds = 30;
+    ASSERT_TRUE(server.offer_service(offered, "192.0.2.20:30509", "", {0x0001}));
+    int accepted = 0;
+    server.set_subscription_accepted_callback([&](uint16_t, uint16_t, uint16_t,
+                                                  const transport::Endpoint&,
+                                                  InitialDataDelivery) { ++accepted; });
+
+    EventGroupEntry subscribe(EntryType::SUBSCRIBE_EVENTGROUP);
+    subscribe.set_service_id(0x1234);
+    subscribe.set_instance_id(0x0001);
+    subscribe.set_eventgroup_id(0x0001);
+    subscribe.set_major_version(1);
+    subscribe.set_ttl(1800);
+    subscribe.set_index1(0);
+    subscribe.set_num_opts1(1);
+    SdMessage bad_subscribe;
+    bad_subscribe.set_reboot(true);
+    bad_subscribe.set_unicast(true);
+    ASSERT_TRUE(bad_subscribe.add_entry(subscribe));
+    ASSERT_TRUE(bad_subscribe.add_option(ipv4_endpoint("198.51.100.9")));
+    deliver_sd(server_net, std::move(bad_subscribe), transport::Endpoint("198.51.100.8", 41000));
+    EXPECT_EQ(accepted, 0);
+    EXPECT_TRUE(server_net.messages.empty());
+
+    EventGroupEntry subscribe_ok(EntryType::SUBSCRIBE_EVENTGROUP);
+    subscribe_ok.set_service_id(0x1234);
+    subscribe_ok.set_instance_id(0x0001);
+    subscribe_ok.set_eventgroup_id(0x0001);
+    subscribe_ok.set_major_version(1);
+    subscribe_ok.set_ttl(1800);
+    subscribe_ok.set_index1(0);
+    subscribe_ok.set_num_opts1(1);
+    SdMessage good_subscribe;
+    good_subscribe.set_reboot(true);
+    good_subscribe.set_unicast(true);
+    ASSERT_TRUE(good_subscribe.add_entry(std::move(subscribe_ok)));
+    IPv4EndpointOption in_subnet = ipv4_endpoint("192.0.2.40");
+    in_subnet.set_port(30510);
+    ASSERT_TRUE(good_subscribe.add_option(std::move(in_subnet)));
+    deliver_sd(server_net, std::move(good_subscribe), transport::Endpoint("192.0.2.10", 40000));
+    EXPECT_EQ(accepted, 1);
+    ASSERT_EQ(server_net.messages.size(), 1U);
+    server.shutdown();
+}
+
+/**
+ * @test_case TC_SD_SUBNET_SD_ENDPOINT
+ * @tests REQ_SD_357
+ * @brief An in-subnet IPv4 SD endpoint still selects the reply address.
+ *        An off-subnet one is ignored and the datagram source is used.
+ */
+TEST_F(SdTest, SdSubnetCheckAcceptsInSubnetSdEndpoint)
+{
+    someip::test::MulticastFake net;
+    SdServer server(subnet_sd_config(), net);
+    ASSERT_TRUE(server.initialize());
+    ServiceInstance offered(0x1234, 0x0001, 1, 0);
+    offered.ttl_seconds = 30;
+    ASSERT_TRUE(server.offer_service(offered, "192.0.2.20:30509"));
+
+    auto find_with_sd_endpoint = [](const char* address) {
+        IPv4SdEndpointOption sd_endpoint;
+        sd_endpoint.set_ipv4_address_from_string(address);
+        sd_endpoint.set_port(40001);
+        sd_endpoint.set_protocol(0x11);
+        ServiceEntry find(EntryType::FIND_SERVICE);
+        find.set_service_id(0x1234);
+        find.set_instance_id(0x0001);
+        find.set_major_version(1);
+        find.set_ttl(3);
+        SdMessage message;
+        message.set_reboot(true);
+        message.set_unicast(true);
+        EXPECT_TRUE(message.add_option(std::move(sd_endpoint)));
+        EXPECT_TRUE(message.add_entry(std::move(find)));
+        return message;
+    };
+
+    const auto sender = transport::Endpoint("198.51.100.8", 41000);
+    deliver_sd(net, find_with_sd_endpoint("192.0.2.40"), sender);
+    ASSERT_FALSE(net.destinations.empty());
+    EXPECT_EQ(net.destinations.back().get_address(), "192.0.2.40");
+    EXPECT_EQ(net.destinations.back().get_port(), 40001);
+
+    deliver_sd(net, find_with_sd_endpoint("198.51.100.9"), sender);
+    EXPECT_EQ(net.destinations.back().get_address(), "198.51.100.8");
+    EXPECT_EQ(net.destinations.back().get_port(), 41000);
+    server.shutdown();
+}

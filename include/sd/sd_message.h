@@ -493,6 +493,15 @@ public:
      */
     bool entry_references_ipv6_sd_endpoint(const SdEntry& entry) const;
 
+    /**
+     * @brief True when a referenced endpoint or SD endpoint is outside the subnet.
+     *
+     * Prefix 0 never matches. Multicast options are not endpoint options.
+     * @implements REQ_SD_357
+     */
+    bool entry_references_endpoint_outside_subnet(const SdEntry& entry,
+                                                  const SdConfig& config) const;
+
    private:
     uint8_t flags_{0};
     uint32_t reserved_{0};

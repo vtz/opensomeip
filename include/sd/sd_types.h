@@ -95,6 +95,10 @@ struct OPENSOMEIP_API SdConfig {
     uint16_t multicast_port{30490};                           // Specified SOME/IP SD port
     platform::String<> unicast_address{"127.0.0.1"};         // Local unicast address
     uint16_t unicast_port{0};                          // Auto-assign port
+    /// IPv4 subnet for endpoint and SD-endpoint checks. Prefix 0 leaves the
+    /// check off so existing deployments keep accepting every address.
+    platform::String<> sd_subnet_address{};
+    uint8_t sd_subnet_prefix{0};
     std::chrono::milliseconds initial_delay_min{0};    // Initial Wait Phase minimum
     std::chrono::milliseconds initial_delay_max{100};  // Initial Wait Phase maximum
     std::chrono::milliseconds initial_delay{100};      // Source-compat alias of initial_delay_max
@@ -125,6 +129,16 @@ struct OPENSOMEIP_API SdConfig {
  * `has_initial_delay_override` returns `initial_delay_override_ms` exactly.
  */
 OPENSOMEIP_API uint32_t pick_initial_wait_ms(const SdConfig& config);
+
+/**
+ * @brief True when the SD subnet check is off, or when address is inside it.
+ *
+ * Prefix 0 means the check is not configured. A configured check compares
+ * IPv4 addresses with the prefix mask from feat_req_someipsd_1136.
+ * @implements REQ_SD_357
+ */
+OPENSOMEIP_API bool sd_address_in_configured_subnet(const SdConfig& config,
+                                                    const platform::String<>& address);
 
 /**
  * @brief Delay before the next Offer during the repetition phase.

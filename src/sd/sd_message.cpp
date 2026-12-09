@@ -1178,6 +1178,73 @@ bool SdMessage::entry_references_ipv6_sd_endpoint(const SdEntry& entry) const
            run_hits(entry.get_index2(), entry.get_num_opts2());
 }
 
+namespace {
+
+bool ipv4_same_prefix(uint32_t left, uint32_t right, uint8_t prefix)
+{
+    // prefix is 1..32. Shifting a uint32 by 32 is undefined, so 32 is a full mask.
+    const uint32_t mask = prefix >= 32U ? 0xFFFFFFFFU : (0xFFFFFFFFU << (32U - prefix));
+    return (left & mask) == (right & mask);
+}
+
+}  // namespace
+
+/** @implements REQ_SD_357 */
+bool sd_address_in_configured_subnet(const SdConfig& config, const platform::String<>& address)
+{
+    if (config.sd_subnet_prefix == 0U) {
+        return true;
+    }
+    if (config.sd_subnet_prefix > 32U) {
+        return false;
+    }
+    struct in_addr subnet{};
+    struct in_addr candidate{};
+    if (someip_inet_pton(AF_INET, config.sd_subnet_address.c_str(), &subnet) != 1 ||
+        someip_inet_pton(AF_INET, address.c_str(), &candidate) != 1) {
+        return false;
+    }
+    return ipv4_same_prefix(someip_ntohl(subnet.s_addr), someip_ntohl(candidate.s_addr),
+                            config.sd_subnet_prefix);
+}
+
+/** @implements REQ_SD_357 */
+bool SdMessage::entry_references_endpoint_outside_subnet(const SdEntry& entry,
+                                                         const SdConfig& config) const
+{
+    if (config.sd_subnet_prefix == 0U) {
+        return false;
+    }
+    const auto run_outside = [this, &config](uint8_t index, uint8_t count) {
+        for (uint8_t i = 0; i < count; ++i) {
+            const size_t pos = static_cast<size_t>(index) + static_cast<size_t>(i);
+            if (pos >= options_.size()) {
+                break;
+            }
+            platform::String<> address;
+            const auto& stored = options_[pos];
+            if (const auto* endpoint = std::get_if<IPv4EndpointOption>(&stored)) {
+                address = endpoint->get_ipv4_address_string();
+            }
+            else if (const auto* sd_endpoint = std::get_if<IPv4SdEndpointOption>(&stored)) {
+                address = sd_endpoint->get_ipv4_address_string();
+            }
+            else if (const auto* endpoint6 = std::get_if<IPv6EndpointOption>(&stored)) {
+                address = endpoint6->get_ipv6_address_string();
+            }
+            else {
+                continue;
+            }
+            if (!sd_address_in_configured_subnet(config, address)) {
+                return true;
+            }
+        }
+        return false;
+    };
+    return run_outside(entry.get_index1(), entry.get_num_opts1()) ||
+           run_outside(entry.get_index2(), entry.get_num_opts2());
+}
+
 // NOLINTEND(misc-include-cleaner)
 
 }  // namespace someip::sd

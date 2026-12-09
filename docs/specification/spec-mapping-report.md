@@ -3,11 +3,11 @@
 ## Summary
 
 - **Spec Requirements (open-someip-spec)**: 748
-- **Implementation Requirements (OpenSOMEIP)**: 698
+- **Implementation Requirements (OpenSOMEIP)**: 699
   - Spec-derived: 452
-  - Implementation-derived: 246
-- **Mapped Spec Requirements**: 744
-- **Unmapped Spec Requirements**: 4
+  - Implementation-derived: 247
+- **Mapped Spec Requirements**: 745
+- **Unmapped Spec Requirements**: 3
 - **Implementation Reqs Missing Spec Links**: 2
 - **Auto-Corrected Links**: 0
 - **Unresolvable Links**: 0
@@ -26,7 +26,6 @@ These spec entries remain unmapped on purpose. They still count toward the unmap
 
 - feat_req_someipsd_203
 - feat_req_someipsd_204
-- feat_req_someipsd_1135
 
 ## Implementation Requirements Missing Spec Links
 
@@ -52,8 +51,8 @@ These spec-derived requirements should have `:satisfies:` links:
 - Unmapped: feat_req_someip_668
 
 ### someip-sd.rst
-- Total: 374, Mapped: 371, Coverage: 99%
-- Unmapped: feat_req_someipsd_203, feat_req_someipsd_204, feat_req_someipsd_1135
+- Total: 374, Mapped: 372, Coverage: 99%
+- Unmapped: feat_req_someipsd_203, feat_req_someipsd_204
 
 ### someip-tp.rst
 - Total: 43, Mapped: 43, Coverage: 100%
@@ -424,6 +423,7 @@ These spec-derived requirements should have `:satisfies:` links:
 | feat_req_someipsd_1113 | REQ_SD_123, REQ_SD_293 |
 | feat_req_someipsd_1114 | REQ_SD_293 |
 | feat_req_someipsd_1134 | REQ_SD_354 |
+| feat_req_someipsd_1135 | REQ_SD_357 |
 | feat_req_someipsd_1136 | REQ_SD_354 |
 | feat_req_someipsd_1137 | REQ_SD_354 |
 | feat_req_someipsd_1140 | REQ_SD_341 |
