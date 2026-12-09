@@ -21,14 +21,14 @@
 </head>
 <body>
     <h1>OpenSOMEIP Traceability Matrix</h1>
-    <p>Generated: 2026-12-08 14:44:00</p>
+    <p>Generated: 2026-12-09 16:12:43</p>
 
     <div class="summary">
         <strong>Summary:</strong>
         <ul>
             <li>Total Requirements: 708</li>
             <li>Code References: 456</li>
-            <li>Test Cases: 680</li>
+            <li>Test Cases: 687</li>
         </ul>
     </div>
 
@@ -46,7 +46,7 @@
             <td>REQ_ARCH_001</td>
             <td>Modular Architecture</td>
             <td>feat_req_someip_2, feat_req_someip_3, feat_req_someip_4, feat_req_someip_14, feat_req_someip_15, feat_req_someip_697</td>
-            <td class="code-ref">CODE_event_publisher_events_41, CODE_event_subscriber_events_75, CODE_rpc_client_rpc_41, CODE_rpc_server_rpc_40, CODE_sd_client_sd_57, CODE_sd_message_sd_44, CODE_sd_server_sd_62, CODE_types_someip_28</td>
+            <td class="code-ref">CODE_event_publisher_events_41, CODE_event_subscriber_events_75, CODE_rpc_client_rpc_41, CODE_rpc_server_rpc_40, CODE_sd_client_sd_58, CODE_sd_message_sd_44, CODE_sd_server_sd_63, CODE_types_someip_28</td>
             <td>TC_test_someip_system_SetUp, TC_test_events_SetUp, TC_test_message_SetUp, TC_test_rpc_SetUp, TC_test_sd_SetUp, TC_test_serialization_EXPECT_DESERIALIZE_SUCCESS, TC_test_tp_SetUp, TC_test_echo_integration_74, TC_test_e2e_system_2, TC_test_full_stack_integration_1</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -54,7 +54,7 @@
             <td>REQ_ARCH_002</td>
             <td>Thread Safety</td>
             <td>-</td>
-            <td class="code-ref">CODE_callback_storage_common_24, CODE_session_manager_core_33, CODE_event_publisher_events_41, CODE_event_subscriber_events_75, CODE_rpc_client_rpc_41, CODE_rpc_server_rpc_40, CODE_sd_client_sd_57, CODE_sd_server_sd_62, CODE_transport_session_transport_27</td>
+            <td class="code-ref">CODE_callback_storage_common_24, CODE_session_manager_core_33, CODE_event_publisher_events_41, CODE_event_subscriber_events_75, CODE_rpc_client_rpc_41, CODE_rpc_server_rpc_40, CODE_sd_client_sd_58, CODE_sd_server_sd_63, CODE_transport_session_transport_27</td>
             <td>TC_FACADE_TEARDOWN, TC_FACADE_CONCURRENT_SHUTDOWN, TC_RPC_SHUTDOWN_SERIALIZATION, TC_FACADE_DESTRUCTOR_EXCEPTION_FIREWALL, TC_TRANSPORT_SESSION_RETRY, TC_TRANSPORT_SESSION_CONCURRENT_STOP, TC_test_platform_threading_wait, TC_test_rpc_SetUp, TC_RPC_SYNC_LIFETIME, TC_RPC_SYNC_HANDLE_SENTINEL, TC_RPC_SYNC_SUCCESS_NO_LEAK, TC_RPC_CANCEL_STILL_WORKS, TC_RPC_LONG_RUN_SESSION, TC_test_sd_SetUp, TC_SD_DESTRUCTOR_EXCEPTION_FIREWALL, TC_test_session_manager_SetUp, TC_SM_REMOVE_001, TC_SM_REMOVE_002, TC_SM_GET_001, TC_SM_MULTI_001, TC_SM_STATE_001, TC_SM_STATE_002, TC_SM_ACTIVITY_001, TC_SM_ACTIVITY_002, TC_SM_EXPIRY_001, TC_SM_EXPIRY_002, TC_SM_COUNT_001, TC_SM_STRUCT_001, TC_SM_STRUCT_002, TC_SM_STRUCT_003, TC_SM_STRUCT_004, TC_SM_CAPACITY_001, TC_EVENT_UNAMBIGUOUS_SUBSCRIPTION, TC_test_tp_SetUp, TC_TRANSPORT_INJECTION, TC_INJECTED_RECEIVE_SESSION_DRAIN, TC_EVENT_NOTIFICATION_REENTRANCY, TC_EVENT_FIELD_REENTRANCY, TC_EVENT_FIELD_SEND_DELIVERS, TC_RPC_HANDLER_RELEASE, TC_test_e2e_system_2, TC_test_full_stack_integration_1</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2006,7 +2006,7 @@
             <td>REQ_PLATFORM_STATIC_005</td>
             <td>Pimpl Static Storage</td>
             <td>REQ_ARCH_008</td>
-            <td class="code-ref">CODE_event_publisher_events_297, CODE_event_subscriber_events_297, CODE_rpc_client_rpc_229, CODE_rpc_server_rpc_217, CODE_sd_client_sd_187, CODE_sd_server_sd_187</td>
+            <td class="code-ref">CODE_event_publisher_events_297, CODE_event_subscriber_events_297, CODE_rpc_client_rpc_229, CODE_rpc_server_rpc_217, CODE_sd_client_sd_205, CODE_sd_server_sd_202</td>
             <td>TC_test_static_alloc_integration_14, TC_STATIC_INT_RPCCLIENT_CTOR, TC_STATIC_INT_RPCSERVER_CTOR, TC_STATIC_INT_SERVICEDEMUX_REGISTER, TC_STATIC_INT_EVENTPUB_CTOR, TC_STATIC_INT_EVENTSUB_CTOR, TC_STATIC_INT_SDCLIENT_CTOR, TC_STATIC_INT_SDSERVER_CTOR</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2639,7 +2639,7 @@
             <td>Extract IPv6 Protocol</td>
             <td>feat_req_someipsd_163, feat_req_someipsd_164</td>
             <td class="code-ref">CODE_sd_message_sd_511, CODE_sd_message_sd_266</td>
-            <td>TC_test_sd_SetUp, TC_SD_IPV6_EP_001, TC_SD_SESSION_001, TC_SD_SESSION_002, TC_SD_SESSION_003, TC_SD_SESSION_004, TC_SD_SESSION_005, TC_SD_SESSION_REBOOT_001</td>
+            <td>TC_test_sd_SetUp, TC_SD_IPV6_EP_001, TC_SD_SESSION_001, TC_SD_SESSION_002, TC_SD_SESSION_003, TC_SD_SESSION_004, TC_SD_SESSION_SHARED, TC_SD_SESSION_SHARED_ORDER, TC_SD_SESSION_005, TC_SD_SESSION_REBOOT_001, TC_SD_SESSION_SHARED_WIRE, TC_SD_SESSION_QUEUED_FIND, TC_SD_SESSION_PRIVATE</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
@@ -2655,7 +2655,7 @@
             <td>Parse Configuration Option Type</td>
             <td>feat_req_someipsd_1163</td>
             <td class="code-ref">CODE_sd_message_sd_158, CODE_sd_message_sd_557</td>
-            <td>TC_test_sd_SetUp, TC_SD_SESSION_001, TC_SD_SESSION_002, TC_SD_SESSION_003, TC_SD_SESSION_004, TC_SD_SESSION_005, TC_SD_SESSION_REBOOT_001</td>
+            <td>TC_test_sd_SetUp, TC_SD_SESSION_001, TC_SD_SESSION_002, TC_SD_SESSION_003, TC_SD_SESSION_004, TC_SD_SESSION_SHARED, TC_SD_SESSION_SHARED_ORDER, TC_SD_SESSION_005, TC_SD_SESSION_REBOOT_001, TC_SD_SESSION_SHARED_WIRE, TC_SD_SESSION_QUEUED_FIND, TC_SD_SESSION_PRIVATE</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
@@ -2718,7 +2718,7 @@
             <td>REQ_SD_080</td>
             <td>Service Find State</td>
             <td>feat_req_someipsd_632</td>
-            <td class="code-ref">CODE_sd_client_sd_104, CODE_sd_server_sd_105</td>
+            <td class="code-ref">CODE_sd_client_sd_108, CODE_sd_server_sd_109</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2726,7 +2726,7 @@
             <td>REQ_SD_080_E01</td>
             <td>Error - SD Subscription Conflict</td>
             <td>-</td>
-            <td class="code-ref">CODE_sd_server_sd_105</td>
+            <td class="code-ref">CODE_sd_server_sd_109</td>
             <td>TC_test_sd_SetUp, TC_SD_E07</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2734,7 +2734,7 @@
             <td>REQ_SD_081</td>
             <td>Send Find Service Message</td>
             <td>feat_req_someipsd_632</td>
-            <td class="code-ref">CODE_sd_client_sd_104, CODE_sd_server_sd_105</td>
+            <td class="code-ref">CODE_sd_client_sd_108, CODE_sd_server_sd_109</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2742,7 +2742,7 @@
             <td>REQ_SD_082</td>
             <td>Service Available State</td>
             <td>feat_req_someipsd_632</td>
-            <td class="code-ref">CODE_sd_client_sd_104, CODE_sd_server_sd_105</td>
+            <td class="code-ref">CODE_sd_client_sd_108, CODE_sd_server_sd_109</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2750,7 +2750,7 @@
             <td>REQ_SD_083</td>
             <td>Offer Service Generation</td>
             <td>feat_req_someipsd_633</td>
-            <td class="code-ref">CODE_sd_client_sd_104, CODE_sd_server_sd_105</td>
+            <td class="code-ref">CODE_sd_client_sd_108, CODE_sd_server_sd_109</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2758,7 +2758,7 @@
             <td>REQ_SD_083_E01</td>
             <td>Error - SD Multiple Subscriptions Same Client</td>
             <td>-</td>
-            <td class="code-ref">CODE_sd_server_sd_105</td>
+            <td class="code-ref">CODE_sd_server_sd_109</td>
             <td>TC_test_sd_SetUp, TC_SD_E08</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2766,7 +2766,7 @@
             <td>REQ_SD_084</td>
             <td>Stop Offer Generation</td>
             <td>feat_req_someipsd_634</td>
-            <td class="code-ref">CODE_sd_client_sd_104, CODE_sd_server_sd_105</td>
+            <td class="code-ref">CODE_sd_client_sd_108, CODE_sd_server_sd_109</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2774,7 +2774,7 @@
             <td>REQ_SD_090</td>
             <td>Subscribe Eventgroup Request</td>
             <td>feat_req_someipsd_629</td>
-            <td class="code-ref">CODE_sd_client_sd_153, CODE_sd_server_sd_148</td>
+            <td class="code-ref">CODE_sd_client_sd_157, CODE_sd_server_sd_152</td>
             <td>TC_test_sd_SetUp, TC_SD_INTEGRATION_003</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2782,7 +2782,7 @@
             <td>REQ_SD_091</td>
             <td>Subscribe Eventgroup Acknowledgment</td>
             <td>feat_req_someipsd_630</td>
-            <td class="code-ref">CODE_sd_client_sd_153, CODE_sd_server_sd_148</td>
+            <td class="code-ref">CODE_sd_client_sd_157, CODE_sd_server_sd_152</td>
             <td>TC_test_sd_SetUp, TC_SD_INTEGRATION_003</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2790,7 +2790,7 @@
             <td>REQ_SD_092</td>
             <td>Subscribe Eventgroup Negative Acknowledgment</td>
             <td>feat_req_someipsd_630</td>
-            <td class="code-ref">CODE_sd_client_sd_153, CODE_sd_server_sd_148</td>
+            <td class="code-ref">CODE_sd_client_sd_157, CODE_sd_server_sd_152</td>
             <td>TC_test_sd_SetUp, TC_SD_INTEGRATION_003</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2798,7 +2798,7 @@
             <td>REQ_SD_093</td>
             <td>Subscription Renewal</td>
             <td>feat_req_someipsd_748</td>
-            <td class="code-ref">CODE_sd_client_sd_153, CODE_sd_server_sd_148</td>
+            <td class="code-ref">CODE_sd_client_sd_157, CODE_sd_server_sd_152</td>
             <td>TC_test_sd_SetUp, TC_SD_INTEGRATION_003</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2806,7 +2806,7 @@
             <td>REQ_SD_094</td>
             <td>Stop Subscribe Generation</td>
             <td>feat_req_someipsd_629</td>
-            <td class="code-ref">CODE_sd_client_sd_153, CODE_sd_server_sd_148</td>
+            <td class="code-ref">CODE_sd_client_sd_157, CODE_sd_server_sd_152</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2814,7 +2814,7 @@
             <td>REQ_SD_100</td>
             <td>Initial Offer Delay</td>
             <td>feat_req_someipsd_425</td>
-            <td class="code-ref">CODE_sd_client_sd_184, CODE_sd_server_sd_177</td>
+            <td class="code-ref">CODE_sd_client_sd_188, CODE_sd_server_sd_181</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2822,7 +2822,7 @@
             <td>REQ_SD_101</td>
             <td>Offer Repetition</td>
             <td>feat_req_someipsd_425</td>
-            <td class="code-ref">CODE_sd_client_sd_184, CODE_sd_server_sd_177</td>
+            <td class="code-ref">CODE_sd_client_sd_188, CODE_sd_server_sd_181</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2830,7 +2830,7 @@
             <td>REQ_SD_102</td>
             <td>Cyclic Offer</td>
             <td>feat_req_someipsd_425</td>
-            <td class="code-ref">CODE_sd_client_sd_184, CODE_sd_server_sd_177</td>
+            <td class="code-ref">CODE_sd_client_sd_188, CODE_sd_server_sd_181</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2838,7 +2838,7 @@
             <td>REQ_SD_103</td>
             <td>Find Repetition</td>
             <td>feat_req_someipsd_632</td>
-            <td class="code-ref">CODE_sd_client_sd_184, CODE_sd_server_sd_177</td>
+            <td class="code-ref">CODE_sd_client_sd_188, CODE_sd_server_sd_181</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2846,7 +2846,7 @@
             <td>REQ_SD_1084</td>
             <td>Subscribe Ack/NAck Reply Address</td>
             <td>feat_req_someipsd_1084</td>
-            <td class="code-ref">CODE_sd_client_sd_637, CODE_sd_client_sd_955, CODE_sd_client_sd_1027, CODE_sd_server_sd_678, CODE_sd_server_sd_727, CODE_sd_server_sd_867, CODE_sd_message_sd_485</td>
+            <td class="code-ref">CODE_sd_client_sd_635, CODE_sd_client_sd_969, CODE_sd_client_sd_1041, CODE_sd_server_sd_650, CODE_sd_server_sd_699, CODE_sd_server_sd_839, CODE_sd_message_sd_485</td>
             <td>TC_SD_1084, TC_SD_024_FIND, TC_SD_024_SUB, TC_SD_024_REBOOT, TC_SD_024_MCAST, TC_SD_024_BUNDLE, TC_SD_171_INDEX, TC_SD_1084_STREAM</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2854,7 +2854,7 @@
             <td>REQ_SD_110</td>
             <td>SD Initial Wait Phase</td>
             <td>feat_req_someipsd_63, feat_req_someipsd_64, feat_req_someipsd_65, feat_req_someipsd_773</td>
-            <td class="code-ref">CODE_sd_server_sd_177, CODE_sd_server_sd_549</td>
+            <td class="code-ref">CODE_sd_server_sd_181, CODE_sd_server_sd_553</td>
             <td>TC_test_sd_SetUp, TC_SD_INTEGRATION_004, TC_SD_TTL_OFFER_001, TC_SD_SPEC_299_OFFER</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2862,7 +2862,7 @@
             <td>REQ_SD_111</td>
             <td>SD Repetition Phase</td>
             <td>feat_req_someipsd_67, feat_req_someipsd_73, feat_req_someipsd_76, feat_req_someipsd_867</td>
-            <td class="code-ref">CODE_sd_server_sd_177, CODE_sd_server_sd_468, CODE_sd_server_sd_549, CODE_sd_types_sd_128, CODE_sd_types_sd_136</td>
+            <td class="code-ref">CODE_sd_server_sd_181, CODE_sd_server_sd_472, CODE_sd_server_sd_553, CODE_sd_types_sd_128, CODE_sd_types_sd_136</td>
             <td>TC_test_sd_SetUp, TC_SD_REPETITION_INTERVAL_001</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2870,7 +2870,7 @@
             <td>REQ_SD_112</td>
             <td>SD Main Phase</td>
             <td>feat_req_someipsd_79, feat_req_someipsd_80, feat_req_someipsd_81, feat_req_someipsd_425, feat_req_someipsd_866</td>
-            <td class="code-ref">CODE_sd_server_sd_177, CODE_sd_server_sd_468, CODE_sd_server_sd_549, CODE_sd_types_sd_136</td>
+            <td class="code-ref">CODE_sd_server_sd_181, CODE_sd_server_sd_472, CODE_sd_server_sd_553, CODE_sd_types_sd_136</td>
             <td>TC_test_sd_SetUp, TC_SD_REPETITION_INTERVAL_001</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2878,7 +2878,7 @@
             <td>REQ_SD_113</td>
             <td>SD Shutdown Behavior</td>
             <td>feat_req_someipsd_820, feat_req_someipsd_821, feat_req_someipsd_830</td>
-            <td class="code-ref">CODE_sd_server_sd_177, CODE_sd_server_sd_549</td>
+            <td class="code-ref">CODE_sd_server_sd_181, CODE_sd_server_sd_553</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2894,7 +2894,7 @@
             <td>REQ_SD_114</td>
             <td>FindService Entry Processing</td>
             <td>feat_req_someipsd_238, feat_req_someipsd_239, feat_req_someipsd_626, feat_req_someipsd_632</td>
-            <td class="code-ref">CODE_sd_client_sd_248, CODE_sd_client_sd_268</td>
+            <td class="code-ref">CODE_sd_client_sd_231, CODE_sd_client_sd_251</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2902,7 +2902,7 @@
             <td>REQ_SD_115</td>
             <td>OfferService Entry Processing</td>
             <td>feat_req_someipsd_252, feat_req_someipsd_253, feat_req_someipsd_633</td>
-            <td class="code-ref">CODE_sd_server_sd_279</td>
+            <td class="code-ref">CODE_sd_server_sd_283</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2910,7 +2910,7 @@
             <td>REQ_SD_115_E01</td>
             <td>Error - SD Offer with Invalid Endpoint</td>
             <td>-</td>
-            <td class="code-ref">CODE_sd_server_sd_279</td>
+            <td class="code-ref">CODE_sd_server_sd_283</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2918,7 +2918,7 @@
             <td>REQ_SD_115_E02</td>
             <td>Error - SD Duplicate Offer Handling</td>
             <td>-</td>
-            <td class="code-ref">CODE_sd_server_sd_279</td>
+            <td class="code-ref">CODE_sd_server_sd_283</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2926,7 +2926,7 @@
             <td>REQ_SD_116</td>
             <td>StopOfferService Entry Processing</td>
             <td>feat_req_someipsd_634, feat_req_someipsd_681</td>
-            <td class="code-ref">CODE_sd_client_sd_248, CODE_sd_client_sd_268</td>
+            <td class="code-ref">CODE_sd_client_sd_231, CODE_sd_client_sd_251</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2934,7 +2934,7 @@
             <td>REQ_SD_116_E01</td>
             <td>Error - SD Subscription to Unavailable Service</td>
             <td>-</td>
-            <td class="code-ref">CODE_sd_client_sd_268, CODE_sd_client_sd_922</td>
+            <td class="code-ref">CODE_sd_client_sd_251, CODE_sd_client_sd_936</td>
             <td>TC_test_sd_SetUp, TC_SD_E10</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2942,7 +2942,7 @@
             <td>REQ_SD_116_E02</td>
             <td>Error - SD ACK Timeout</td>
             <td>-</td>
-            <td class="code-ref">CODE_sd_client_sd_268</td>
+            <td class="code-ref">CODE_sd_client_sd_251</td>
             <td>TC_test_sd_SetUp, TC_SD_E10</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2950,7 +2950,7 @@
             <td>REQ_SD_117</td>
             <td>SubscribeEventgroup Entry Processing</td>
             <td>feat_req_someipsd_321, feat_req_someipsd_322, feat_req_someipsd_629</td>
-            <td class="code-ref">CODE_sd_server_sd_279</td>
+            <td class="code-ref">CODE_sd_server_sd_283</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2958,7 +2958,7 @@
             <td>REQ_SD_118</td>
             <td>StopSubscribeEventgroup Processing</td>
             <td>feat_req_someipsd_433, feat_req_someipsd_629</td>
-            <td class="code-ref">CODE_sd_server_sd_279</td>
+            <td class="code-ref">CODE_sd_server_sd_283</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2966,15 +2966,15 @@
             <td>REQ_SD_119</td>
             <td>SubscribeEventgroupAck Processing</td>
             <td>feat_req_someipsd_613, feat_req_someipsd_614, feat_req_someipsd_630</td>
-            <td class="code-ref">CODE_sd_client_sd_922, CODE_sd_client_sd_955, CODE_sd_client_sd_1256, CODE_sd_server_sd_279</td>
-            <td>TC_test_sd_SetUp, TC_SD_SPEC_613, TC_SD_CLIENT_MC_INT_001, TC_SD_PY_818</td>
+            <td class="code-ref">CODE_sd_client_sd_936, CODE_sd_client_sd_969, CODE_sd_client_sd_1337, CODE_sd_server_sd_283</td>
+            <td>TC_test_sd_SetUp, TC_SD_SUBSCRIBE_ACK_MAJOR, TC_SD_SPEC_613, TC_SD_CLIENT_MC_INT_001, TC_SD_PY_818</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
             <td>REQ_SD_119_E01</td>
             <td>Error - SD Unknown Entry Type</td>
             <td>-</td>
-            <td class="code-ref">CODE_sd_server_sd_279</td>
+            <td class="code-ref">CODE_sd_server_sd_283</td>
             <td>TC_test_sd_SetUp, TC_SD_E11</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2982,7 +2982,7 @@
             <td>REQ_SD_120</td>
             <td>SubscribeEventgroupNack Processing</td>
             <td>feat_req_someipsd_618, feat_req_someipsd_630</td>
-            <td class="code-ref">CODE_sd_client_sd_922, CODE_sd_client_sd_955, CODE_sd_client_sd_1256, CODE_sd_message_sd_249</td>
+            <td class="code-ref">CODE_sd_client_sd_936, CODE_sd_client_sd_969, CODE_sd_client_sd_1337, CODE_sd_message_sd_249</td>
             <td>TC_test_sd_SetUp, TC_SD_SPEC_120</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -2990,7 +2990,7 @@
             <td>REQ_SD_120_E01</td>
             <td>Error - SD Option Index Out of Range</td>
             <td>-</td>
-            <td class="code-ref">CODE_sd_client_sd_274, CODE_sd_client_sd_405, CODE_sd_client_sd_922</td>
+            <td class="code-ref">CODE_sd_client_sd_257, CODE_sd_client_sd_394, CODE_sd_client_sd_936</td>
             <td>TC_test_sd_SetUp, TC_SD_E12</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3022,7 +3022,7 @@
             <td>REQ_SD_123_E01</td>
             <td>Error - SD Invalid Multicast Address in Option</td>
             <td>-</td>
-            <td class="code-ref">CODE_sd_client_sd_274, CODE_sd_client_sd_405, CODE_sd_client_sd_922</td>
+            <td class="code-ref">CODE_sd_client_sd_257, CODE_sd_client_sd_394, CODE_sd_client_sd_936</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3054,7 +3054,7 @@
             <td>REQ_SD_127</td>
             <td>Handling Conflicting Options</td>
             <td>feat_req_someipsd_1145, feat_req_someipsd_1146</td>
-            <td class="code-ref">CODE_sd_client_sd_184</td>
+            <td class="code-ref">CODE_sd_client_sd_188</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3062,7 +3062,7 @@
             <td>REQ_SD_130</td>
             <td>Server Service State Machine</td>
             <td>feat_req_someipsd_627, feat_req_someipsd_628, feat_req_someipsd_629</td>
-            <td class="code-ref">CODE_sd_server_sd_177, CODE_sd_server_sd_549</td>
+            <td class="code-ref">CODE_sd_server_sd_181, CODE_sd_server_sd_553</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3070,7 +3070,7 @@
             <td>REQ_SD_131</td>
             <td>Client Service State Machine</td>
             <td>feat_req_someipsd_627, feat_req_someipsd_628, feat_req_someipsd_630</td>
-            <td class="code-ref">CODE_sd_client_sd_184, CODE_sd_types_sd_91</td>
+            <td class="code-ref">CODE_sd_client_sd_188, CODE_sd_types_sd_91</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3094,7 +3094,7 @@
             <td>REQ_SD_140</td>
             <td>Service Endpoint Association</td>
             <td>feat_req_someipsd_810, feat_req_someipsd_815</td>
-            <td class="code-ref">CODE_sd_server_sd_177, CODE_sd_server_sd_549</td>
+            <td class="code-ref">CODE_sd_server_sd_181, CODE_sd_server_sd_553</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3102,7 +3102,7 @@
             <td>REQ_SD_141</td>
             <td>Multicast Endpoint Association</td>
             <td>feat_req_someipsd_722, feat_req_someipsd_723</td>
-            <td class="code-ref">CODE_sd_server_sd_177, CODE_sd_server_sd_549</td>
+            <td class="code-ref">CODE_sd_server_sd_181, CODE_sd_server_sd_553</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3110,7 +3110,7 @@
             <td>REQ_SD_142</td>
             <td>Initial Event Sending</td>
             <td>feat_req_someipsd_789, feat_req_someipsd_833</td>
-            <td class="code-ref">CODE_sd_server_sd_177, CODE_sd_server_sd_549</td>
+            <td class="code-ref">CODE_sd_server_sd_181, CODE_sd_server_sd_553</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3118,7 +3118,7 @@
             <td>REQ_SD_150</td>
             <td>SD Malformed Message Handling</td>
             <td>feat_req_someipsd_900, feat_req_someipsd_1220</td>
-            <td class="code-ref">CODE_sd_server_sd_177, CODE_sd_server_sd_549</td>
+            <td class="code-ref">CODE_sd_server_sd_181, CODE_sd_server_sd_553</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3126,7 +3126,7 @@
             <td>REQ_SD_151</td>
             <td>SD Invalid Entry Handling</td>
             <td>feat_req_someipsd_1141, feat_req_someipsd_1233</td>
-            <td class="code-ref">CODE_sd_server_sd_177, CODE_sd_server_sd_549</td>
+            <td class="code-ref">CODE_sd_server_sd_181, CODE_sd_server_sd_553</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3134,7 +3134,7 @@
             <td>REQ_SD_152</td>
             <td>SD TTL Expiry Handling</td>
             <td>feat_req_someipsd_681, feat_req_someipsd_682, feat_req_someipsd_748</td>
-            <td class="code-ref">CODE_sd_server_sd_177, CODE_sd_server_sd_549</td>
+            <td class="code-ref">CODE_sd_server_sd_181, CODE_sd_server_sd_553</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3142,7 +3142,7 @@
             <td>REQ_SD_160</td>
             <td>SD Multicast Transmission</td>
             <td>feat_req_someipsd_100, feat_req_someipsd_105</td>
-            <td class="code-ref">CODE_sd_client_sd_1027, CODE_sd_message_sd_347</td>
+            <td class="code-ref">CODE_sd_client_sd_1041, CODE_sd_message_sd_347</td>
             <td>TC_test_sd_SetUp, TC_SD_INTEGRATION_004</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3150,7 +3150,7 @@
             <td>REQ_SD_161</td>
             <td>SD Unicast Response</td>
             <td>feat_req_someipsd_90, feat_req_someipsd_91, feat_req_someipsd_826</td>
-            <td class="code-ref">CODE_sd_client_sd_1027</td>
+            <td class="code-ref">CODE_sd_client_sd_1041</td>
             <td>TC_test_sd_SetUp, TC_SD_INTEGRATION_004</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3166,7 +3166,7 @@
             <td>REQ_SD_171</td>
             <td>SD Reboot Detection Response</td>
             <td>feat_req_someipsd_764, feat_req_someipsd_765, feat_req_someipsd_872</td>
-            <td class="code-ref">CODE_sd_client_sd_576, CODE_sd_client_sd_955</td>
+            <td class="code-ref">CODE_sd_client_sd_574, CODE_sd_client_sd_969</td>
             <td>TC_test_sd_SetUp, TC_SD_171_SPLIT, TC_SD_171_ACK, TC_SD_171_INDEX</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3222,7 +3222,7 @@
             <td>REQ_SD_210</td>
             <td>SD Header Field Parsing</td>
             <td>feat_req_someipsd_59, feat_req_someipsd_61, feat_req_someipsd_62</td>
-            <td class="code-ref">CODE_sd_client_sd_184</td>
+            <td class="code-ref">CODE_sd_client_sd_188</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3230,7 +3230,7 @@
             <td>REQ_SD_211</td>
             <td>SD Session ID Handling</td>
             <td>feat_req_someipsd_96, feat_req_someipsd_94, feat_req_someipsd_863</td>
-            <td class="code-ref">CODE_sd_client_sd_184, CODE_sd_client_sd_274, CODE_sd_client_sd_1027</td>
+            <td class="code-ref">CODE_sd_client_sd_188, CODE_sd_client_sd_257, CODE_sd_client_sd_1041</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3238,7 +3238,7 @@
             <td>REQ_SD_212</td>
             <td>SD Reboot Flag Management</td>
             <td>feat_req_someipsd_83, feat_req_someipsd_84, feat_req_someipsd_85, feat_req_someipsd_87, feat_req_someipsd_89</td>
-            <td class="code-ref">CODE_sd_client_sd_184</td>
+            <td class="code-ref">CODE_sd_client_sd_188</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3246,7 +3246,7 @@
             <td>REQ_SD_220</td>
             <td>SD Entry Common Fields</td>
             <td>feat_req_someipsd_122, feat_req_someipsd_126, feat_req_someipsd_127, feat_req_someipsd_128, feat_req_someipsd_129, feat_req_someipsd_212, feat_req_someipsd_214</td>
-            <td class="code-ref">CODE_sd_server_sd_240, CODE_sd_server_sd_602</td>
+            <td class="code-ref">CODE_sd_server_sd_244, CODE_sd_server_sd_590</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3254,7 +3254,7 @@
             <td>REQ_SD_221</td>
             <td>SD Service Entry Format</td>
             <td>feat_req_someipsd_133, feat_req_someipsd_137, feat_req_someipsd_138, feat_req_someipsd_139, feat_req_someipsd_140</td>
-            <td class="code-ref">CODE_sd_server_sd_240, CODE_sd_server_sd_602</td>
+            <td class="code-ref">CODE_sd_server_sd_244, CODE_sd_server_sd_590</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3262,7 +3262,7 @@
             <td>REQ_SD_222</td>
             <td>SD Eventgroup Entry Format</td>
             <td>feat_req_someipsd_149, feat_req_someipsd_151, feat_req_someipsd_152, feat_req_someipsd_157, feat_req_someipsd_158</td>
-            <td class="code-ref">CODE_sd_server_sd_240, CODE_sd_server_sd_602</td>
+            <td class="code-ref">CODE_sd_server_sd_244, CODE_sd_server_sd_590</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3278,7 +3278,7 @@
             <td>REQ_SD_223</td>
             <td>SD Entry Multiple Entries per Message</td>
             <td>feat_req_someipsd_159, feat_req_someipsd_160, feat_req_someipsd_161, feat_req_someipsd_162, feat_req_someipsd_163, feat_req_someipsd_164</td>
-            <td class="code-ref">CODE_sd_server_sd_240, CODE_sd_server_sd_602</td>
+            <td class="code-ref">CODE_sd_server_sd_244, CODE_sd_server_sd_590</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3286,7 +3286,7 @@
             <td>REQ_SD_230</td>
             <td>SD Configuration Option</td>
             <td>feat_req_someipsd_182, feat_req_someipsd_183, feat_req_someipsd_184</td>
-            <td class="code-ref">CODE_sd_client_sd_274, CODE_sd_client_sd_405, CODE_sd_client_sd_1027</td>
+            <td class="code-ref">CODE_sd_client_sd_257, CODE_sd_client_sd_394, CODE_sd_client_sd_1041</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3294,7 +3294,7 @@
             <td>REQ_SD_231</td>
             <td>SD Load Balancing Option Format</td>
             <td>feat_req_someipsd_146, feat_req_someipsd_770</td>
-            <td class="code-ref">CODE_sd_client_sd_274, CODE_sd_client_sd_405</td>
+            <td class="code-ref">CODE_sd_client_sd_257, CODE_sd_client_sd_394</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3302,7 +3302,7 @@
             <td>REQ_SD_232</td>
             <td>SD IPv4 Endpoint Option Format</td>
             <td>feat_req_someipsd_197, feat_req_someipsd_199, feat_req_someipsd_200, feat_req_someipsd_201</td>
-            <td class="code-ref">CODE_sd_client_sd_274, CODE_sd_client_sd_405</td>
+            <td class="code-ref">CODE_sd_client_sd_257, CODE_sd_client_sd_394</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3318,7 +3318,7 @@
             <td>REQ_SD_234</td>
             <td>SD IPv4 Multicast Option Format</td>
             <td>feat_req_someipsd_724, feat_req_someipsd_725, feat_req_someipsd_733, feat_req_someipsd_749</td>
-            <td class="code-ref">CODE_sd_client_sd_274, CODE_sd_client_sd_405, CODE_sd_client_sd_1027</td>
+            <td class="code-ref">CODE_sd_client_sd_257, CODE_sd_client_sd_394, CODE_sd_client_sd_1041</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3342,7 +3342,7 @@
             <td>REQ_SD_240</td>
             <td>SD Option Index and Run Length</td>
             <td>feat_req_someipsd_332, feat_req_someipsd_333, feat_req_someipsd_342, feat_req_someipsd_343</td>
-            <td class="code-ref">CODE_sd_client_sd_274, CODE_sd_client_sd_405, CODE_sd_client_sd_1027</td>
+            <td class="code-ref">CODE_sd_client_sd_257, CODE_sd_client_sd_394, CODE_sd_client_sd_1041</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3350,7 +3350,7 @@
             <td>REQ_SD_241</td>
             <td>SD Option Run Processing</td>
             <td>feat_req_someipsd_346, feat_req_someipsd_347, feat_req_someipsd_348, feat_req_someipsd_351</td>
-            <td class="code-ref">CODE_sd_client_sd_274</td>
+            <td class="code-ref">CODE_sd_client_sd_257</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3374,7 +3374,7 @@
             <td>REQ_SD_250</td>
             <td>SD FindService Message Construction</td>
             <td>feat_req_someipsd_217, feat_req_someipsd_218, feat_req_someipsd_219, feat_req_someipsd_220</td>
-            <td class="code-ref">CODE_sd_server_sd_240, CODE_sd_server_sd_432, CODE_sd_server_sd_468</td>
+            <td class="code-ref">CODE_sd_server_sd_244, CODE_sd_server_sd_436, CODE_sd_server_sd_472</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3382,7 +3382,7 @@
             <td>REQ_SD_251</td>
             <td>SD FindService Response Behavior</td>
             <td>feat_req_someipsd_224, feat_req_someipsd_225, feat_req_someipsd_227, feat_req_someipsd_766, feat_req_someipsd_767</td>
-            <td class="code-ref">CODE_sd_server_sd_240, CODE_sd_server_sd_432, CODE_sd_server_sd_468</td>
+            <td class="code-ref">CODE_sd_server_sd_244, CODE_sd_server_sd_436, CODE_sd_server_sd_472</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3390,7 +3390,7 @@
             <td>REQ_SD_260</td>
             <td>SD OfferService Message Construction</td>
             <td>feat_req_someipsd_221, feat_req_someipsd_233, feat_req_someipsd_235, feat_req_someipsd_236, feat_req_someipsd_237</td>
-            <td class="code-ref">CODE_sd_server_sd_240, CODE_sd_server_sd_432, CODE_sd_server_sd_468</td>
+            <td class="code-ref">CODE_sd_server_sd_244, CODE_sd_server_sd_436, CODE_sd_server_sd_472</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3406,8 +3406,8 @@
             <td>REQ_SD_270</td>
             <td>SD SubscribeEventgroup Construction</td>
             <td>feat_req_someipsd_230, feat_req_someipsd_429, feat_req_someipsd_430, feat_req_someipsd_431, feat_req_someipsd_432, feat_req_someipsd_428</td>
-            <td class="code-ref">CODE_sd_client_sd_274, CODE_sd_server_sd_261</td>
-            <td>TC_test_sd_SetUp</td>
+            <td class="code-ref">CODE_sd_client_sd_257, CODE_sd_server_sd_265</td>
+            <td>TC_test_sd_SetUp, TC_SD_SUBSCRIBE_MAJOR, TC_SD_SUBSCRIBE_ACK_MAJOR</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
         <tr>
@@ -3422,7 +3422,7 @@
             <td>REQ_SD_272</td>
             <td>SD SubscribeEventgroupAck Construction</td>
             <td>feat_req_someipsd_612, feat_req_someipsd_613, feat_req_someipsd_614, feat_req_someipsd_619, feat_req_someipsd_844</td>
-            <td class="code-ref">CODE_sd_server_sd_261, CODE_sd_server_sd_279, CODE_sd_server_sd_867</td>
+            <td class="code-ref">CODE_sd_server_sd_265, CODE_sd_server_sd_283, CODE_sd_server_sd_839</td>
             <td>TC_test_sd_SetUp, TC_SD_SPEC_272, TC_SD_SPEC_272_UNICAST</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3430,7 +3430,7 @@
             <td>REQ_SD_273</td>
             <td>SD SubscribeEventgroupNack Construction</td>
             <td>feat_req_someipsd_617, feat_req_someipsd_869, feat_req_someipsd_870</td>
-            <td class="code-ref">CODE_sd_server_sd_261</td>
+            <td class="code-ref">CODE_sd_server_sd_265</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3438,7 +3438,7 @@
             <td>REQ_SD_274</td>
             <td>SD StopSubscribeEventgroup Construction</td>
             <td>feat_req_someipsd_433, feat_req_someipsd_440, feat_req_someipsd_441, feat_req_someipsd_442</td>
-            <td class="code-ref">CODE_sd_client_sd_1139</td>
+            <td class="code-ref">CODE_sd_client_sd_1153</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3446,7 +3446,7 @@
             <td>REQ_SD_280</td>
             <td>SD Timing Configuration</td>
             <td>feat_req_someipsd_66, feat_req_someipsd_68, feat_req_someipsd_72</td>
-            <td class="code-ref">CODE_sd_server_sd_948</td>
+            <td class="code-ref">CODE_sd_server_sd_908</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3470,7 +3470,7 @@
             <td>REQ_SD_283</td>
             <td>SD Response Delay Configuration</td>
             <td>feat_req_someipsd_106, feat_req_someipsd_107, feat_req_someipsd_109</td>
-            <td class="code-ref">CODE_sd_server_sd_948</td>
+            <td class="code-ref">CODE_sd_server_sd_908</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3478,7 +3478,7 @@
             <td>REQ_SD_290</td>
             <td>SD Server Endpoint Registration</td>
             <td>feat_req_someipsd_806, feat_req_someipsd_807, feat_req_someipsd_808, feat_req_someipsd_809, feat_req_someipsd_811</td>
-            <td class="code-ref">CODE_sd_server_sd_635</td>
+            <td class="code-ref">CODE_sd_server_sd_607</td>
             <td>TC_test_sd_SetUp, TC_SD_OFFER_TCP_PROTO</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3494,7 +3494,7 @@
             <td>REQ_SD_292</td>
             <td>SD Multicast Endpoint Handling</td>
             <td>feat_req_someipsd_751, feat_req_someipsd_752, feat_req_someipsd_754, feat_req_someipsd_755, feat_req_someipsd_756, feat_req_someipsd_757, feat_req_someipsd_758</td>
-            <td class="code-ref">CODE_sd_server_sd_635</td>
+            <td class="code-ref">CODE_sd_server_sd_607</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3510,7 +3510,7 @@
             <td>REQ_SD_300</td>
             <td>SD Service Offer Processing</td>
             <td>feat_req_someipsd_762, feat_req_someipsd_763, feat_req_someipsd_828, feat_req_someipsd_829</td>
-            <td class="code-ref">CODE_sd_server_sd_678</td>
+            <td class="code-ref">CODE_sd_server_sd_650</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3550,7 +3550,7 @@
             <td>REQ_SD_311</td>
             <td>SD Reboot Recovery</td>
             <td>feat_req_someipsd_871, feat_req_someipsd_793, feat_req_someipsd_794</td>
-            <td class="code-ref">CODE_sd_client_sd_637, CODE_sd_client_sd_922, CODE_sd_client_sd_955</td>
+            <td class="code-ref">CODE_sd_client_sd_635, CODE_sd_client_sd_936, CODE_sd_client_sd_969</td>
             <td>TC_test_sd_SetUp, TC_SD_024_REBOOT, TC_SD_024_BUNDLE, TC_SD_171_SPLIT, TC_SD_171_ACK, TC_SD_171_INDEX, TC_SD_1084_STREAM</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3558,7 +3558,7 @@
             <td>REQ_SD_312</td>
             <td>SD Service Stop Handling</td>
             <td>feat_req_someipsd_831, feat_req_someipsd_832, feat_req_someipsd_834</td>
-            <td class="code-ref">CODE_sd_server_sd_678</td>
+            <td class="code-ref">CODE_sd_server_sd_650</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3574,7 +3574,7 @@
             <td>REQ_SD_330</td>
             <td>SD Initial Event Sending</td>
             <td>feat_req_someipsd_833, feat_req_someipsd_1166, feat_req_someipsd_1167, feat_req_someipsd_1168</td>
-            <td class="code-ref">CODE_sd_server_sd_710</td>
+            <td class="code-ref">CODE_sd_server_sd_682</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3582,7 +3582,7 @@
             <td>REQ_SD_331</td>
             <td>SD Initial Event Requesting</td>
             <td>feat_req_someipsd_322, feat_req_someipsd_1187, feat_req_someipsd_1188, feat_req_someipsd_1191, feat_req_someipsd_1192, feat_req_someipsd_1193, feat_req_someipsd_1194, feat_req_someipsd_946</td>
-            <td class="code-ref">CODE_event_publisher_events_366, CODE_sd_client_sd_274, CODE_sd_client_sd_922, CODE_sd_client_sd_955, CODE_sd_message_sd_667, CODE_sd_server_sd_867</td>
+            <td class="code-ref">CODE_event_publisher_events_366, CODE_sd_client_sd_257, CODE_sd_client_sd_936, CODE_sd_client_sd_969, CODE_sd_message_sd_667, CODE_sd_server_sd_839</td>
             <td>TC_test_sd_SetUp, TC_SD_1194_FLAG, TC_SD_1194_CLIENT, TC_SD_1194_CAPABLE, TC_SD_1194_FIELD</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3590,7 +3590,7 @@
             <td>REQ_SD_340</td>
             <td>SD Error Handling</td>
             <td>feat_req_someipsd_1162, feat_req_someipsd_1164, feat_req_someipsd_1221, feat_req_someipsd_1227, feat_req_someipsd_1228</td>
-            <td class="code-ref">CODE_sd_client_sd_1358, CODE_sd_types_sd_53</td>
+            <td class="code-ref">CODE_sd_client_sd_1443, CODE_sd_types_sd_53</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3598,7 +3598,7 @@
             <td>REQ_SD_341</td>
             <td>SD Option Conflict Resolution</td>
             <td>feat_req_someipsd_1140, feat_req_someipsd_1147, feat_req_someipsd_1149</td>
-            <td class="code-ref">CODE_sd_client_sd_1358, CODE_sd_server_sd_710</td>
+            <td class="code-ref">CODE_sd_client_sd_1443, CODE_sd_server_sd_682</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3606,7 +3606,7 @@
             <td>REQ_SD_342</td>
             <td>SD Security Considerations</td>
             <td>feat_req_someipsd_1176, feat_req_someipsd_1177, feat_req_someipsd_1178, feat_req_someipsd_1179, feat_req_someipsd_1180, feat_req_someipsd_1182, feat_req_someipsd_1184</td>
-            <td class="code-ref">CODE_sd_client_sd_1358, CODE_sd_server_sd_710</td>
+            <td class="code-ref">CODE_sd_client_sd_1443, CODE_sd_server_sd_682</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3614,7 +3614,7 @@
             <td>REQ_SD_343</td>
             <td>SD IPv4 SD Endpoint Processing</td>
             <td>feat_req_someipsd_1114, feat_req_someipsd_1151, feat_req_someipsd_1152, feat_req_someipsd_1153, feat_req_someipsd_1154, feat_req_someipsd_1155, feat_req_someipsd_1156</td>
-            <td class="code-ref">CODE_sd_client_sd_1027, CODE_sd_client_sd_1358, CODE_sd_message_sd_903, CODE_sd_message_sd_936, CODE_sd_server_sd_678, CODE_sd_server_sd_710, CODE_sd_message_sd_436, CODE_sd_message_sd_449, CODE_sd_message_sd_485</td>
+            <td class="code-ref">CODE_sd_client_sd_1041, CODE_sd_client_sd_1443, CODE_sd_message_sd_903, CODE_sd_message_sd_936, CODE_sd_server_sd_650, CODE_sd_server_sd_682, CODE_sd_message_sd_436, CODE_sd_message_sd_449, CODE_sd_message_sd_485</td>
             <td>TC_test_sd_SetUp, TC_SD_024_PLACE, TC_SD_024_FIND, TC_SD_024_SUB, TC_SD_024_REBOOT, TC_SD_024_SKIP, TC_SD_024_INDEX16, TC_SD_024_MCAST</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3622,7 +3622,7 @@
             <td>REQ_SD_344</td>
             <td>SD Mandatory Feature Set</td>
             <td>feat_req_someipsd_1248, feat_req_someipsd_1249, feat_req_someipsd_1250, feat_req_someipsd_1251, feat_req_someipsd_1252, feat_req_someipsd_1253</td>
-            <td class="code-ref">CODE_sd_client_sd_1358, CODE_sd_server_sd_710</td>
+            <td class="code-ref">CODE_sd_client_sd_1443, CODE_sd_server_sd_682</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3630,7 +3630,7 @@
             <td>REQ_SD_345</td>
             <td>SD Unicast Flag Processing</td>
             <td>feat_req_someipsd_1187, feat_req_someipsd_1188</td>
-            <td class="code-ref">CODE_sd_server_sd_710</td>
+            <td class="code-ref">CODE_sd_server_sd_682</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3638,7 +3638,7 @@
             <td>REQ_SD_346</td>
             <td>SD Service State Machine Details</td>
             <td>feat_req_someipsd_624, feat_req_someipsd_631, feat_req_someipsd_684, feat_req_someipsd_691</td>
-            <td class="code-ref">CODE_sd_client_sd_1027, CODE_sd_client_sd_1358</td>
+            <td class="code-ref">CODE_sd_client_sd_1041, CODE_sd_client_sd_1443</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3646,7 +3646,7 @@
             <td>REQ_SD_347</td>
             <td>SD Subscription Renewal</td>
             <td>feat_req_someipsd_839, feat_req_someipsd_840, feat_req_someipsd_841, feat_req_someipsd_842, feat_req_someipsd_843</td>
-            <td class="code-ref">CODE_sd_server_sd_727</td>
+            <td class="code-ref">CODE_sd_server_sd_699</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3654,7 +3654,7 @@
             <td>REQ_SD_348</td>
             <td>SD Publish/Subscribe Event Flow</td>
             <td>feat_req_someipsd_836, feat_req_someipsd_837, feat_req_someipsd_838, feat_req_someipsd_1239</td>
-            <td class="code-ref">CODE_sd_client_sd_1027, CODE_sd_client_sd_1358</td>
+            <td class="code-ref">CODE_sd_client_sd_1041, CODE_sd_client_sd_1443</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3662,7 +3662,7 @@
             <td>REQ_SD_349</td>
             <td>SD Duplicate Offer Handling</td>
             <td>feat_req_someipsd_844, feat_req_someipsd_849, feat_req_someipsd_850, feat_req_someipsd_851</td>
-            <td class="code-ref">CODE_sd_server_sd_727</td>
+            <td class="code-ref">CODE_sd_server_sd_699</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3670,7 +3670,7 @@
             <td>REQ_SD_350</td>
             <td>SD Entry Aggregation</td>
             <td>feat_req_someipsd_852, feat_req_someipsd_853, feat_req_someipsd_854, feat_req_someipsd_855, feat_req_someipsd_856</td>
-            <td class="code-ref">CODE_sd_server_sd_727</td>
+            <td class="code-ref">CODE_sd_server_sd_699</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3678,7 +3678,7 @@
             <td>REQ_SD_351</td>
             <td>SD Startup Behavior</td>
             <td>feat_req_someipsd_857, feat_req_someipsd_858, feat_req_someipsd_862, feat_req_someipsd_864</td>
-            <td class="code-ref">CODE_sd_server_sd_727</td>
+            <td class="code-ref">CODE_sd_server_sd_699</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3686,7 +3686,7 @@
             <td>REQ_SD_352</td>
             <td>SD Advanced Reboot Detection</td>
             <td>feat_req_someipsd_796, feat_req_someipsd_797, feat_req_someipsd_798</td>
-            <td class="code-ref">CODE_sd_server_sd_727</td>
+            <td class="code-ref">CODE_sd_server_sd_699</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3694,7 +3694,7 @@
             <td>REQ_SD_353</td>
             <td>SD Service Timeout Handling</td>
             <td>feat_req_someipsd_790, feat_req_someipsd_791</td>
-            <td class="code-ref">CODE_sd_server_sd_727</td>
+            <td class="code-ref">CODE_sd_server_sd_699</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3702,7 +3702,7 @@
             <td>REQ_SD_354</td>
             <td>SD Subscribe Multicast Handling</td>
             <td>feat_req_someipsd_747, feat_req_someipsd_1134, feat_req_someipsd_1136, feat_req_someipsd_1137</td>
-            <td class="code-ref">CODE_sd_server_sd_727</td>
+            <td class="code-ref">CODE_sd_server_sd_699</td>
             <td>TC_test_sd_SetUp</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3726,7 +3726,7 @@
             <td>REQ_SD_818</td>
             <td>Subscribe Family Unicast Transport</td>
             <td>feat_req_someipsd_818</td>
-            <td class="code-ref">CODE_sd_client_sd_274, CODE_sd_client_sd_405, CODE_sd_server_sd_635, CODE_sd_server_sd_678</td>
+            <td class="code-ref">CODE_sd_client_sd_257, CODE_sd_client_sd_394, CODE_sd_server_sd_607, CODE_sd_server_sd_650</td>
             <td>TC_test_sd_SetUp, TC_SD_SPEC_818, TC_SD_SPEC_818_RX, TC_SD_PY_818, TC_SD_PY_DEMO</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -3734,7 +3734,7 @@
             <td>REQ_SD_848</td>
             <td>Subscribe IPv4 UDP and TCP Endpoints</td>
             <td>feat_req_someipsd_848</td>
-            <td class="code-ref">CODE_sd_server_sd_727</td>
+            <td class="code-ref">CODE_sd_server_sd_699</td>
             <td>TC_SD_848, TC_SD_848_DUP</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -5518,7 +5518,7 @@
             <td>REQ_TRANSPORT_011_E01</td>
             <td>Error - Multicast Join Failure</td>
             <td>-</td>
-            <td class="code-ref">CODE_sd_client_sd_134, CODE_sd_client_sd_835, CODE_sd_server_sd_139, CODE_event_driven_udp_transport_transport_171, CODE_event_driven_udp_transport_transport_183, CODE_udp_transport_transport_260, CODE_udp_transport_transport_320, CODE_udp_transport_transport_465, CODE_multicast_membership_sd_52, CODE_udp_transport_transport_148</td>
+            <td class="code-ref">CODE_sd_client_sd_138, CODE_sd_client_sd_849, CODE_sd_server_sd_143, CODE_event_driven_udp_transport_transport_171, CODE_event_driven_udp_transport_transport_183, CODE_udp_transport_transport_260, CODE_udp_transport_transport_320, CODE_udp_transport_transport_465, CODE_multicast_membership_sd_52, CODE_udp_transport_transport_148</td>
             <td>TC_test_event_driven_udp_transport_TEST, TC_test_multicast_membership_t0, TC_MC_MEMBERSHIP_001, TC_MC_MEMBERSHIP_002, TC_SD_SERVER_MC_001, TC_SD_SERVER_MC_002, TC_SD_CLIENT_MC_001, TC_SD_CLIENT_MC_002, TC_SD_CLIENT_MC_INT_001, TC_test_udp_transport_SetUp, TC_UDP_MC_E01, TC_UDP_MC_E02, TC_UDP_E05</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -5534,7 +5534,7 @@
             <td>REQ_TRANSPORT_011_E03</td>
             <td>Error - Multicast Join Recovery</td>
             <td>-</td>
-            <td class="code-ref">CODE_sd_client_sd_835, CODE_sd_client_sd_873, CODE_sd_client_sd_908, CODE_sd_server_sd_418, CODE_multicast_membership_sd_40, CODE_multicast_membership_sd_52</td>
+            <td class="code-ref">CODE_sd_client_sd_849, CODE_sd_client_sd_887, CODE_sd_client_sd_922, CODE_sd_server_sd_422, CODE_multicast_membership_sd_40, CODE_multicast_membership_sd_52</td>
             <td>TC_test_multicast_membership_t0, TC_MC_MEMBERSHIP_002, TC_MC_MEMBERSHIP_003, TC_MC_MEMBERSHIP_004, TC_MC_MEMBERSHIP_005, TC_MC_MEMBERSHIP_006, TC_MC_MEMBERSHIP_007, TC_SD_SERVER_MC_005, TC_SD_SERVER_MC_003, TC_SD_SERVER_MC_004</td>
             <td><span class="status-ok">✓ Complete</span></td>
         </tr>
@@ -6845,128 +6845,128 @@
             <td>feat_req_someip_710, feat_req_someip_711, feat_req_someip_712, feat_req_someip_92</td>
         </tr>
         <tr>
-            <td>CODE_sd_client_sd_1027</td>
-            <td class="code-ref">src/sd/sd_client.cpp:1027</td>
+            <td>CODE_sd_client_sd_1041</td>
+            <td class="code-ref">src/sd/sd_client.cpp:1041</td>
             <td>REQ_SD_160, REQ_SD_161, REQ_SD_211, REQ_SD_230, REQ_SD_234, REQ_SD_240, REQ_SD_346, REQ_SD_348, REQ_SD_1084, REQ_SD_343</td>
             <td>feat_req_someipsd_1084, feat_req_someipsd_1114</td>
         </tr>
         <tr>
-            <td>CODE_sd_client_sd_104</td>
-            <td class="code-ref">src/sd/sd_client.cpp:104</td>
+            <td>CODE_sd_client_sd_108</td>
+            <td class="code-ref">src/sd/sd_client.cpp:108</td>
             <td>REQ_SD_080, REQ_SD_081, REQ_SD_082, REQ_SD_083, REQ_SD_084</td>
             <td>-</td>
         </tr>
         <tr>
-            <td>CODE_sd_client_sd_1139</td>
-            <td class="code-ref">src/sd/sd_client.cpp:1139</td>
+            <td>CODE_sd_client_sd_1153</td>
+            <td class="code-ref">src/sd/sd_client.cpp:1153</td>
             <td>REQ_SD_274</td>
             <td>-</td>
         </tr>
         <tr>
-            <td>CODE_sd_client_sd_1256</td>
-            <td class="code-ref">src/sd/sd_client.cpp:1256</td>
+            <td>CODE_sd_client_sd_1337</td>
+            <td class="code-ref">src/sd/sd_client.cpp:1337</td>
             <td>REQ_SD_119, REQ_SD_120</td>
             <td>-</td>
         </tr>
         <tr>
-            <td>CODE_sd_client_sd_134</td>
-            <td class="code-ref">src/sd/sd_client.cpp:134</td>
+            <td>CODE_sd_client_sd_138</td>
+            <td class="code-ref">src/sd/sd_client.cpp:138</td>
             <td>REQ_TRANSPORT_011_E01</td>
             <td>-</td>
         </tr>
         <tr>
-            <td>CODE_sd_client_sd_1358</td>
-            <td class="code-ref">src/sd/sd_client.cpp:1358</td>
+            <td>CODE_sd_client_sd_1443</td>
+            <td class="code-ref">src/sd/sd_client.cpp:1443</td>
             <td>REQ_SD_340, REQ_SD_341, REQ_SD_342, REQ_SD_343, REQ_SD_344, REQ_SD_346, REQ_SD_348</td>
             <td>-</td>
         </tr>
         <tr>
-            <td>CODE_sd_client_sd_153</td>
-            <td class="code-ref">src/sd/sd_client.cpp:153</td>
+            <td>CODE_sd_client_sd_157</td>
+            <td class="code-ref">src/sd/sd_client.cpp:157</td>
             <td>REQ_SD_090, REQ_SD_091, REQ_SD_092, REQ_SD_093, REQ_SD_094</td>
             <td>-</td>
         </tr>
         <tr>
-            <td>CODE_sd_client_sd_184</td>
-            <td class="code-ref">src/sd/sd_client.cpp:184</td>
+            <td>CODE_sd_client_sd_188</td>
+            <td class="code-ref">src/sd/sd_client.cpp:188</td>
             <td>REQ_SD_100, REQ_SD_101, REQ_SD_102, REQ_SD_103, REQ_SD_127, REQ_SD_131, REQ_SD_210, REQ_SD_211, REQ_SD_212</td>
             <td>-</td>
         </tr>
         <tr>
-            <td>CODE_sd_client_sd_187</td>
-            <td class="code-ref">include/sd/sd_client.h:187</td>
+            <td>CODE_sd_client_sd_205</td>
+            <td class="code-ref">include/sd/sd_client.h:205</td>
             <td>REQ_PLATFORM_STATIC_005</td>
             <td>-</td>
         </tr>
         <tr>
-            <td>CODE_sd_client_sd_248</td>
-            <td class="code-ref">src/sd/sd_client.cpp:248</td>
+            <td>CODE_sd_client_sd_231</td>
+            <td class="code-ref">src/sd/sd_client.cpp:231</td>
             <td>REQ_SD_114, REQ_SD_116</td>
             <td>-</td>
         </tr>
         <tr>
-            <td>CODE_sd_client_sd_268</td>
-            <td class="code-ref">src/sd/sd_client.cpp:268</td>
+            <td>CODE_sd_client_sd_251</td>
+            <td class="code-ref">src/sd/sd_client.cpp:251</td>
             <td>REQ_SD_114, REQ_SD_116, REQ_SD_116_E01, REQ_SD_116_E02</td>
             <td>-</td>
         </tr>
         <tr>
-            <td>CODE_sd_client_sd_274</td>
-            <td class="code-ref">src/sd/sd_client.cpp:274</td>
+            <td>CODE_sd_client_sd_257</td>
+            <td class="code-ref">src/sd/sd_client.cpp:257</td>
             <td>REQ_SD_120_E01, REQ_SD_123_E01, REQ_SD_211, REQ_SD_230, REQ_SD_231, REQ_SD_232, REQ_SD_234, REQ_SD_240, REQ_SD_241, REQ_SD_270, REQ_SD_818, REQ_SD_331</td>
             <td>feat_req_someipsd_818, feat_req_someipsd_322, feat_req_someipsd_1191, feat_req_someipsd_1192</td>
         </tr>
         <tr>
-            <td>CODE_sd_client_sd_405</td>
-            <td class="code-ref">src/sd/sd_client.cpp:405</td>
+            <td>CODE_sd_client_sd_394</td>
+            <td class="code-ref">src/sd/sd_client.cpp:394</td>
             <td>REQ_SD_120_E01, REQ_SD_123_E01, REQ_SD_230, REQ_SD_231, REQ_SD_232, REQ_SD_234, REQ_SD_240, REQ_SD_818</td>
             <td>feat_req_someipsd_818</td>
         </tr>
         <tr>
-            <td>CODE_sd_client_sd_57</td>
-            <td class="code-ref">src/sd/sd_client.cpp:57</td>
-            <td>REQ_ARCH_001, REQ_ARCH_002</td>
-            <td>feat_req_someipsd_100, feat_req_someipsd_101, feat_req_someipsd_102</td>
-        </tr>
-        <tr>
-            <td>CODE_sd_client_sd_576</td>
-            <td class="code-ref">src/sd/sd_client.cpp:576</td>
+            <td>CODE_sd_client_sd_574</td>
+            <td class="code-ref">src/sd/sd_client.cpp:574</td>
             <td>REQ_SD_171</td>
             <td>feat_req_someipsd_764, feat_req_someipsd_765, feat_req_someipsd_872</td>
         </tr>
         <tr>
-            <td>CODE_sd_client_sd_637</td>
-            <td class="code-ref">src/sd/sd_client.cpp:637</td>
+            <td>CODE_sd_client_sd_58</td>
+            <td class="code-ref">src/sd/sd_client.cpp:58</td>
+            <td>REQ_ARCH_001, REQ_ARCH_002</td>
+            <td>feat_req_someipsd_100, feat_req_someipsd_101, feat_req_someipsd_102</td>
+        </tr>
+        <tr>
+            <td>CODE_sd_client_sd_635</td>
+            <td class="code-ref">src/sd/sd_client.cpp:635</td>
             <td>REQ_SD_1084, REQ_SD_311</td>
             <td>feat_req_someipsd_1084</td>
         </tr>
         <tr>
-            <td>CODE_sd_client_sd_835</td>
-            <td class="code-ref">src/sd/sd_client.cpp:835</td>
+            <td>CODE_sd_client_sd_849</td>
+            <td class="code-ref">src/sd/sd_client.cpp:849</td>
             <td>REQ_TRANSPORT_011_E01, REQ_TRANSPORT_011_E03</td>
             <td>-</td>
         </tr>
         <tr>
-            <td>CODE_sd_client_sd_873</td>
-            <td class="code-ref">src/sd/sd_client.cpp:873</td>
-            <td>REQ_TRANSPORT_011_E03</td>
-            <td>-</td>
-        </tr>
-        <tr>
-            <td>CODE_sd_client_sd_908</td>
-            <td class="code-ref">src/sd/sd_client.cpp:908</td>
+            <td>CODE_sd_client_sd_887</td>
+            <td class="code-ref">src/sd/sd_client.cpp:887</td>
             <td>REQ_TRANSPORT_011_E03</td>
             <td>-</td>
         </tr>
         <tr>
             <td>CODE_sd_client_sd_922</td>
             <td class="code-ref">src/sd/sd_client.cpp:922</td>
+            <td>REQ_TRANSPORT_011_E03</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>CODE_sd_client_sd_936</td>
+            <td class="code-ref">src/sd/sd_client.cpp:936</td>
             <td>REQ_SD_116_E01, REQ_SD_119, REQ_SD_120, REQ_SD_120_E01, REQ_SD_123_E01, REQ_SD_311, REQ_SD_331</td>
             <td>-</td>
         </tr>
         <tr>
-            <td>CODE_sd_client_sd_955</td>
-            <td class="code-ref">src/sd/sd_client.cpp:955</td>
+            <td>CODE_sd_client_sd_969</td>
+            <td class="code-ref">src/sd/sd_client.cpp:969</td>
             <td>REQ_SD_119, REQ_SD_120, REQ_SD_171, REQ_SD_311, REQ_SD_331, REQ_SD_1084</td>
             <td>-</td>
         </tr>
@@ -7133,122 +7133,122 @@
             <td>feat_req_someipsd_1114</td>
         </tr>
         <tr>
-            <td>CODE_sd_server_sd_105</td>
-            <td class="code-ref">src/sd/sd_server.cpp:105</td>
+            <td>CODE_sd_server_sd_109</td>
+            <td class="code-ref">src/sd/sd_server.cpp:109</td>
             <td>REQ_SD_080, REQ_SD_080_E01, REQ_SD_081, REQ_SD_082, REQ_SD_083, REQ_SD_083_E01, REQ_SD_084</td>
             <td>-</td>
         </tr>
         <tr>
-            <td>CODE_sd_server_sd_139</td>
-            <td class="code-ref">src/sd/sd_server.cpp:139</td>
+            <td>CODE_sd_server_sd_143</td>
+            <td class="code-ref">src/sd/sd_server.cpp:143</td>
             <td>REQ_TRANSPORT_011_E01</td>
             <td>-</td>
         </tr>
         <tr>
-            <td>CODE_sd_server_sd_148</td>
-            <td class="code-ref">src/sd/sd_server.cpp:148</td>
+            <td>CODE_sd_server_sd_152</td>
+            <td class="code-ref">src/sd/sd_server.cpp:152</td>
             <td>REQ_SD_090, REQ_SD_091, REQ_SD_092, REQ_SD_093, REQ_SD_094</td>
             <td>-</td>
         </tr>
         <tr>
-            <td>CODE_sd_server_sd_177</td>
-            <td class="code-ref">src/sd/sd_server.cpp:177</td>
+            <td>CODE_sd_server_sd_181</td>
+            <td class="code-ref">src/sd/sd_server.cpp:181</td>
             <td>REQ_SD_100, REQ_SD_101, REQ_SD_102, REQ_SD_103, REQ_SD_110, REQ_SD_111, REQ_SD_112, REQ_SD_113, REQ_SD_130, REQ_SD_140, REQ_SD_141, REQ_SD_142, REQ_SD_150, REQ_SD_151, REQ_SD_152</td>
             <td>-</td>
         </tr>
         <tr>
-            <td>CODE_sd_server_sd_187</td>
-            <td class="code-ref">include/sd/sd_server.h:187</td>
+            <td>CODE_sd_server_sd_202</td>
+            <td class="code-ref">include/sd/sd_server.h:202</td>
             <td>REQ_PLATFORM_STATIC_005</td>
             <td>-</td>
         </tr>
         <tr>
-            <td>CODE_sd_server_sd_240</td>
-            <td class="code-ref">src/sd/sd_server.cpp:240</td>
+            <td>CODE_sd_server_sd_244</td>
+            <td class="code-ref">src/sd/sd_server.cpp:244</td>
             <td>REQ_SD_220, REQ_SD_221, REQ_SD_222, REQ_SD_223, REQ_SD_250, REQ_SD_251, REQ_SD_260</td>
             <td>-</td>
         </tr>
         <tr>
-            <td>CODE_sd_server_sd_261</td>
-            <td class="code-ref">src/sd/sd_server.cpp:261</td>
+            <td>CODE_sd_server_sd_265</td>
+            <td class="code-ref">src/sd/sd_server.cpp:265</td>
             <td>REQ_SD_270, REQ_SD_272, REQ_SD_273</td>
             <td>-</td>
         </tr>
         <tr>
-            <td>CODE_sd_server_sd_279</td>
-            <td class="code-ref">src/sd/sd_server.cpp:279</td>
+            <td>CODE_sd_server_sd_283</td>
+            <td class="code-ref">src/sd/sd_server.cpp:283</td>
             <td>REQ_SD_115, REQ_SD_115_E01, REQ_SD_115_E02, REQ_SD_117, REQ_SD_118, REQ_SD_119, REQ_SD_119_E01, REQ_SD_272</td>
             <td>-</td>
         </tr>
         <tr>
-            <td>CODE_sd_server_sd_418</td>
-            <td class="code-ref">src/sd/sd_server.cpp:418</td>
+            <td>CODE_sd_server_sd_422</td>
+            <td class="code-ref">src/sd/sd_server.cpp:422</td>
             <td>REQ_TRANSPORT_011_E03</td>
             <td>-</td>
         </tr>
         <tr>
-            <td>CODE_sd_server_sd_432</td>
-            <td class="code-ref">src/sd/sd_server.cpp:432</td>
+            <td>CODE_sd_server_sd_436</td>
+            <td class="code-ref">src/sd/sd_server.cpp:436</td>
             <td>REQ_SD_250, REQ_SD_251, REQ_SD_260</td>
             <td>-</td>
         </tr>
         <tr>
-            <td>CODE_sd_server_sd_468</td>
-            <td class="code-ref">src/sd/sd_server.cpp:468</td>
+            <td>CODE_sd_server_sd_472</td>
+            <td class="code-ref">src/sd/sd_server.cpp:472</td>
             <td>REQ_SD_111, REQ_SD_112, REQ_SD_250, REQ_SD_251, REQ_SD_260</td>
             <td>-</td>
         </tr>
         <tr>
-            <td>CODE_sd_server_sd_549</td>
-            <td class="code-ref">src/sd/sd_server.cpp:549</td>
+            <td>CODE_sd_server_sd_553</td>
+            <td class="code-ref">src/sd/sd_server.cpp:553</td>
             <td>REQ_SD_110, REQ_SD_111, REQ_SD_112, REQ_SD_113, REQ_SD_130, REQ_SD_140, REQ_SD_141, REQ_SD_142, REQ_SD_150, REQ_SD_151, REQ_SD_152</td>
             <td>-</td>
         </tr>
         <tr>
-            <td>CODE_sd_server_sd_602</td>
-            <td class="code-ref">src/sd/sd_server.cpp:602</td>
+            <td>CODE_sd_server_sd_590</td>
+            <td class="code-ref">src/sd/sd_server.cpp:590</td>
             <td>REQ_SD_220, REQ_SD_221, REQ_SD_222, REQ_SD_223</td>
             <td>-</td>
         </tr>
         <tr>
-            <td>CODE_sd_server_sd_62</td>
-            <td class="code-ref">src/sd/sd_server.cpp:62</td>
-            <td>REQ_ARCH_001, REQ_ARCH_002</td>
-            <td>feat_req_someipsd_200, feat_req_someipsd_201, feat_req_someipsd_202</td>
-        </tr>
-        <tr>
-            <td>CODE_sd_server_sd_635</td>
-            <td class="code-ref">src/sd/sd_server.cpp:635</td>
+            <td>CODE_sd_server_sd_607</td>
+            <td class="code-ref">src/sd/sd_server.cpp:607</td>
             <td>REQ_SD_290, REQ_SD_292, REQ_SD_818</td>
             <td>feat_req_someipsd_818</td>
         </tr>
         <tr>
-            <td>CODE_sd_server_sd_678</td>
-            <td class="code-ref">src/sd/sd_server.cpp:678</td>
+            <td>CODE_sd_server_sd_63</td>
+            <td class="code-ref">src/sd/sd_server.cpp:63</td>
+            <td>REQ_ARCH_001, REQ_ARCH_002</td>
+            <td>feat_req_someipsd_200, feat_req_someipsd_201, feat_req_someipsd_202</td>
+        </tr>
+        <tr>
+            <td>CODE_sd_server_sd_650</td>
+            <td class="code-ref">src/sd/sd_server.cpp:650</td>
             <td>REQ_SD_300, REQ_SD_312, REQ_SD_818, REQ_SD_1084, REQ_SD_343</td>
             <td>feat_req_someipsd_1084, feat_req_someipsd_1151</td>
         </tr>
         <tr>
-            <td>CODE_sd_server_sd_710</td>
-            <td class="code-ref">src/sd/sd_server.cpp:710</td>
+            <td>CODE_sd_server_sd_682</td>
+            <td class="code-ref">src/sd/sd_server.cpp:682</td>
             <td>REQ_SD_330, REQ_SD_341, REQ_SD_342, REQ_SD_343, REQ_SD_344, REQ_SD_345</td>
             <td>-</td>
         </tr>
         <tr>
-            <td>CODE_sd_server_sd_727</td>
-            <td class="code-ref">src/sd/sd_server.cpp:727</td>
+            <td>CODE_sd_server_sd_699</td>
+            <td class="code-ref">src/sd/sd_server.cpp:699</td>
             <td>REQ_SD_347, REQ_SD_349, REQ_SD_350, REQ_SD_351, REQ_SD_352, REQ_SD_353, REQ_SD_354, REQ_SD_848, REQ_SD_1084</td>
             <td>feat_req_someipsd_848, feat_req_someipsd_1084</td>
         </tr>
         <tr>
-            <td>CODE_sd_server_sd_867</td>
-            <td class="code-ref">src/sd/sd_server.cpp:867</td>
+            <td>CODE_sd_server_sd_839</td>
+            <td class="code-ref">src/sd/sd_server.cpp:839</td>
             <td>REQ_SD_272, REQ_SD_1084, REQ_SD_331</td>
             <td>feat_req_someipsd_1084, feat_req_someipsd_1188, feat_req_someipsd_1194</td>
         </tr>
         <tr>
-            <td>CODE_sd_server_sd_948</td>
-            <td class="code-ref">src/sd/sd_server.cpp:948</td>
+            <td>CODE_sd_server_sd_908</td>
+            <td class="code-ref">src/sd/sd_server.cpp:908</td>
             <td>REQ_SD_280, REQ_SD_283</td>
             <td>-</td>
         </tr>
@@ -7661,8 +7661,8 @@
             <td>feat_req_someip_813</td>
         </tr>
         <tr>
-            <td>CODE_test_sd_4256</td>
-            <td class="code-ref">tests/test_sd.cpp:4256</td>
+            <td>CODE_test_sd_4495</td>
+            <td class="code-ref">tests/test_sd.cpp:4495</td>
             <td>-</td>
             <td>feat_req_someipsd_1114</td>
         </tr>
@@ -10462,140 +10462,140 @@
         </tr>
         <tr>
             <td>TC_SD_024_BADLEN</td>
-            <td>TEST_F (tests/test_sd.cpp:3803)</td>
-            <td class="code-ref">tests/test_sd.cpp:3803</td>
+            <td>TEST_F (tests/test_sd.cpp:4042)</td>
+            <td class="code-ref">tests/test_sd.cpp:4042</td>
             <td>REQ_SD_236</td>
         </tr>
         <tr>
             <td>TC_SD_024_BUNDLE</td>
-            <td>TEST_F (tests/test_sd.cpp:4319)</td>
-            <td class="code-ref">tests/test_sd.cpp:4319</td>
+            <td>TEST_F (tests/test_sd.cpp:4558)</td>
+            <td class="code-ref">tests/test_sd.cpp:4558</td>
             <td>REQ_SD_1084, REQ_SD_311, feat_req_someipsd_764</td>
         </tr>
         <tr>
             <td>TC_SD_024_FIND</td>
-            <td>TEST_F (tests/test_sd.cpp:3921)</td>
-            <td class="code-ref">tests/test_sd.cpp:3921</td>
+            <td>TEST_F (tests/test_sd.cpp:4160)</td>
+            <td class="code-ref">tests/test_sd.cpp:4160</td>
             <td>REQ_SD_1084, REQ_SD_343, feat_req_someipsd_1084</td>
         </tr>
         <tr>
             <td>TC_SD_024_INDEX16</td>
-            <td>TEST_F (tests/test_sd.cpp:4256)</td>
-            <td class="code-ref">tests/test_sd.cpp:4256</td>
+            <td>TEST_F (tests/test_sd.cpp:4495)</td>
+            <td class="code-ref">tests/test_sd.cpp:4495</td>
             <td>REQ_SD_343, feat_req_someipsd_1114</td>
         </tr>
         <tr>
             <td>TC_SD_024_MCAST</td>
-            <td>TEST_F (tests/test_sd.cpp:4289)</td>
-            <td class="code-ref">tests/test_sd.cpp:4289</td>
+            <td>TEST_F (tests/test_sd.cpp:4528)</td>
+            <td class="code-ref">tests/test_sd.cpp:4528</td>
             <td>REQ_SD_343, REQ_SD_1084</td>
         </tr>
         <tr>
             <td>TC_SD_024_PLACE</td>
-            <td>TEST_F (tests/test_sd.cpp:3835)</td>
-            <td class="code-ref">tests/test_sd.cpp:3835</td>
+            <td>TEST_F (tests/test_sd.cpp:4074)</td>
+            <td class="code-ref">tests/test_sd.cpp:4074</td>
             <td>REQ_SD_343, feat_req_someipsd_1151, feat_req_someipsd_1152, feat_req_someipsd_1114</td>
         </tr>
         <tr>
             <td>TC_SD_024_REBOOT</td>
-            <td>TEST_F (tests/test_sd.cpp:4092)</td>
-            <td class="code-ref">tests/test_sd.cpp:4092</td>
+            <td>TEST_F (tests/test_sd.cpp:4331)</td>
+            <td class="code-ref">tests/test_sd.cpp:4331</td>
             <td>REQ_SD_1084, REQ_SD_311, REQ_SD_343, feat_req_someipsd_1084</td>
         </tr>
         <tr>
             <td>TC_SD_024_SKIP</td>
-            <td>TEST_F (tests/test_sd.cpp:4204)</td>
-            <td class="code-ref">tests/test_sd.cpp:4204</td>
+            <td>TEST_F (tests/test_sd.cpp:4443)</td>
+            <td class="code-ref">tests/test_sd.cpp:4443</td>
             <td>REQ_SD_343, feat_req_someipsd_1151, feat_req_someipsd_1114</td>
         </tr>
         <tr>
             <td>TC_SD_024_SUB</td>
-            <td>TEST_F (tests/test_sd.cpp:3983)</td>
-            <td class="code-ref">tests/test_sd.cpp:3983</td>
+            <td>TEST_F (tests/test_sd.cpp:4222)</td>
+            <td class="code-ref">tests/test_sd.cpp:4222</td>
             <td>REQ_SD_1084, REQ_SD_343, feat_req_someipsd_1084, feat_req_someipsd_1114</td>
         </tr>
         <tr>
             <td>TC_SD_024_TRUNC</td>
-            <td>TEST_F (tests/test_sd.cpp:3819)</td>
-            <td class="code-ref">tests/test_sd.cpp:3819</td>
+            <td>TEST_F (tests/test_sd.cpp:4058)</td>
+            <td class="code-ref">tests/test_sd.cpp:4058</td>
             <td>REQ_SD_236</td>
         </tr>
         <tr>
             <td>TC_SD_024_WIRE</td>
-            <td>TEST_F (tests/test_sd.cpp:3766)</td>
-            <td class="code-ref">tests/test_sd.cpp:3766</td>
+            <td>TEST_F (tests/test_sd.cpp:4005)</td>
+            <td class="code-ref">tests/test_sd.cpp:4005</td>
             <td>REQ_SD_122, REQ_SD_236, feat_req_someipsd_1085, feat_req_someipsd_1086, feat_req_someipsd_1087</td>
         </tr>
         <tr>
             <td>TC_SD_1084</td>
-            <td>TEST_F (tests/test_sd.cpp:3300)</td>
-            <td class="code-ref">tests/test_sd.cpp:3300</td>
+            <td>TEST_F (tests/test_sd.cpp:3539)</td>
+            <td class="code-ref">tests/test_sd.cpp:3539</td>
             <td>REQ_SD_1084, feat_req_someipsd_1084</td>
         </tr>
         <tr>
             <td>TC_SD_1084_STREAM</td>
-            <td>TEST_F (tests/test_sd.cpp:4829)</td>
-            <td class="code-ref">tests/test_sd.cpp:4829</td>
+            <td>TEST_F (tests/test_sd.cpp:5068)</td>
+            <td class="code-ref">tests/test_sd.cpp:5068</td>
             <td>REQ_SD_1084, REQ_SD_311, feat_req_someipsd_1084</td>
         </tr>
         <tr>
             <td>TC_SD_1194_CAPABLE</td>
-            <td>TEST_F (tests/test_sd.cpp:3531)</td>
-            <td class="code-ref">tests/test_sd.cpp:3531</td>
+            <td>TEST_F (tests/test_sd.cpp:3770)</td>
+            <td class="code-ref">tests/test_sd.cpp:3770</td>
             <td>REQ_SD_331, feat_req_someipsd_1192, feat_req_someipsd_1193</td>
         </tr>
         <tr>
             <td>TC_SD_1194_CLIENT</td>
-            <td>TEST_F (tests/test_sd.cpp:3444)</td>
-            <td class="code-ref">tests/test_sd.cpp:3444</td>
+            <td>TEST_F (tests/test_sd.cpp:3683)</td>
+            <td class="code-ref">tests/test_sd.cpp:3683</td>
             <td>REQ_SD_331, feat_req_someipsd_1191, feat_req_someipsd_1192, feat_req_someipsd_1193, feat_req_someipsd_1194</td>
         </tr>
         <tr>
             <td>TC_SD_1194_FIELD</td>
-            <td>TEST_F (tests/test_sd.cpp:3634)</td>
-            <td class="code-ref">tests/test_sd.cpp:3634</td>
+            <td>TEST_F (tests/test_sd.cpp:3873)</td>
+            <td class="code-ref">tests/test_sd.cpp:3873</td>
             <td>REQ_SD_331, REQ_MSG_125, feat_req_someipsd_1188, feat_req_someipsd_1194</td>
         </tr>
         <tr>
             <td>TC_SD_1194_FLAG</td>
-            <td>TEST_F (tests/test_sd.cpp:3351)</td>
-            <td class="code-ref">tests/test_sd.cpp:3351</td>
+            <td>TEST_F (tests/test_sd.cpp:3590)</td>
+            <td class="code-ref">tests/test_sd.cpp:3590</td>
             <td>REQ_SD_331, feat_req_someipsd_1187, feat_req_someipsd_322</td>
         </tr>
         <tr>
             <td>TC_SD_171_ACK</td>
-            <td>TEST_F (tests/test_sd.cpp:4644)</td>
-            <td class="code-ref">tests/test_sd.cpp:4644</td>
+            <td>TEST_F (tests/test_sd.cpp:4883)</td>
+            <td class="code-ref">tests/test_sd.cpp:4883</td>
             <td>REQ_SD_171, REQ_SD_311, feat_req_someipsd_764, feat_req_someipsd_765, feat_req_someipsd_872</td>
         </tr>
         <tr>
             <td>TC_SD_171_INDEX</td>
-            <td>TEST_F (tests/test_sd.cpp:4733)</td>
-            <td class="code-ref">tests/test_sd.cpp:4733</td>
+            <td>TEST_F (tests/test_sd.cpp:4972)</td>
+            <td class="code-ref">tests/test_sd.cpp:4972</td>
             <td>REQ_SD_171, REQ_SD_1084, REQ_SD_311, feat_req_someipsd_764, feat_req_someipsd_1084</td>
         </tr>
         <tr>
             <td>TC_SD_171_SPLIT</td>
-            <td>TEST_F (tests/test_sd.cpp:4549)</td>
-            <td class="code-ref">tests/test_sd.cpp:4549</td>
+            <td>TEST_F (tests/test_sd.cpp:4788)</td>
+            <td class="code-ref">tests/test_sd.cpp:4788</td>
             <td>REQ_SD_171, REQ_SD_311, feat_req_someipsd_764, feat_req_someipsd_765, feat_req_someipsd_872</td>
         </tr>
         <tr>
             <td>TC_SD_848</td>
-            <td>TEST_F (tests/test_sd.cpp:3205)</td>
-            <td class="code-ref">tests/test_sd.cpp:3205</td>
+            <td>TEST_F (tests/test_sd.cpp:3444)</td>
+            <td class="code-ref">tests/test_sd.cpp:3444</td>
             <td>REQ_SD_848, feat_req_someipsd_848</td>
         </tr>
         <tr>
             <td>TC_SD_848_DUP</td>
-            <td>TEST_F (tests/test_sd.cpp:3254)</td>
-            <td class="code-ref">tests/test_sd.cpp:3254</td>
+            <td>TEST_F (tests/test_sd.cpp:3493)</td>
+            <td class="code-ref">tests/test_sd.cpp:3493</td>
             <td>REQ_SD_848</td>
         </tr>
         <tr>
             <td>TC_SD_ADD_ENTRY_RETURNS_BOOL</td>
-            <td>TEST_F (tests/test_sd.cpp:2420)</td>
-            <td class="code-ref">tests/test_sd.cpp:2420</td>
+            <td>TEST_F (tests/test_sd.cpp:2499)</td>
+            <td class="code-ref">tests/test_sd.cpp:2499</td>
             <td>REQ_SD_030_E01</td>
         </tr>
         <tr>
@@ -10618,14 +10618,14 @@
         </tr>
         <tr>
             <td>TC_SD_CLIENT_MC_INT_001</td>
-            <td>TEST_F (tests/test_sd.cpp:2778)</td>
-            <td class="code-ref">tests/test_sd.cpp:2778</td>
+            <td>TEST_F (tests/test_sd.cpp:3017)</td>
+            <td class="code-ref">tests/test_sd.cpp:3017</td>
             <td>REQ_TRANSPORT_011_E01, REQ_SD_119</td>
         </tr>
         <tr>
             <td>TC_SD_COUNTER_001</td>
-            <td>TEST_F (tests/test_sd.cpp:2438)</td>
-            <td class="code-ref">tests/test_sd.cpp:2438</td>
+            <td>TEST_F (tests/test_sd.cpp:2517)</td>
+            <td class="code-ref">tests/test_sd.cpp:2517</td>
             <td>REQ_SD_060</td>
         </tr>
         <tr>
@@ -10756,14 +10756,14 @@
         </tr>
         <tr>
             <td>TC_SD_FLAGS_001</td>
-            <td>TEST_F (tests/test_sd.cpp:2523)</td>
-            <td class="code-ref">tests/test_sd.cpp:2523</td>
+            <td>TEST_F (tests/test_sd.cpp:2602)</td>
+            <td class="code-ref">tests/test_sd.cpp:2602</td>
             <td>REQ_SD_013</td>
         </tr>
         <tr>
             <td>TC_SD_INITIAL_WAIT_001</td>
-            <td>TEST_F (tests/test_sd.cpp:2571)</td>
-            <td class="code-ref">tests/test_sd.cpp:2571</td>
+            <td>TEST_F (tests/test_sd.cpp:2650)</td>
+            <td class="code-ref">tests/test_sd.cpp:2650</td>
             <td>REQ_SD_180</td>
         </tr>
         <tr>
@@ -10918,8 +10918,8 @@
         </tr>
         <tr>
             <td>TC_SD_REPETITION_INTERVAL_001</td>
-            <td>TEST_F (tests/test_sd.cpp:2632)</td>
-            <td class="code-ref">tests/test_sd.cpp:2632</td>
+            <td>TEST_F (tests/test_sd.cpp:2711)</td>
+            <td class="code-ref">tests/test_sd.cpp:2711</td>
             <td>REQ_SD_111, REQ_SD_112</td>
         </tr>
         <tr>
@@ -10984,98 +10984,140 @@
         </tr>
         <tr>
             <td>TC_SD_SESSION_005</td>
+            <td>TEST_F (tests/test_sd.cpp:2131)</td>
+            <td class="code-ref">tests/test_sd.cpp:2131</td>
+            <td>REQ_SD_070, REQ_SD_071</td>
+        </tr>
+        <tr>
+            <td>TC_SD_SESSION_PRIVATE</td>
+            <td>TEST_F (tests/test_sd.cpp:5386)</td>
+            <td class="code-ref">tests/test_sd.cpp:5386</td>
+            <td>REQ_SD_070, REQ_SD_071</td>
+        </tr>
+        <tr>
+            <td>TC_SD_SESSION_QUEUED_FIND</td>
+            <td>TEST_F (tests/test_sd.cpp:5328)</td>
+            <td class="code-ref">tests/test_sd.cpp:5328</td>
+            <td>REQ_SD_070, REQ_SD_071</td>
+        </tr>
+        <tr>
+            <td>TC_SD_SESSION_REBOOT_001</td>
+            <td>TEST_F (tests/test_sd.cpp:2586)</td>
+            <td class="code-ref">tests/test_sd.cpp:2586</td>
+            <td>REQ_SD_070, REQ_SD_071</td>
+        </tr>
+        <tr>
+            <td>TC_SD_SESSION_SHARED</td>
             <td>TEST_F (tests/test_sd.cpp:2054)</td>
             <td class="code-ref">tests/test_sd.cpp:2054</td>
             <td>REQ_SD_070, REQ_SD_071</td>
         </tr>
         <tr>
-            <td>TC_SD_SESSION_REBOOT_001</td>
-            <td>TEST_F (tests/test_sd.cpp:2507)</td>
-            <td class="code-ref">tests/test_sd.cpp:2507</td>
+            <td>TC_SD_SESSION_SHARED_ORDER</td>
+            <td>TEST_F (tests/test_sd.cpp:2086)</td>
+            <td class="code-ref">tests/test_sd.cpp:2086</td>
+            <td>REQ_SD_070, REQ_SD_071</td>
+        </tr>
+        <tr>
+            <td>TC_SD_SESSION_SHARED_WIRE</td>
+            <td>TEST_F (tests/test_sd.cpp:5219)</td>
+            <td class="code-ref">tests/test_sd.cpp:5219</td>
             <td>REQ_SD_070, REQ_SD_071</td>
         </tr>
         <tr>
             <td>TC_SD_SPEC_120</td>
-            <td>TEST_F (tests/test_sd.cpp:2856)</td>
-            <td class="code-ref">tests/test_sd.cpp:2856</td>
+            <td>TEST_F (tests/test_sd.cpp:3095)</td>
+            <td class="code-ref">tests/test_sd.cpp:3095</td>
             <td>REQ_SD_120</td>
         </tr>
         <tr>
             <td>TC_SD_SPEC_272</td>
-            <td>TEST_F (tests/test_sd.cpp:2911)</td>
-            <td class="code-ref">tests/test_sd.cpp:2911</td>
+            <td>TEST_F (tests/test_sd.cpp:3150)</td>
+            <td class="code-ref">tests/test_sd.cpp:3150</td>
             <td>REQ_SD_272</td>
         </tr>
         <tr>
             <td>TC_SD_SPEC_272_UNICAST</td>
-            <td>TEST_F (tests/test_sd.cpp:2954)</td>
-            <td class="code-ref">tests/test_sd.cpp:2954</td>
+            <td>TEST_F (tests/test_sd.cpp:3193)</td>
+            <td class="code-ref">tests/test_sd.cpp:3193</td>
             <td>REQ_SD_272</td>
         </tr>
         <tr>
             <td>TC_SD_SPEC_299_OFFER</td>
-            <td>TEST_F (tests/test_sd.cpp:3056)</td>
-            <td class="code-ref">tests/test_sd.cpp:3056</td>
+            <td>TEST_F (tests/test_sd.cpp:3295)</td>
+            <td class="code-ref">tests/test_sd.cpp:3295</td>
             <td>REQ_SD_110</td>
         </tr>
         <tr>
             <td>TC_SD_SPEC_299_STOP</td>
-            <td>TEST_F (tests/test_sd.cpp:3100)</td>
-            <td class="code-ref">tests/test_sd.cpp:3100</td>
+            <td>TEST_F (tests/test_sd.cpp:3339)</td>
+            <td class="code-ref">tests/test_sd.cpp:3339</td>
             <td>REQ_SD_261</td>
         </tr>
         <tr>
             <td>TC_SD_SPEC_304</td>
-            <td>TEST_F (tests/test_sd.cpp:2995)</td>
-            <td class="code-ref">tests/test_sd.cpp:2995</td>
+            <td>TEST_F (tests/test_sd.cpp:3234)</td>
+            <td class="code-ref">tests/test_sd.cpp:3234</td>
             <td>REQ_SD_060</td>
         </tr>
         <tr>
             <td>TC_SD_SPEC_613</td>
-            <td>TEST_F (tests/test_sd.cpp:2721)</td>
-            <td class="code-ref">tests/test_sd.cpp:2721</td>
+            <td>TEST_F (tests/test_sd.cpp:2960)</td>
+            <td class="code-ref">tests/test_sd.cpp:2960</td>
             <td>REQ_SD_119, feat_req_someipsd_613</td>
         </tr>
         <tr>
             <td>TC_SD_SPEC_818</td>
-            <td>TEST_F (tests/test_sd.cpp:2653)</td>
-            <td class="code-ref">tests/test_sd.cpp:2653</td>
+            <td>TEST_F (tests/test_sd.cpp:2732)</td>
+            <td class="code-ref">tests/test_sd.cpp:2732</td>
             <td>REQ_SD_818, feat_req_someipsd_818</td>
         </tr>
         <tr>
             <td>TC_SD_SPEC_818_RX</td>
-            <td>TEST_F (tests/test_sd.cpp:3149)</td>
-            <td class="code-ref">tests/test_sd.cpp:3149</td>
+            <td>TEST_F (tests/test_sd.cpp:3388)</td>
+            <td class="code-ref">tests/test_sd.cpp:3388</td>
             <td>REQ_SD_818, feat_req_someipsd_818</td>
         </tr>
         <tr>
+            <td>TC_SD_SUBSCRIBE_ACK_MAJOR</td>
+            <td>TEST_F (tests/test_sd.cpp:2886)</td>
+            <td class="code-ref">tests/test_sd.cpp:2886</td>
+            <td>REQ_SD_119, REQ_SD_270</td>
+        </tr>
+        <tr>
+            <td>TC_SD_SUBSCRIBE_MAJOR</td>
+            <td>TEST_F (tests/test_sd.cpp:2800)</td>
+            <td class="code-ref">tests/test_sd.cpp:2800</td>
+            <td>REQ_SD_270</td>
+        </tr>
+        <tr>
             <td>TC_SD_TTL_001</td>
-            <td>TEST_F (tests/test_sd.cpp:2289)</td>
-            <td class="code-ref">tests/test_sd.cpp:2289</td>
+            <td>TEST_F (tests/test_sd.cpp:2368)</td>
+            <td class="code-ref">tests/test_sd.cpp:2368</td>
             <td>-</td>
         </tr>
         <tr>
             <td>TC_SD_TTL_002</td>
-            <td>TEST_F (tests/test_sd.cpp:2338)</td>
-            <td class="code-ref">tests/test_sd.cpp:2338</td>
+            <td>TEST_F (tests/test_sd.cpp:2417)</td>
+            <td class="code-ref">tests/test_sd.cpp:2417</td>
             <td>-</td>
         </tr>
         <tr>
             <td>TC_SD_TTL_003</td>
-            <td>TEST_F (tests/test_sd.cpp:2385)</td>
-            <td class="code-ref">tests/test_sd.cpp:2385</td>
+            <td>TEST_F (tests/test_sd.cpp:2464)</td>
+            <td class="code-ref">tests/test_sd.cpp:2464</td>
             <td>-</td>
         </tr>
         <tr>
             <td>TC_SD_TTL_OFFER_001</td>
-            <td>TEST_F (tests/test_sd.cpp:2547)</td>
-            <td class="code-ref">tests/test_sd.cpp:2547</td>
+            <td>TEST_F (tests/test_sd.cpp:2626)</td>
+            <td class="code-ref">tests/test_sd.cpp:2626</td>
             <td>REQ_SD_110</td>
         </tr>
         <tr>
             <td>TC_SD_UNKNOWN_ENTRY_001</td>
-            <td>TEST_F (tests/test_sd.cpp:2466)</td>
-            <td class="code-ref">tests/test_sd.cpp:2466</td>
+            <td>TEST_F (tests/test_sd.cpp:2545)</td>
+            <td class="code-ref">tests/test_sd.cpp:2545</td>
             <td>REQ_SD_200A</td>
         </tr>
         <tr>
