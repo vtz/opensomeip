@@ -12,6 +12,7 @@
  ********************************************************************************/
 
 #include "sd/sd_server.h"
+#include "sd/sd_session_state.h"
 
 // NOLINTNEXTLINE(misc-include-cleaner) - placement new used under SOMEIP_STATIC_ALLOC
 #include <new>
@@ -69,21 +70,24 @@ transport::UdpTransportConfig make_sd_transport_config(const SdConfig& config) {
  */
 class SdServerImpl : public transport::ITransportListener {
 public:
-    explicit SdServerImpl(const SdConfig& config)
+    explicit SdServerImpl(const SdConfig& config, SdSessionState* sessions = nullptr)
         : config_(config),
           transport_session_(transport::Endpoint("0.0.0.0", config.multicast_port),
                              make_sd_transport_config(config)),
           transport_(transport_session_.get()),
           multicast_(transport_session_.multicast()),
-          running_(false) {
+          running_(false),
+          sessions_(sessions) {
     }
 
-    SdServerImpl(const SdConfig& config, transport::ITransport& transport)
+    SdServerImpl(const SdConfig& config, transport::ITransport& transport,
+                 SdSessionState* sessions = nullptr)
         : config_(config),
           transport_session_(transport),
           transport_(transport_session_.get()),
           multicast_(transport_session_.multicast()),
-          running_(false) {
+          running_(false),
+          sessions_(sessions) {
     }
 
     ~SdServerImpl() override
@@ -579,24 +583,8 @@ private:
 
         sd_message.add_option(std::move(endpoint_option));
 
-        const uint16_t session_id = stamp_multicast_tx(sd_message);
-        auto serialized = sd_message.serialize();
-        if (serialized.empty()) {
-            return;
-        }
-
-        Message someip_message(MessageId(0xFFFF, SOMEIP_SD_METHOD_ID),
-                                     RequestId(SOMEIP_SD_CLIENT_ID, session_id),
-                                     MessageType::NOTIFICATION,
-                                     ReturnCode::E_OK);
-        someip_message.set_interface_version(SOMEIP_SD_INTERFACE_VERSION);
-        someip_message.set_payload(std::move(serialized));
-
-        transport::Endpoint const multicast_endpoint(config_.multicast_address, config_.multicast_port);
-        const Result result = transport_.send_message(someip_message, multicast_endpoint);
-        if (result != Result::SUCCESS) {
-            // Log error or handle failure
-        }
+        const transport::Endpoint multicast_endpoint(config_.multicast_address, config_.multicast_port);
+        static_cast<void>(commit_multicast_send(sd_message, multicast_endpoint));
     }
 
     /** @implements REQ_SD_220, REQ_SD_221, REQ_SD_222, REQ_SD_223 */
@@ -612,24 +600,8 @@ private:
         SdMessage sd_message;
         sd_message.add_entry(std::move(stop_entry));
 
-        const uint16_t session_id = stamp_multicast_tx(sd_message);
-        auto serialized = sd_message.serialize();
-        if (serialized.empty()) {
-            return;
-        }
-
-        Message someip_message(MessageId(0xFFFF, SOMEIP_SD_METHOD_ID),
-                                     RequestId(SOMEIP_SD_CLIENT_ID, session_id),
-                                     MessageType::NOTIFICATION,
-                                     ReturnCode::E_OK);
-        someip_message.set_interface_version(SOMEIP_SD_INTERFACE_VERSION);
-        someip_message.set_payload(std::move(serialized));
-
-        transport::Endpoint const multicast_endpoint(config_.multicast_address, config_.multicast_port);
-        const Result result = transport_.send_message(someip_message, multicast_endpoint);
-        if (result != Result::SUCCESS) {
-            // Log error or handle failure
-        }
+        const transport::Endpoint multicast_endpoint(config_.multicast_address, config_.multicast_port);
+        static_cast<void>(commit_multicast_send(sd_message, multicast_endpoint));
     }
 
     /** @implements REQ_SD_290, REQ_SD_292, REQ_SD_818
@@ -914,24 +886,12 @@ private:
             response_message.add_entry(std::move(response_entry));
         }
 
-        const uint16_t session_id = stamp_unicast_tx(response_message, reply_to.get_address());
+        const uint16_t session_id =
+            commit_unicast_send(response_message, reply_to.get_address(), reply_to);
         if (session_id == 0) {
             return false;
         }
-
-        Message someip_message(MessageId(0xFFFF, SOMEIP_SD_METHOD_ID),
-                                     RequestId(SOMEIP_SD_CLIENT_ID, session_id),
-                                     MessageType::NOTIFICATION,
-                                     ReturnCode::E_OK);
-        someip_message.set_interface_version(SOMEIP_SD_INTERFACE_VERSION);
-        auto serialized = response_message.serialize();
-        if (serialized.empty()) {
-            return false;
-        }
-        someip_message.set_payload(std::move(serialized));
-
-        const Result result = transport_.send_message(someip_message, reply_to);
-        if (result == Result::SUCCESS && acknowledge && ttl_seconds > 0) {
+        if (acknowledge && ttl_seconds > 0) {
             SdServer::SubscriptionAcceptedCallback cb;
             {
                 platform::ScopedLock const lock(callback_mutex_);
@@ -942,7 +902,7 @@ private:
                    request.get_eventgroup_id(), event_endpoint, initial_data);
             }
         }
-        return result == Result::SUCCESS;
+        return true;
     }
 
     /** @implements REQ_SD_280, REQ_SD_283 */
@@ -977,27 +937,7 @@ private:
 
         sd_message.add_option(std::move(endpoint_option));
 
-        const uint16_t unicast_sid = stamp_unicast_tx(sd_message, client.get_address());
-        if (unicast_sid == 0) {
-            return;
-        }
-
-        auto serialized = sd_message.serialize();
-        if (serialized.empty()) {
-            return;
-        }
-
-        Message someip_message(MessageId(0xFFFF, SOMEIP_SD_METHOD_ID),
-                                     RequestId(SOMEIP_SD_CLIENT_ID, unicast_sid),
-                                     MessageType::NOTIFICATION,
-                                     ReturnCode::E_OK);
-        someip_message.set_interface_version(SOMEIP_SD_INTERFACE_VERSION);
-        someip_message.set_payload(std::move(serialized));
-
-        const Result result = transport_.send_message(someip_message, client);
-        if (result != Result::SUCCESS) {
-            // Log error or handle failure
-        }
+        static_cast<void>(commit_unicast_send(sd_message, client.get_address(), client));
     }
 
     SdConfig config_;
@@ -1016,17 +956,66 @@ private:
     SdSessionIdCounter multicast_session_id_;
     platform::UnorderedMap<platform::String<>, SdSessionIdCounter, 16> unicast_session_ids_;
     mutable platform::Mutex session_id_mutex_;
+    /// Non-owning. Null keeps the private counters above.
+    SdSessionState* sessions_{nullptr};
 
     SdServer::SubscriptionAcceptedCallback subscription_accepted_cb_;
     mutable platform::Mutex callback_mutex_;
 
+    bool submit_sd(SdMessage& sd_message, uint16_t session_id,
+                   const transport::Endpoint& destination) {
+        if (session_id == 0) {
+            return false;
+        }
+        auto serialized = sd_message.serialize();
+        if (serialized.empty()) {
+            return false;
+        }
+        Message someip_message(MessageId(0xFFFF, SOMEIP_SD_METHOD_ID),
+                               RequestId(SOMEIP_SD_CLIENT_ID, session_id),
+                               MessageType::NOTIFICATION,
+                               ReturnCode::E_OK);
+        someip_message.set_interface_version(SOMEIP_SD_INTERFACE_VERSION);
+        someip_message.set_payload(std::move(serialized));
+        return transport_.send_message(someip_message, destination) == Result::SUCCESS;
+    }
+
+    uint16_t commit_multicast_send(SdMessage& sd_message, const transport::Endpoint& destination) {
+        auto publish = [&](uint16_t session_id) {
+            return submit_sd(sd_message, session_id, destination);
+        };
+        if (sessions_ != nullptr) {
+            return sessions_->commit_multicast(sd_message, publish);
+        }
+        const uint16_t session_id = stamp_multicast_tx(sd_message);
+        return publish(session_id) ? session_id : 0;
+    }
+
+    uint16_t commit_unicast_send(SdMessage& sd_message, const platform::String<>& peer,
+                                 const transport::Endpoint& destination) {
+        auto publish = [&](uint16_t session_id) {
+            return submit_sd(sd_message, session_id, destination);
+        };
+        if (sessions_ != nullptr) {
+            return sessions_->commit_unicast(sd_message, peer, publish);
+        }
+        const uint16_t session_id = stamp_unicast_tx(sd_message, peer);
+        return publish(session_id) ? session_id : 0;
+    }
+
     uint16_t stamp_multicast_tx(SdMessage& message) {
+        if (sessions_ != nullptr) {
+            return sessions_->stamp_multicast(message);
+        }
         platform::ScopedLock const lock(session_id_mutex_);
         apply_sd_tx_flags(message, multicast_session_id_);
         return multicast_session_id_.next();
     }
 
     uint16_t stamp_unicast_tx(SdMessage& message, const platform::String<>& peer) {
+        if (sessions_ != nullptr) {
+            return sessions_->stamp_unicast(message, peer);
+        }
         platform::ScopedLock const lock(session_id_mutex_);
         if (unicast_session_ids_.size() >= unicast_session_ids_.max_size() &&
             unicast_session_ids_.find(peer) == unicast_session_ids_.end()) {
@@ -1075,6 +1064,27 @@ SdServer::SdServer(const SdConfig& config, transport::ITransport& transport)
 }
 #else
     : impl_(std::make_unique<SdServerImpl>(config, transport)) {
+}
+#endif
+
+SdServer::SdServer(const SdConfig& config, SdSessionState& sessions)
+#ifdef SOMEIP_STATIC_ALLOC
+{
+    new (impl_storage_) SdServerImpl(config, &sessions);
+}
+#else
+    : impl_(std::make_unique<SdServerImpl>(config, &sessions)) {
+}
+#endif
+
+SdServer::SdServer(const SdConfig& config, transport::ITransport& transport,
+                   SdSessionState& sessions)
+#ifdef SOMEIP_STATIC_ALLOC
+{
+    new (impl_storage_) SdServerImpl(config, transport, &sessions);
+}
+#else
+    : impl_(std::make_unique<SdServerImpl>(config, transport, &sessions)) {
 }
 #endif
 

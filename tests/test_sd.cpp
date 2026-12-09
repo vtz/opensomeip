@@ -2052,6 +2052,83 @@ TEST_F(SdTest, UnicastSessionIdsIsolatedPerPeer) {
 }
 
 /**
+ * @test_case TC_SD_SESSION_SHARED
+ * @tests REQ_SD_070, REQ_SD_071
+ * @brief One SdSessionState sequences multicast and per-peer unicast, and wraps like the counter.
+ */
+TEST_F(SdTest, SharedSessionStateSequencesAndWraps) {
+    SdSessionState shared;
+    SdSessionState other;
+    SdMessage message;
+
+    EXPECT_EQ(shared.stamp_multicast(message), 0x0001);
+    EXPECT_TRUE(message.get_reboot_flag());
+    EXPECT_EQ(other.stamp_multicast(message), 0x0001);
+    EXPECT_TRUE(message.get_reboot_flag());
+    EXPECT_EQ(shared.stamp_multicast(message), 0x0002);
+
+    EXPECT_EQ(shared.stamp_unicast(message, "10.0.0.1"), 0x0001);
+    EXPECT_TRUE(message.get_reboot_flag());
+    EXPECT_EQ(shared.stamp_unicast(message, "10.0.0.1"), 0x0002);
+    EXPECT_EQ(shared.stamp_unicast(message, "10.0.0.2"), 0x0001);
+    EXPECT_EQ(other.stamp_unicast(message, "10.0.0.1"), 0x0001);
+
+    SdSessionState wrapping;
+    for (uint32_t i = 1; i < 0xFFFF; ++i) {
+        static_cast<void>(wrapping.stamp_multicast(message));
+    }
+    EXPECT_EQ(wrapping.stamp_multicast(message), 0xFFFF);
+    EXPECT_TRUE(message.get_reboot_flag());
+    EXPECT_EQ(wrapping.stamp_multicast(message), 0x0001);
+    EXPECT_FALSE(message.get_reboot_flag());
+}
+
+/**
+ * @test_case TC_SD_SESSION_SHARED_ORDER
+ * @tests REQ_SD_070, REQ_SD_071
+ * @brief commit holds one sequence until the datagram is submitted.
+ */
+TEST_F(SdTest, SharedCommitKeepsTransmitOrder) {
+    SdSessionState shared;
+    std::atomic<int> phase{0};
+    uint16_t first_id = 0;
+    uint16_t second_id = 0;
+
+    std::thread held([&] {
+        SdMessage message;
+        first_id = shared.commit_multicast(message, [&](uint16_t) {
+            phase.store(1);
+            while (phase.load() == 1) {
+                std::this_thread::yield();
+            }
+            return true;
+        });
+    });
+
+    while (phase.load() == 0) {
+        std::this_thread::yield();
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    EXPECT_EQ(phase.load(), 1);
+
+    std::thread waiting([&] {
+        SdMessage message;
+        second_id = shared.commit_multicast(message, [&](uint16_t) {
+            EXPECT_EQ(phase.load(), 2);
+            return true;
+        });
+    });
+
+    std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    EXPECT_EQ(phase.load(), 1);
+    phase.store(2);
+    held.join();
+    waiting.join();
+    EXPECT_EQ(first_id, 0x0001);
+    EXPECT_EQ(second_id, 0x0002);
+}
+
+/**
  * @test_case TC_SD_SESSION_005
  * @tests REQ_SD_070, REQ_SD_071
  * @brief SdMessage session_id tracking field round-trips
@@ -5093,4 +5170,267 @@ TEST_F(SdIntegrationTest, MulticastAndUnicastSessionsStayIndependent)
 
     offerer.stop();
     client.shutdown();
+}
+
+namespace {
+
+SdConfig quiet_session_config(uint16_t bind_port) {
+    SdConfig config;
+    config.unicast_address = "127.0.0.1";
+    config.unicast_port = bind_port;
+    config.multicast_address = "239.255.255.251";
+    config.multicast_port = bind_port;
+    config.has_initial_delay_override = true;
+    config.initial_delay_override_ms = 0;
+    config.repetition_base = std::chrono::milliseconds(60000);
+    config.repetition_max = std::chrono::milliseconds(60000);
+    config.cyclic_offer = std::chrono::milliseconds(60000);
+    return config;
+}
+
+bool join_sd_sniffer(transport::UdpTransport& sniffer, const SdConfig& config) {
+    return sniffer.join_multicast_group(config.multicast_address) == Result::SUCCESS;
+}
+
+Message make_find_message(uint16_t service_id) {
+    ServiceEntry find_entry(EntryType::FIND_SERVICE);
+    find_entry.set_service_id(service_id);
+    find_entry.set_instance_id(0xFFFF);
+    find_entry.set_major_version(0xFF);
+    find_entry.set_minor_version(0xFFFFFFFF);
+    find_entry.set_ttl(3);
+
+    SdMessage sd_message;
+    sd_message.set_reboot(true);
+    sd_message.set_unicast(true);
+    sd_message.add_entry(std::move(find_entry));
+
+    Message someip_message(MessageId(0xFFFF, SOMEIP_SD_METHOD_ID),
+                           RequestId(SOMEIP_SD_CLIENT_ID, 0x0001),
+                           MessageType::NOTIFICATION,
+                           ReturnCode::E_OK);
+    someip_message.set_interface_version(SOMEIP_SD_INTERFACE_VERSION);
+    someip_message.set_payload(sd_message.serialize());
+    return someip_message;
+}
+
+}  // namespace
+
+/**
+ * @test_case TC_SD_SESSION_SHARED_WIRE
+ * @tests REQ_SD_070, REQ_SD_071
+ * @brief Client and server on two sockets share one multicast sequence and one unicast sequence.
+ */
+TEST_F(SdIntegrationTest, SharedSessionStateIsOneSequence) {
+    const uint16_t server_port = get_unique_port();
+    const uint16_t client_port = get_unique_port();
+    const uint16_t peer_port = get_unique_port();
+    auto server_config = quiet_session_config(server_port);
+    auto client_config = quiet_session_config(client_port);
+
+    SdSessionState sessions;
+    SdServer server(server_config, sessions);
+    SdClient client(client_config, sessions);
+    ASSERT_TRUE(server.initialize());
+    ASSERT_TRUE(client.initialize());
+
+    transport::UdpTransportConfig sniff_cfg;
+    sniff_cfg.blocking = false;
+    sniff_cfg.reuse_port = true;
+    sniff_cfg.multicast_interface = "127.0.0.1";
+    transport::UdpTransport server_sniffer(transport::Endpoint("0.0.0.0", server_port), sniff_cfg);
+    ASSERT_EQ(server_sniffer.start(), Result::SUCCESS);
+    static_cast<void>(join_sd_sniffer(server_sniffer, server_config));
+
+    ServiceInstance offered(0x1234, 0x0001, 1, 0);
+    offered.ttl_seconds = 30;
+    ASSERT_TRUE(server.offer_service(offered, "127.0.0.1:30509"));
+
+    SdMessage offer_msg;
+    const bool got_offer =
+        receive_sd_message(server_sniffer, offer_msg, std::chrono::milliseconds(2000));
+    server_sniffer.stop();
+    if (!got_offer) {
+        server.shutdown();
+        client.shutdown();
+        GTEST_SKIP() << "Offer not received (loopback may be unavailable)";
+    }
+    EXPECT_EQ(offer_msg.get_session_id(), 0x0001);
+    EXPECT_TRUE(offer_msg.get_reboot_flag());
+
+    transport::UdpTransport client_sniffer(transport::Endpoint("0.0.0.0", client_port), sniff_cfg);
+    ASSERT_EQ(client_sniffer.start(), Result::SUCCESS);
+    static_cast<void>(join_sd_sniffer(client_sniffer, client_config));
+    ASSERT_TRUE(client.find_service(0x9999, [](const platform::Vector<ServiceInstance>&) {}));
+
+    SdMessage find_msg;
+    const bool got_find =
+        receive_sd_message(client_sniffer, find_msg, std::chrono::milliseconds(2000));
+    client_sniffer.stop();
+    if (!got_find) {
+        server.shutdown();
+        client.shutdown();
+        GTEST_SKIP() << "Find not received (loopback may be unavailable)";
+    }
+    EXPECT_EQ(find_msg.get_session_id(), 0x0002);
+
+    transport::UdpTransportConfig peer_cfg;
+    peer_cfg.blocking = false;
+    transport::UdpTransport peer(transport::Endpoint("0.0.0.0", peer_port), peer_cfg);
+    ASSERT_EQ(peer.start(), Result::SUCCESS);
+    auto peer_offer = build_offer_service_message(0x2222, 0x0001, 30, "127.0.0.1", 30510);
+    ASSERT_EQ(peer.send_message(peer_offer, transport::Endpoint("127.0.0.1", client_port)),
+              Result::SUCCESS);
+
+    bool peer_offer_seen = false;
+    for (int i = 0; i < 50 && !peer_offer_seen; ++i) {
+        peer_offer_seen = !client.get_available_services(0x2222).empty();
+        if (!peer_offer_seen) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        }
+    }
+    if (!peer_offer_seen) {
+        peer.stop();
+        server.shutdown();
+        client.shutdown();
+        GTEST_SKIP() << "Peer offer not received (loopback may be unavailable)";
+    }
+
+    ASSERT_TRUE(client.subscribe_eventgroup(0x2222, 0x0001, 0x0001));
+    SdMessage subscribe_msg;
+    const bool got_subscribe =
+        receive_sd_message(peer, subscribe_msg, std::chrono::milliseconds(1500));
+    if (!got_subscribe) {
+        peer.stop();
+        server.shutdown();
+        client.shutdown();
+        GTEST_SKIP() << "Subscribe not received (loopback may be unavailable)";
+    }
+    EXPECT_EQ(subscribe_msg.get_session_id(), 0x0001);
+
+    auto find = make_find_message(0x1234);
+    ASSERT_EQ(peer.send_message(find, transport::Endpoint("127.0.0.1", server_port)),
+              Result::SUCCESS);
+    SdMessage unicast_offer;
+    const bool got_unicast =
+        receive_sd_message(peer, unicast_offer, std::chrono::milliseconds(1500));
+
+    peer.stop();
+    server.shutdown();
+    client.shutdown();
+    // Offer, Find, and Subscribe already arrived, so loopback is up. A missing
+    // unicast offer is a server regression, not an environment skip.
+    ASSERT_TRUE(got_unicast) << "Unicast offer not received";
+    EXPECT_EQ(unicast_offer.get_session_id(), 0x0002);
+    EXPECT_TRUE(unicast_offer.get_reboot_flag());
+}
+
+/**
+ * @test_case TC_SD_SESSION_QUEUED_FIND
+ * @tests REQ_SD_070, REQ_SD_071
+ * @brief A Find held for the initial wait takes its session id when it is sent.
+ */
+TEST_F(SdIntegrationTest, QueuedFindStampsSessionAtSend) {
+    const uint16_t server_port = get_unique_port();
+    const uint16_t client_port = get_unique_port();
+    auto server_config = quiet_session_config(server_port);
+    auto client_config = quiet_session_config(client_port);
+    client_config.initial_delay_override_ms = 2500;
+
+    SdSessionState sessions;
+    SdClient client(client_config, sessions);
+    ASSERT_TRUE(client.initialize());
+    ASSERT_TRUE(client.find_service(0x9999, [](const platform::Vector<ServiceInstance>&) {}));
+
+    transport::UdpTransportConfig sniff_cfg;
+    sniff_cfg.blocking = false;
+    sniff_cfg.reuse_port = true;
+    sniff_cfg.multicast_interface = "127.0.0.1";
+    transport::UdpTransport server_sniffer(transport::Endpoint("0.0.0.0", server_port), sniff_cfg);
+    ASSERT_EQ(server_sniffer.start(), Result::SUCCESS);
+    static_cast<void>(join_sd_sniffer(server_sniffer, server_config));
+
+    SdServer server(server_config, sessions);
+    ASSERT_TRUE(server.initialize());
+    ServiceInstance offered(0x1234, 0x0001, 1, 0);
+    offered.ttl_seconds = 30;
+    ASSERT_TRUE(server.offer_service(offered, "127.0.0.1:30509"));
+
+    SdMessage offer_msg;
+    const bool got_offer =
+        receive_sd_message(server_sniffer, offer_msg, std::chrono::milliseconds(2000));
+    server_sniffer.stop();
+    if (!got_offer) {
+        server.shutdown();
+        client.shutdown();
+        GTEST_SKIP() << "Offer not received (loopback may be unavailable)";
+    }
+    EXPECT_EQ(offer_msg.get_session_id(), 0x0001);
+
+    transport::UdpTransport client_sniffer(transport::Endpoint("0.0.0.0", client_port), sniff_cfg);
+    ASSERT_EQ(client_sniffer.start(), Result::SUCCESS);
+    static_cast<void>(join_sd_sniffer(client_sniffer, client_config));
+    SdMessage find_msg;
+    const bool got_find =
+        receive_sd_message(client_sniffer, find_msg, std::chrono::milliseconds(4000));
+    client_sniffer.stop();
+    server.shutdown();
+    client.shutdown();
+    if (!got_find) {
+        GTEST_SKIP() << "Find not received (loopback may be unavailable)";
+    }
+    EXPECT_EQ(find_msg.get_session_id(), 0x0002);
+    EXPECT_TRUE(find_msg.get_reboot_flag());
+}
+
+/**
+ * @test_case TC_SD_SESSION_PRIVATE
+ * @tests REQ_SD_070, REQ_SD_071
+ * @brief Default constructors keep independent counters that each start at session 1.
+ */
+TEST_F(SdIntegrationTest, DefaultConstructorsStartSessionAtOne) {
+    const uint16_t server_port = get_unique_port();
+    const uint16_t client_port = get_unique_port();
+    auto server_config = quiet_session_config(server_port);
+    auto client_config = quiet_session_config(client_port);
+
+    SdServer server(server_config);
+    SdClient client(client_config);
+    ASSERT_TRUE(server.initialize());
+    ASSERT_TRUE(client.initialize());
+
+    transport::UdpTransportConfig sniff_cfg;
+    sniff_cfg.blocking = false;
+    sniff_cfg.reuse_port = true;
+    sniff_cfg.multicast_interface = "127.0.0.1";
+
+    transport::UdpTransport server_sniffer(transport::Endpoint("0.0.0.0", server_port), sniff_cfg);
+    ASSERT_EQ(server_sniffer.start(), Result::SUCCESS);
+    static_cast<void>(join_sd_sniffer(server_sniffer, server_config));
+    ServiceInstance offered(0x1234, 0x0001, 1, 0);
+    offered.ttl_seconds = 30;
+    ASSERT_TRUE(server.offer_service(offered, "127.0.0.1:30509"));
+    SdMessage offer_msg;
+    const bool got_offer =
+        receive_sd_message(server_sniffer, offer_msg, std::chrono::milliseconds(2000));
+    server_sniffer.stop();
+
+    transport::UdpTransport client_sniffer(transport::Endpoint("0.0.0.0", client_port), sniff_cfg);
+    ASSERT_EQ(client_sniffer.start(), Result::SUCCESS);
+    static_cast<void>(join_sd_sniffer(client_sniffer, client_config));
+    ASSERT_TRUE(client.find_service(0x9999, [](const platform::Vector<ServiceInstance>&) {}));
+    SdMessage find_msg;
+    const bool got_find =
+        receive_sd_message(client_sniffer, find_msg, std::chrono::milliseconds(2000));
+    client_sniffer.stop();
+
+    server.shutdown();
+    client.shutdown();
+    if (!got_offer || !got_find) {
+        GTEST_SKIP() << "SD datagram not received (loopback may be unavailable)";
+    }
+    EXPECT_EQ(offer_msg.get_session_id(), 0x0001);
+    EXPECT_TRUE(offer_msg.get_reboot_flag());
+    EXPECT_EQ(find_msg.get_session_id(), 0x0001);
+    EXPECT_TRUE(find_msg.get_reboot_flag());
 }

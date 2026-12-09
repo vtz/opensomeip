@@ -12,6 +12,7 @@
  ********************************************************************************/
 
 #include "sd/sd_client.h"
+#include "sd/sd_session_state.h"
 
 // NOLINTNEXTLINE(misc-include-cleaner) - placement new used under SOMEIP_STATIC_ALLOC
 #include <new>
@@ -64,7 +65,7 @@ transport::UdpTransportConfig make_sd_transport_config(const SdConfig& config) {
  */
 class SdClientImpl : public transport::ITransportListener {
 public:
-    explicit SdClientImpl(const SdConfig& config)
+    explicit SdClientImpl(const SdConfig& config, SdSessionState* sessions = nullptr)
         : config_(config),
           transport_session_(transport::Endpoint("0.0.0.0", config.multicast_port),
                              make_sd_transport_config(config)),
@@ -72,16 +73,19 @@ public:
           multicast_(transport_session_.multicast()),
           next_request_id_(1),
           running_(false),
+          sessions_(sessions),
           initial_wait_until_(std::chrono::steady_clock::now()) {
     }
 
-    SdClientImpl(const SdConfig& config, transport::ITransport& transport)
+    SdClientImpl(const SdConfig& config, transport::ITransport& transport,
+                 SdSessionState* sessions = nullptr)
         : config_(config),
           transport_session_(transport),
           transport_(transport_session_.get()),
           multicast_(transport_session_.multicast()),
           next_request_id_(1),
           running_(false),
+          sessions_(sessions),
           initial_wait_until_(std::chrono::steady_clock::now()) {
     }
 
@@ -202,41 +206,20 @@ public:
             };
         }
 
-        ServiceEntry find_entry(EntryType::FIND_SERVICE);
-        find_entry.set_service_id(service_id);
-        find_entry.set_instance_id(0xFFFF);
-        find_entry.set_major_version(0xFF);
-        find_entry.set_ttl(3);
-
-        SdMessage sd_message;
-        sd_message.add_entry(std::move(find_entry));
-        const uint16_t session_id = stamp_multicast_tx(sd_message);
-
-        Message someip_message(MessageId(0xFFFF, SOMEIP_SD_METHOD_ID),
-                                     RequestId(SOMEIP_SD_CLIENT_ID, session_id),
-                                     MessageType::NOTIFICATION,
-                                     ReturnCode::E_OK);
-        someip_message.set_interface_version(SOMEIP_SD_INTERFACE_VERSION);
-        auto serialized = sd_message.serialize();
-        if (serialized.empty()) {
-            platform::ScopedLock const lock(pending_finds_mutex_);
-            pending_finds_.erase(request_id);
-            return false;
-        }
-        someip_message.set_payload(std::move(serialized));
-
+        // Stamp at dispatch. A Find queued for the initial wait must not take
+        // a session id that a co-located sender can pass before the Find goes out.
+        // Queue the service id only. SdMessage does not fit in the static pimpl.
         if (std::chrono::steady_clock::now() < initial_wait_until_) {
             platform::ScopedLock const lock(pending_finds_mutex_);
             if (pending_find_messages_.size() >= pending_find_messages_.max_size()) {
                 pending_finds_.erase(request_id);
                 return false;
             }
-            pending_find_messages_.push_back(std::move(someip_message));
+            pending_find_messages_.push_back(service_id);
             return true;
         }
 
-        transport::Endpoint const multicast_endpoint(config_.multicast_address, config_.multicast_port);
-        if (transport_.send_message(someip_message, multicast_endpoint) != Result::SUCCESS) {
+        if (!transmit_find(service_id)) {
             platform::ScopedLock const lock(pending_finds_mutex_);
             pending_finds_.erase(request_id);
             return false;
@@ -398,26 +381,9 @@ public:
         endpoint_option.set_protocol(0x11);  // UDP
         sd_message.add_option(std::move(endpoint_option));
 
-        const uint16_t session_id = stamp_unicast_tx(sd_message, sd_unicast.get_address());
+        const uint16_t session_id =
+            commit_unicast_send(sd_message, sd_unicast.get_address(), sd_unicast);
         if (session_id == 0) {
-            restore_or_erase_subscription(key, have_prior, prior);
-            return false;
-        }
-
-        auto serialized = sd_message.serialize();
-        if (serialized.empty()) {
-            restore_or_erase_subscription(key, have_prior, prior);
-            return false;
-        }
-
-        Message someip_message(MessageId(0xFFFF, SOMEIP_SD_METHOD_ID),
-                                     RequestId(SOMEIP_SD_CLIENT_ID, session_id),
-                                     MessageType::NOTIFICATION,
-                                     ReturnCode::E_OK);
-        someip_message.set_interface_version(SOMEIP_SD_INTERFACE_VERSION);
-        someip_message.set_payload(std::move(serialized));
-
-        if (transport_.send_message(someip_message, sd_unicast) != Result::SUCCESS) {
             restore_or_erase_subscription(key, have_prior, prior);
             return false;
         }
@@ -475,24 +441,9 @@ public:
         SdMessage sd_message;
         sd_message.add_entry(std::move(unsubscribe_entry));
 
-        const uint16_t session_id = stamp_unicast_tx(sd_message, sd_unicast.get_address());
-        if (session_id == 0) {
-            return false;
-        }
-
-        auto serialized = sd_message.serialize();
-        if (serialized.empty()) {
-            return false;
-        }
-
-        Message someip_message(MessageId(0xFFFF, SOMEIP_SD_METHOD_ID),
-                                     RequestId(SOMEIP_SD_CLIENT_ID, session_id),
-                                     MessageType::NOTIFICATION,
-                                     ReturnCode::E_OK);
-        someip_message.set_interface_version(SOMEIP_SD_INTERFACE_VERSION);
-        someip_message.set_payload(std::move(serialized));
-
-        const bool sent = transport_.send_message(someip_message, sd_unicast) == Result::SUCCESS;
+        const uint16_t session_id =
+            commit_unicast_send(sd_message, sd_unicast.get_address(), sd_unicast);
+        const bool sent = session_id != 0;
 
         if (sent) {
             platform::String<> group;
@@ -1261,19 +1212,68 @@ private:
     SdSessionIdCounter multicast_session_id_;
     platform::UnorderedMap<platform::String<>, SdSessionIdCounter, 16> unicast_session_ids_;
     mutable platform::Mutex session_id_mutex_;
+    /// Non-owning. Null keeps the private counters above.
+    SdSessionState* sessions_{nullptr};
 
     platform::UnorderedMap<uint64_t, transport::Endpoint, 32> sd_unicast_endpoints_;
     platform::UnorderedMap<platform::String<>, RebootChannel, 32> reboot_channels_;
-    platform::Vector<Message> pending_find_messages_;
+    platform::Vector<uint16_t> pending_find_messages_;
     std::chrono::steady_clock::time_point initial_wait_until_;
 
+    bool submit_sd(SdMessage& sd_message, uint16_t session_id,
+                   const transport::Endpoint& destination) {
+        if (session_id == 0) {
+            return false;
+        }
+        auto serialized = sd_message.serialize();
+        if (serialized.empty()) {
+            return false;
+        }
+        Message someip_message(MessageId(0xFFFF, SOMEIP_SD_METHOD_ID),
+                               RequestId(SOMEIP_SD_CLIENT_ID, session_id),
+                               MessageType::NOTIFICATION,
+                               ReturnCode::E_OK);
+        someip_message.set_interface_version(SOMEIP_SD_INTERFACE_VERSION);
+        someip_message.set_payload(std::move(serialized));
+        return transport_.send_message(someip_message, destination) == Result::SUCCESS;
+    }
+
+    uint16_t commit_multicast_send(SdMessage& sd_message, const transport::Endpoint& destination) {
+        auto publish = [&](uint16_t session_id) {
+            return submit_sd(sd_message, session_id, destination);
+        };
+        if (sessions_ != nullptr) {
+            return sessions_->commit_multicast(sd_message, publish);
+        }
+        const uint16_t session_id = stamp_multicast_tx(sd_message);
+        return publish(session_id) ? session_id : 0;
+    }
+
+    uint16_t commit_unicast_send(SdMessage& sd_message, const platform::String<>& peer,
+                                 const transport::Endpoint& destination) {
+        auto publish = [&](uint16_t session_id) {
+            return submit_sd(sd_message, session_id, destination);
+        };
+        if (sessions_ != nullptr) {
+            return sessions_->commit_unicast(sd_message, peer, publish);
+        }
+        const uint16_t session_id = stamp_unicast_tx(sd_message, peer);
+        return publish(session_id) ? session_id : 0;
+    }
+
     uint16_t stamp_multicast_tx(SdMessage& message) {
+        if (sessions_ != nullptr) {
+            return sessions_->stamp_multicast(message);
+        }
         platform::ScopedLock const lock(session_id_mutex_);
         apply_sd_tx_flags(message, multicast_session_id_);
         return multicast_session_id_.next();
     }
 
     uint16_t stamp_unicast_tx(SdMessage& message, const platform::String<>& peer) {
+        if (sessions_ != nullptr) {
+            return sessions_->stamp_unicast(message, peer);
+        }
         platform::ScopedLock const lock(session_id_mutex_);
         if (unicast_session_ids_.size() >= unicast_session_ids_.max_size() &&
             unicast_session_ids_.find(peer) == unicast_session_ids_.end()) {
@@ -1300,19 +1300,37 @@ private:
         return true;
     }
 
+    bool transmit_find(uint16_t service_id) {
+        ServiceEntry find_entry(EntryType::FIND_SERVICE);
+        find_entry.set_service_id(service_id);
+        find_entry.set_instance_id(0xFFFF);
+        find_entry.set_major_version(0xFF);
+        find_entry.set_ttl(3);
+        SdMessage sd_message;
+        if (!sd_message.add_entry(std::move(find_entry))) {
+            return false;
+        }
+        return transmit_multicast(std::move(sd_message));
+    }
+
+    bool transmit_multicast(SdMessage sd_message) {
+        const transport::Endpoint multicast_endpoint(config_.multicast_address,
+                                                     config_.multicast_port);
+        return commit_multicast_send(sd_message, multicast_endpoint) != 0;
+    }
+
     void flush_pending_finds() {
         if (std::chrono::steady_clock::now() < initial_wait_until_) {
             return;
         }
-        platform::Vector<Message> to_send;
+        platform::Vector<uint16_t> to_send;
         {
             platform::ScopedLock const lock(pending_finds_mutex_);
             to_send = std::move(pending_find_messages_);
             pending_find_messages_.clear();
         }
-        const transport::Endpoint multicast_endpoint(config_.multicast_address, config_.multicast_port);
-        for (const auto& msg : to_send) {
-            static_cast<void>(transport_.send_message(msg, multicast_endpoint));
+        for (const uint16_t service_id : to_send) {
+            static_cast<void>(transmit_find(service_id));
         }
     }
 
@@ -1492,6 +1510,27 @@ SdClient::SdClient(const SdConfig& config, transport::ITransport& transport)
 }
 #else
     : impl_(std::make_unique<SdClientImpl>(config, transport)) {
+}
+#endif
+
+SdClient::SdClient(const SdConfig& config, SdSessionState& sessions)
+#ifdef SOMEIP_STATIC_ALLOC
+{
+    new (impl_storage_) SdClientImpl(config, &sessions);
+}
+#else
+    : impl_(std::make_unique<SdClientImpl>(config, &sessions)) {
+}
+#endif
+
+SdClient::SdClient(const SdConfig& config, transport::ITransport& transport,
+                   SdSessionState& sessions)
+#ifdef SOMEIP_STATIC_ALLOC
+{
+    new (impl_storage_) SdClientImpl(config, transport, &sessions);
+}
+#else
+    : impl_(std::make_unique<SdClientImpl>(config, transport, &sessions)) {
 }
 #endif
 
