@@ -39,11 +39,26 @@ struct RoleState {
     int inflight{0};
 };
 
+using MembershipCounts = platform::UnorderedMap<platform::String<>, uint8_t, 48>;
+
 class SharedSocket;
+
+class RoleMembership final : public transport::IMulticastTransport {
+public:
+    RoleMembership(SharedSocket* socket, MembershipCounts* owned) : socket_(socket), owned_(owned) {}
+
+    [[nodiscard]] Result join_multicast_group(const platform::String<>& multicast_address) override;
+    [[nodiscard]] Result leave_multicast_group(const platform::String<>& multicast_address) override;
+
+private:
+    SharedSocket* socket_;
+    MembershipCounts* owned_;
+};
 
 class RolePort final : public transport::ITransport {
 public:
-    RolePort(SharedSocket* socket, RoleState* role) : socket_(socket), role_(role) {}
+    RolePort(SharedSocket* socket, RoleState* role, MembershipCounts* groups)
+        : socket_(socket), role_(role), membership_(socket, groups) {}
 
     [[nodiscard]] Result send_message(const Message& message,
                                       const transport::Endpoint& endpoint) override;
@@ -61,56 +76,7 @@ public:
 private:
     SharedSocket* socket_;
     RoleState* role_;
-};
-
-class SharedMulticast final : public transport::IMulticastTransport {
-public:
-    explicit SharedMulticast(transport::UdpTransport& udp) : udp_(udp) {}
-
-    [[nodiscard]] Result join_multicast_group(
-        const platform::String<>& multicast_address) override {
-        platform::ScopedLock const lock(mutex_);
-        auto& count = membership_[multicast_address];
-        if (count > 0) {
-            if (count == 255) {
-                return Result::RESOURCE_EXHAUSTED;
-            }
-            ++count;
-            return Result::SUCCESS;
-        }
-        const Result joined = udp_.join_multicast_group(multicast_address);
-        if (joined != Result::SUCCESS) {
-            membership_.erase(multicast_address);
-            return joined;
-        }
-        count = 1;
-        return Result::SUCCESS;
-    }
-
-    [[nodiscard]] Result leave_multicast_group(
-        const platform::String<>& multicast_address) override {
-        platform::ScopedLock const lock(mutex_);
-        const auto it = membership_.find(multicast_address);
-        if (it == membership_.end() || it->second == 0) {
-            // A role leaves on shutdown even when its join failed. That must
-            // not drop a membership the other role still holds.
-            return Result::SUCCESS;
-        }
-        if (it->second > 1) {
-            --it->second;
-            return Result::SUCCESS;
-        }
-        const Result left = udp_.leave_multicast_group(multicast_address);
-        if (left == Result::SUCCESS) {
-            membership_.erase(it);
-        }
-        return left;
-    }
-
-private:
-    transport::UdpTransport& udp_;
-    platform::Mutex mutex_;
-    platform::UnorderedMap<platform::String<>, uint8_t, 48> membership_;
+    RoleMembership membership_;
 };
 
 class SharedSocket final : public transport::ITransportListener {
@@ -119,9 +85,8 @@ public:
         : local_address_(config.unicast_address),
           udp_(transport::Endpoint("0.0.0.0", config.multicast_port),
                make_shared_socket_config(config)),
-          multicast_(udp_),
-          server_port_(this, &server_role_),
-          client_port_(this, &client_role_) {}
+          server_port_(this, &server_role_, &server_groups_),
+          client_port_(this, &client_role_, &client_groups_) {}
 
     ~SharedSocket() override { static_cast<void>(udp_.stop()); }
 
@@ -150,7 +115,62 @@ public:
         return udp_.get_local_endpoint();
     }
 
-    transport::IMulticastTransport* multicast() noexcept { return &multicast_; }
+    [[nodiscard]] Result join_for(MembershipCounts& owned, const platform::String<>& group) {
+        platform::ScopedLock const lock(mutex_);
+        auto& mine = owned[group];
+        if (mine > 0) {
+            if (mine == 255) {
+                return Result::RESOURCE_EXHAUSTED;
+            }
+            ++mine;
+            return Result::SUCCESS;
+        }
+        auto& shared = membership_[group];
+        if (shared == 0) {
+            const Result joined = udp_.join_multicast_group(group);
+            if (joined != Result::SUCCESS) {
+                membership_.erase(group);
+                owned.erase(group);
+                return joined;
+            }
+        } else if (shared == 255) {
+            owned.erase(group);
+            return Result::RESOURCE_EXHAUSTED;
+        }
+        ++shared;
+        mine = 1;
+        return Result::SUCCESS;
+    }
+
+    [[nodiscard]] Result leave_for(MembershipCounts& owned, const platform::String<>& group) {
+        platform::ScopedLock const lock(mutex_);
+        const auto mine = owned.find(group);
+        // Shutdown leaves even when this role's join failed. That must not
+        // drop a membership the other role still holds.
+        if (mine == owned.end() || mine->second == 0) {
+            return Result::SUCCESS;
+        }
+        if (mine->second > 1) {
+            --mine->second;
+            return Result::SUCCESS;
+        }
+        owned.erase(mine);
+        const auto shared = membership_.find(group);
+        if (shared == membership_.end() || shared->second == 0) {
+            return Result::SUCCESS;
+        }
+        if (shared->second > 1) {
+            --shared->second;
+            return Result::SUCCESS;
+        }
+        const Result left = udp_.leave_multicast_group(group);
+        if (left == Result::SUCCESS) {
+            membership_.erase(shared);
+        } else {
+            owned[group] = 1;
+        }
+        return left;
+    }
 
     void set_role_listener(RoleState& role, transport::ITransportListener* listener) {
         platform::ScopedLock const lock(mutex_);
@@ -291,10 +311,12 @@ private:
 
     platform::String<> local_address_;
     transport::UdpTransport udp_;
-    SharedMulticast multicast_;
     mutable platform::Mutex mutex_;
     platform::ConditionVariable idle_;
     int users_{0};
+    MembershipCounts membership_;
+    MembershipCounts server_groups_;
+    MembershipCounts client_groups_;
     RoleState server_role_{};
     RoleState client_role_{};
     RolePort server_port_;
@@ -334,7 +356,15 @@ Result RolePort::stop() { return socket_->stop_role(*role_); }
 bool RolePort::is_running() const { return socket_->role_running(*role_); }
 
 transport::IMulticastTransport* RolePort::multicast_transport() noexcept {
-    return socket_->multicast();
+    return &membership_;
+}
+
+Result RoleMembership::join_multicast_group(const platform::String<>& multicast_address) {
+    return socket_->join_for(*owned_, multicast_address);
+}
+
+Result RoleMembership::leave_multicast_group(const platform::String<>& multicast_address) {
+    return socket_->leave_for(*owned_, multicast_address);
 }
 
 }  // namespace
