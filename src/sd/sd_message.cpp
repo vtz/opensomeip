@@ -845,6 +845,7 @@ bool SdMessage::deserialize(const platform::ByteBuffer& data) {
     ipv4_sd_endpoint_wire_bits_.reset();
     ipv6_sd_endpoint_wire_first_ = false;
     ipv6_sd_endpoint_wire_bits_.reset();
+    option_wire_indices_.clear();
     if (data.size() < 12) {
         return false;
     }
@@ -1028,6 +1029,9 @@ bool SdMessage::deserialize(const platform::ByteBuffer& data) {
                 return false;
             }
             offset += 3 + option_len;
+        }
+        if (options_.size() > option_wire_indices_.size() && wire_index <= 0xFFFFU) {
+            option_wire_indices_.push_back(static_cast<uint16_t>(wire_index));
         }
         if (wire_index < 0xFFFFU) {
             ++wire_index;
@@ -1215,22 +1219,39 @@ bool SdMessage::entry_references_endpoint_outside_subnet(const SdEntry& entry,
     if (config.sd_subnet_prefix == 0U) {
         return false;
     }
-    const auto run_outside = [this, &config](uint8_t index, uint8_t count) {
+    const auto at_wire = [this](unsigned wire) -> const SdOptionStorage* {
+        if (option_wire_index_valid_) {
+            const size_t limit = option_wire_indices_.size() < options_.size()
+                                     ? option_wire_indices_.size()
+                                     : options_.size();
+            for (size_t n = 0; n < limit; ++n) {
+                if (option_wire_indices_[n] == wire) {
+                    return &options_[n];
+                }
+            }
+            return nullptr;
+        }
+        if (wire >= options_.size()) {
+            return nullptr;
+        }
+        return &options_[wire];
+    };
+    const auto run_outside = [&config, &at_wire](uint8_t index, uint8_t count) {
         for (uint8_t i = 0; i < count; ++i) {
-            const size_t pos = static_cast<size_t>(index) + static_cast<size_t>(i);
-            if (pos >= options_.size()) {
-                break;
+            const unsigned wire = static_cast<unsigned>(index) + static_cast<unsigned>(i);
+            if (wire > 0xFFU) {
+                continue;
+            }
+            const SdOptionStorage* stored = at_wire(wire);
+            if (stored == nullptr) {
+                continue;
             }
             platform::String<> address;
-            const auto& stored = options_[pos];
-            if (const auto* endpoint = std::get_if<IPv4EndpointOption>(&stored)) {
+            if (const auto* endpoint = std::get_if<IPv4EndpointOption>(stored)) {
                 address = endpoint->get_ipv4_address_string();
             }
-            else if (const auto* sd_endpoint = std::get_if<IPv4SdEndpointOption>(&stored)) {
+            else if (const auto* sd_endpoint = std::get_if<IPv4SdEndpointOption>(stored)) {
                 address = sd_endpoint->get_ipv4_address_string();
-            }
-            else if (const auto* endpoint6 = std::get_if<IPv6EndpointOption>(&stored)) {
-                address = endpoint6->get_ipv6_address_string();
             }
             else {
                 continue;

@@ -496,7 +496,8 @@ public:
     /**
      * @brief True when a referenced endpoint or SD endpoint is outside the subnet.
      *
-     * Prefix 0 never matches. Multicast options are not endpoint options.
+     * Prefix 0 never matches. Only IPv4 endpoint and IPv4 SD endpoint options
+     * are checked, and the entry index is the wire index.
      * @implements REQ_SD_357
      */
     bool entry_references_endpoint_outside_subnet(const SdEntry& entry,
@@ -516,6 +517,8 @@ public:
     bool ipv6_sd_endpoint_wire_first_{false};
     /// Wire indexes of type 0x26 options. A run is an 8-bit index plus a 4-bit count, so it can reach index 269.
     std::bitset<270> ipv6_sd_endpoint_wire_bits_;
+    /// Wire index of each stored option. Unknown options are absent.
+    platform::Vector<uint16_t> option_wire_indices_;
 
     platform::Vector<SdEntryStorage> entries_;
     platform::Vector<SdOptionStorage> options_;

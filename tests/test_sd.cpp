@@ -6749,3 +6749,109 @@ TEST_F(SdTest, SdSubnetCheckAcceptsInSubnetSdEndpoint)
     EXPECT_EQ(net.destinations.back().get_port(), 41000);
     server.shutdown();
 }
+
+platform::ByteBuffer prepend_unknown_option(const platform::ByteBuffer& serialized)
+{
+    const size_t options_len_offset = 1U + 3U + 4U + 16U;
+    const size_t options_start = options_len_offset + 4U;
+    platform::ByteBuffer modified;
+    modified.insert(modified.end(), serialized.begin(),
+                    serialized.begin() + static_cast<std::ptrdiff_t>(options_start));
+    const platform::ByteBuffer unknown_opt = {0x00, 0x03, 0x99, 0x00, 0xAA, 0xBB};
+    modified.insert(modified.end(), unknown_opt.begin(), unknown_opt.end());
+    modified.insert(modified.end(), serialized.begin() + static_cast<std::ptrdiff_t>(options_start),
+                    serialized.end());
+    const auto new_options_len = static_cast<uint32_t>(modified.size() - options_start);
+    modified[options_len_offset] = static_cast<uint8_t>((new_options_len >> 24U) & 0xFFU);
+    modified[options_len_offset + 1] = static_cast<uint8_t>((new_options_len >> 16U) & 0xFFU);
+    modified[options_len_offset + 2] = static_cast<uint8_t>((new_options_len >> 8U) & 0xFFU);
+    modified[options_len_offset + 3] = static_cast<uint8_t>(new_options_len & 0xFFU);
+    return modified;
+}
+
+/**
+ * @test_case TC_SD_SUBNET_WIRE
+ * @tests REQ_SD_357
+ * @brief A skipped option does not shift the subnet check, and an IPv6
+ *        endpoint does not make an in-subnet IPv4 endpoint look outside.
+ */
+TEST_F(SdTest, SdSubnetCheckUsesWireIndexAndIgnoresIpv6)
+{
+    SdConfig config = subnet_sd_config();
+
+    ServiceEntry referenced(EntryType::OFFER_SERVICE);
+    referenced.set_service_id(0x1234);
+    referenced.set_instance_id(0x0001);
+    referenced.set_major_version(1);
+    referenced.set_ttl(30);
+    referenced.set_index1(1);
+    referenced.set_num_opts1(1);
+    SdMessage off_subnet;
+    off_subnet.set_reboot(true);
+    off_subnet.set_unicast(true);
+    ASSERT_TRUE(off_subnet.add_entry(std::move(referenced)));
+    ASSERT_TRUE(off_subnet.add_option(ipv4_endpoint("198.51.100.9")));
+    SdMessage parsed_off;
+    ASSERT_TRUE(parsed_off.deserialize(prepend_unknown_option(off_subnet.serialize())));
+    const SdEntry* off_entry = get_entry_ptr(parsed_off.get_entries().front());
+    EXPECT_TRUE(parsed_off.entry_references_endpoint_outside_subnet(*off_entry, config));
+
+    ServiceEntry unreferenced(EntryType::OFFER_SERVICE);
+    unreferenced.set_service_id(0x1234);
+    unreferenced.set_instance_id(0x0001);
+    unreferenced.set_major_version(1);
+    unreferenced.set_ttl(30);
+    unreferenced.set_index1(0);
+    unreferenced.set_num_opts1(1);
+    SdMessage only_unknown;
+    only_unknown.set_reboot(true);
+    only_unknown.set_unicast(true);
+    ASSERT_TRUE(only_unknown.add_entry(std::move(unreferenced)));
+    ASSERT_TRUE(only_unknown.add_option(ipv4_endpoint("198.51.100.9")));
+    SdMessage parsed_unknown;
+    ASSERT_TRUE(parsed_unknown.deserialize(prepend_unknown_option(only_unknown.serialize())));
+    const SdEntry* unknown_entry = get_entry_ptr(parsed_unknown.get_entries().front());
+    EXPECT_FALSE(parsed_unknown.entry_references_endpoint_outside_subnet(*unknown_entry, config));
+
+    IPv6EndpointOption ipv6;
+    IPv6EndpointOption::Address addr{};
+    addr[0] = 0x20;
+    addr[1] = 0x01;
+    addr[15] = 0x01;
+    ipv6.set_ipv6_address(addr);
+    ipv6.set_protocol(0x11);
+    ipv6.set_port(30509);
+    ServiceEntry both(EntryType::OFFER_SERVICE);
+    both.set_service_id(0x1234);
+    both.set_instance_id(0x0001);
+    both.set_major_version(1);
+    both.set_ttl(30);
+    both.set_index1(0);
+    both.set_num_opts1(2);
+    SdMessage mixed;
+    mixed.set_reboot(true);
+    mixed.set_unicast(true);
+    ASSERT_TRUE(mixed.add_entry(std::move(both)));
+    ASSERT_TRUE(mixed.add_option(std::move(ipv6)));
+    ASSERT_TRUE(mixed.add_option(ipv4_endpoint("192.0.2.40")));
+    SdMessage parsed_mixed;
+    ASSERT_TRUE(parsed_mixed.deserialize(mixed.serialize()));
+    const SdEntry* mixed_entry = get_entry_ptr(parsed_mixed.get_entries().front());
+    EXPECT_FALSE(parsed_mixed.entry_references_endpoint_outside_subnet(*mixed_entry, config));
+
+    someip::test::MulticastFake net;
+    SdClient client(config, net);
+    ASSERT_TRUE(client.initialize());
+    Message someip_msg(MessageId(SOMEIP_SD_SERVICE_ID, SOMEIP_SD_METHOD_ID),
+                       RequestId(SOMEIP_SD_CLIENT_ID, 0x0001), MessageType::NOTIFICATION,
+                       ReturnCode::E_OK);
+    someip_msg.set_interface_version(SOMEIP_SD_INTERFACE_VERSION);
+    someip_msg.set_payload(prepend_unknown_option(off_subnet.serialize()));
+    MessagePtr inbound = platform::allocate_message();
+    ASSERT_TRUE(inbound);
+    *inbound = std::move(someip_msg);
+    net.listener()->on_message_received(std::move(inbound),
+                                        transport::Endpoint("198.51.100.9", 40000));
+    EXPECT_TRUE(client.get_available_services(0x1234).empty());
+    client.shutdown();
+}
