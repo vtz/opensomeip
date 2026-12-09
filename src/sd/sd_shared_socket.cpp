@@ -13,12 +13,20 @@
 
 #include "sd/sd_shared_socket.h"
 
+#include "common/result.h"
 #include "platform/containers.h"
+#include "platform/message_ptr.h"
 #include "platform/thread.h"
+#include "sd/sd_types.h"
+#include "someip/message.h"
 #include "transport/endpoint.h"
+#include "transport/message_rejection.h"
 #include "transport/multicast_transport.h"
 #include "transport/transport.h"
 #include "transport/udp_transport.h"
+
+#include <cstdint>
+#include <memory>
 
 namespace someip::sd {
 
@@ -277,7 +285,7 @@ private:
     }
 
     template <typename Deliver>
-    void deliver(Deliver&& deliver_one) {
+    void deliver(const Deliver& deliver_one) {
         transport::ITransportListener* server_listener = nullptr;
         transport::ITransportListener* client_listener = nullptr;
         {
