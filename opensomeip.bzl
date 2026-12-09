@@ -30,6 +30,7 @@ OPENSOMEIP_SRCS = [
     "src/sd/sd_message.cpp",
     "src/sd/sd_client.cpp",
     "src/sd/sd_server.cpp",
+    "src/sd/sd_shared_socket.cpp",
     "src/events/event_publisher.cpp",
     "src/events/event_subscriber.cpp",
     "src/tp/tp_segmenter.cpp",
