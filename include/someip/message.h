@@ -244,7 +244,15 @@ private:
     static constexpr size_t HEADER_SIZE = 16;
     static constexpr size_t MIN_MESSAGE_SIZE = HEADER_SIZE;
     static constexpr size_t DEFAULT_MAX_PAYLOAD_SIZE = 1400; // Ethernet MTU minus headers
-    static constexpr size_t MAX_TCP_PAYLOAD_SIZE = 65535; // Much larger for TCP
+    // Length is a 32-bit count of bytes from Request ID through the end, so
+    // the payload itself may exceed one UDP datagram. SOME/IP-TP and TCP
+    // apply their own configured ceilings. Static builds stay within the
+    // slab configured by SOMEIP_MAX_TCP_PAYLOAD_SIZE.
+#ifdef SOMEIP_STATIC_ALLOC
+    static constexpr size_t MAX_TCP_PAYLOAD_SIZE = SOMEIP_MAX_TCP_PAYLOAD_SIZE;
+#else
+    static constexpr size_t MAX_TCP_PAYLOAD_SIZE = static_cast<size_t>(0xFFFFFFFFU) - 8U;
+#endif
 
     // Helper methods
     void update_length();

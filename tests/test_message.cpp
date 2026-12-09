@@ -784,11 +784,11 @@ TEST_F(MessageTest, TryDeserializeDistinguishesRejectionClasses) {
     EXPECT_EQ(msg.try_deserialize(valid_request_wire(), /*expect_e2e=*/true),
               Result::MALFORMED_MESSAGE);
 
-    // Payload 65536 exceeds MAX_TCP_PAYLOAD_SIZE (65535). The static ByteBuffer
-    // slab is 65536 bytes, so 16+65536 cannot be constructed there; keep the
-    // assertion on backends that can allocate it.
+    // A 65536-byte payload fits in the 32-bit Length field. Static pools that
+    // cannot hold 16+65536 skip this check. Static builds that can allocate
+    // still enforce SOMEIP_MAX_TCP_PAYLOAD_SIZE.
     platform::ByteBuffer oversized(16 + 65536, 0);
-    if (!oversized.empty()) {
+    if (oversized.size() == 16u + 65536u) {
         oversized[0] = 0x12;
         oversized[1] = 0x34;
         oversized[3] = 0x01;  // method 0x0001
@@ -800,7 +800,18 @@ TEST_F(MessageTest, TryDeserializeDistinguishesRejectionClasses) {
         oversized[11] = 0x01;  // session
         oversized[12] = SOMEIP_PROTOCOL_VERSION;
         oversized[14] = static_cast<uint8_t>(MessageType::REQUEST);
-        EXPECT_EQ(msg.try_deserialize(oversized), Result::BUFFER_OVERFLOW);
+#ifdef SOMEIP_STATIC_ALLOC
+        if (65536u > static_cast<size_t>(SOMEIP_MAX_TCP_PAYLOAD_SIZE)) {
+            EXPECT_EQ(msg.try_deserialize(oversized), Result::BUFFER_OVERFLOW);
+        } else {
+            EXPECT_EQ(msg.try_deserialize(oversized), Result::SUCCESS);
+            EXPECT_EQ(msg.get_payload().size(), 65536u);
+        }
+#else
+        EXPECT_EQ(msg.try_deserialize(oversized), Result::SUCCESS);
+        EXPECT_EQ(msg.get_payload().size(), 65536u);
+        EXPECT_TRUE(msg.is_valid());
+#endif
     }
 
     Message round_trip;

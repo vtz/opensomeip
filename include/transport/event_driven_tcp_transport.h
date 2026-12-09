@@ -36,6 +36,8 @@ namespace someip::transport {
  * @brief Configuration for event-driven TCP transport (stream reassembly limits).
  */
 struct OPENSOMEIP_API EventDrivenTcpTransportConfig {
+    // Raise this to accept a SOME/IP Length above the historical 65535
+    // ceiling. The parser's frame limit is this buffer, not a second cap.
     size_t max_receive_buffer{65536};
 
     // Filled before the transport is constructed. Default layout only.

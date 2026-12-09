@@ -572,8 +572,16 @@ Result Message::header_validation_result() const {
  * @satisfies feat_req_someiptp_760
  */
 bool Message::has_valid_payload() const {
-    // Check payload size limits
-    return payload_.size() <= MAX_TCP_PAYLOAD_SIZE;
+    // Payload plus the 8 Length-covered header bytes and any E2E region must
+    // still fit in the 32-bit Length field. Static builds also enforce
+    // SOMEIP_MAX_TCP_PAYLOAD_SIZE via MAX_TCP_PAYLOAD_SIZE.
+    if (payload_.size() > MAX_TCP_PAYLOAD_SIZE) {
+        return false;
+    }
+    const uint64_t counted = static_cast<uint64_t>(8) +
+                             static_cast<uint64_t>(e2e_on_wire_size()) +
+                             static_cast<uint64_t>(payload_.size());
+    return counted <= 0xFFFFFFFFULL;
 }
 
 /**

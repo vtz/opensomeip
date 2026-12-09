@@ -34,6 +34,7 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <utility>
 
 namespace someip::transport {
@@ -1274,7 +1275,14 @@ TcpParseOutcome TcpTransport::parse_next_message(platform::ByteBuffer& buffer, M
 
     const uint32_t length_from_client_id = read_be32_at(buffer, 4);
 
-    if (length_from_client_id < 8 || length_from_client_id > MAX_MESSAGE_SIZE) {
+    // Length is 32 bits. Reject only values that cannot be a SOME/IP length
+    // or that overflow size_t when the 8-byte prefix is added. A Length that
+    // merely exceeds the configured receive buffer is BUFFER_OVERFLOW below,
+    // including values above the historical 65535 ceiling.
+    const bool length_unrepresentable =
+        static_cast<size_t>(length_from_client_id) >
+        (std::numeric_limits<size_t>::max() - 8U);
+    if (length_from_client_id < 8 || length_unrepresentable) {
         populate_ids_from_header(message, buffer);
 
         size_t search_start = 1;

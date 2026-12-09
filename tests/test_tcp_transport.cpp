@@ -2659,3 +2659,41 @@ TEST_F(TcpTransportTest, StackManagedE2ENotifiesRejection) {
     client.stop();
     server.stop();
 }
+
+/**
+ * @test_case TC_TCP_PAYLOAD_64K
+ * @brief A payload above 65535 is a frame when max_receive_buffer allows it
+ */
+TEST_F(TcpTransportTest, ConfiguredBufferAcceptsPayloadAbove64KiB) {
+    constexpr size_t kPayload = 65536;
+    Message original(MessageId(0x1234, 0x0001), RequestId(0x0001, 0x0001),
+                     MessageType::REQUEST, ReturnCode::E_OK);
+    original.set_payload(platform::ByteBuffer(kPayload, 0x5A));
+    if (original.get_payload().size() != kPayload) {
+        GTEST_SKIP() << "This allocation backend cannot hold a 64 KiB payload";
+    }
+    ASSERT_TRUE(original.is_valid());
+
+    platform::ByteBuffer wire = original.serialize();
+    ASSERT_EQ(wire.size(), Message::get_header_size() + kPayload);
+
+    config.max_receive_buffer = wire.size();
+    TcpTransport transport(config);
+    MessagePtr parsed;
+    Result rejection = Result::SUCCESS;
+    MessageRejectionStage stage = MessageRejectionStage::DESERIALIZE;
+    size_t skip = 0;
+    EXPECT_EQ(transport.parse_next_message(wire, parsed, rejection, stage, skip),
+              TcpParseOutcome::MESSAGE);
+    ASSERT_NE(parsed, nullptr);
+    EXPECT_EQ(parsed->get_payload().size(), kPayload);
+    EXPECT_EQ(parsed->get_payload()[0], 0x5A);
+    EXPECT_EQ(parsed->get_payload()[kPayload - 1], 0x5A);
+
+    TcpTransportConfig limited;
+    TcpTransport limited_transport(limited);
+    platform::ByteBuffer again = original.serialize();
+    EXPECT_EQ(limited_transport.parse_next_message(again, parsed, rejection, stage, skip),
+              TcpParseOutcome::REJECTED);
+    EXPECT_EQ(rejection, Result::BUFFER_OVERFLOW);
+}

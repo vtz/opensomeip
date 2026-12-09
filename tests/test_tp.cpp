@@ -2348,3 +2348,44 @@ TEST_F(TpTest, ProcessSegmentReturnsHeader) {
     EXPECT_EQ(svc, 0xAAAA);
     EXPECT_EQ(mtd, 0xBBBB);
 }
+
+/**
+ * @test_case TC_TP_PAYLOAD_64K
+ * @brief Reassembly of a payload above 65535 stays valid under TpConfig
+ */
+TEST_F(TpTest, ReassembledPayloadAbove64KiBIsValid) {
+#ifdef SOMEIP_STATIC_ALLOC
+    GTEST_SKIP() << "Static TP reassembly is capped below 64 KiB";
+#endif
+    constexpr size_t kPayload = 65536;
+    config.max_segment_size = 4096;
+    config.max_single_datagram_size = 1416;
+    config.max_message_size = 1000000;
+
+    Message message(MessageId(0x1234, 0x0001), RequestId(0x0001, 0x0001),
+                    MessageType::REQUEST, ReturnCode::E_OK);
+    message.set_payload(platform::ByteBuffer(kPayload, 0xAB));
+    if (message.get_payload().size() != kPayload) {
+        GTEST_SKIP() << "This allocation backend cannot hold a 64 KiB payload";
+    }
+    ASSERT_TRUE(message.is_valid());
+
+    TpManager manager(config);
+    ASSERT_TRUE(manager.initialize());
+    TpSegmentVector segments;
+    ASSERT_EQ(manager.segment_and_serialize(message, segments), TpResult::SUCCESS);
+    ASSERT_GT(segments.size(), 1u);
+
+    Message complete;
+    bool finished = false;
+    for (const auto& segment : segments) {
+        finished = manager.ingest_datagram(segment.payload.data(), segment.payload.size(),
+                                           complete);
+    }
+    EXPECT_TRUE(finished);
+    EXPECT_FALSE(complete.uses_tp());
+    ASSERT_EQ(complete.get_payload().size(), kPayload);
+    EXPECT_EQ(complete.get_payload()[0], 0xAB);
+    EXPECT_EQ(complete.get_payload()[kPayload - 1], 0xAB);
+    EXPECT_TRUE(complete.is_valid());
+}

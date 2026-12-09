@@ -993,3 +993,38 @@ TEST(EventDrivenTcpTransport, ApplicationManagedE2EExposesMetadata) {
 
     transport.stop();
 }
+
+/**
+ * @test_case TC_ED_TCP_PAYLOAD_64K
+ * @brief Event-driven TCP delivers a payload above 65535 when the buffer allows it
+ */
+TEST(EventDrivenTcpTransport, ConfiguredBufferAcceptsPayloadAbove64KiB) {
+    constexpr size_t kPayload = 65536;
+    Message original(MessageId(0x1234, 0x0001), RequestId(0x0001, 0x0001),
+                     MessageType::REQUEST, ReturnCode::E_OK);
+    original.set_payload(platform::ByteBuffer(kPayload, 0x5A));
+    if (original.get_payload().size() != kPayload) {
+        GTEST_SKIP() << "This allocation backend cannot hold a 64 KiB payload";
+    }
+    ASSERT_TRUE(original.is_valid());
+    platform::ByteBuffer wire = original.serialize();
+
+    MockTcpAdapter adapter;
+    EventDrivenTcpTransportConfig config;
+    config.max_receive_buffer = wire.size();
+    EventDrivenTcpTransport transport(adapter, config);
+    TestEventTcpListener listener;
+    transport.set_listener(&listener);
+
+    ASSERT_EQ(transport.initialize(Endpoint{"127.0.0.1", 0}), Result::SUCCESS);
+    ASSERT_EQ(transport.start(), Result::SUCCESS);
+    adapter.inject_connected(Endpoint{"10.0.0.1", 5000, TransportProtocol::TCP});
+    adapter.inject_receive(wire);
+
+    ASSERT_TRUE(listener.wait_for_message());
+    EXPECT_EQ(listener.rejection_count(), 0u);
+    EXPECT_EQ(listener.message_payload(0).size(), kPayload);
+    EXPECT_EQ(listener.message_payload(0)[0], 0x5A);
+
+    transport.stop();
+}
