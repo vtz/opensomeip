@@ -6,13 +6,13 @@
 - **Implementation Requirements (OpenSOMEIP)**: 698
   - Spec-derived: 452
   - Implementation-derived: 246
-- **Mapped Spec Requirements**: 745
-- **Unmapped Spec Requirements**: 3
+- **Mapped Spec Requirements**: 744
+- **Unmapped Spec Requirements**: 4
 - **Implementation Reqs Missing Spec Links**: 2
 - **Auto-Corrected Links**: 0
 - **Unresolvable Links**: 0
 
-**Spec Coverage**: 99.6%
+**Spec Coverage**: 99.5%
 
 ## Intentionally Unmapped Spec Requirements
 
@@ -26,6 +26,7 @@ These spec entries remain unmapped on purpose. They still count toward the unmap
 
 - feat_req_someipsd_203
 - feat_req_someipsd_204
+- feat_req_someipsd_1135
 
 ## Implementation Requirements Missing Spec Links
 
@@ -414,16 +415,15 @@ These spec-derived requirements should have `:satisfies:` links:
 | feat_req_someipsd_1097 | REQ_SD_242 |
 | feat_req_someipsd_1098 | REQ_SD_242 |
 | feat_req_someipsd_1099 | REQ_SD_242 |
-| feat_req_someipsd_1100 | REQ_SD_242 |
-| feat_req_someipsd_1101 | REQ_SD_243 |
+| feat_req_someipsd_1100 | REQ_SD_123, REQ_SD_242 |
+| feat_req_someipsd_1101 | REQ_SD_123, REQ_SD_243 |
 | feat_req_someipsd_1102 | REQ_SD_243 |
 | feat_req_someipsd_1103 | REQ_SD_243 |
 | feat_req_someipsd_1111 | REQ_SD_293 |
 | feat_req_someipsd_1112 | REQ_SD_061, REQ_SD_062, REQ_SD_063, REQ_SD_064, REQ_SD_065... (+2) |
-| feat_req_someipsd_1113 | REQ_SD_293 |
+| feat_req_someipsd_1113 | REQ_SD_123, REQ_SD_293 |
 | feat_req_someipsd_1114 | REQ_SD_293 |
 | feat_req_someipsd_1134 | REQ_SD_354 |
-| feat_req_someipsd_1135 | REQ_SD_123 |
 | feat_req_someipsd_1136 | REQ_SD_354 |
 | feat_req_someipsd_1137 | REQ_SD_354 |
 | feat_req_someipsd_1140 | REQ_SD_341 |
@@ -437,8 +437,8 @@ These spec-derived requirements should have `:satisfies:` links:
 | feat_req_someipsd_1149 | REQ_SD_341 |
 | feat_req_someipsd_1151 | REQ_SD_343 |
 | feat_req_someipsd_1152 | REQ_SD_343 |
-| feat_req_someipsd_1153 | REQ_SD_343 |
-| feat_req_someipsd_1154 | REQ_SD_343 |
+| feat_req_someipsd_1153 | REQ_SD_123, REQ_SD_343 |
+| feat_req_someipsd_1154 | REQ_SD_123, REQ_SD_343 |
 | feat_req_someipsd_1155 | REQ_SD_343 |
 | feat_req_someipsd_1156 | REQ_SD_343 |
 | feat_req_someipsd_1162 | REQ_SD_340 |

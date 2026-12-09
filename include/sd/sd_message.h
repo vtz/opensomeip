@@ -300,6 +300,29 @@ private:
 };
 
 /**
+ * @brief IPv6 SD Endpoint Option (Type 0x26, Length 0x0015).
+ *
+ * Same wire layout as the IPv6 Endpoint Option. The type marks the sender's
+ * SD socket. It is not an application or event endpoint, and entries must
+ * not reference it.
+ *
+ * @implements REQ_SD_123
+ * @satisfies feat_req_someipsd_1101
+ */
+class OPENSOMEIP_API IPv6SdEndpointOption : public IPv6EndpointOption {
+   public:
+    IPv6SdEndpointOption()
+    {
+        type_ = OptionType::IPV6_SD_ENDPOINT;
+    }
+    ~IPv6SdEndpointOption() override = default;
+    IPv6SdEndpointOption(const IPv6SdEndpointOption&) = default;
+    IPv6SdEndpointOption& operator=(const IPv6SdEndpointOption&) = default;
+    IPv6SdEndpointOption(IPv6SdEndpointOption&&) noexcept = default;
+    IPv6SdEndpointOption& operator=(IPv6SdEndpointOption&&) noexcept = default;
+};
+
+/**
  * @brief IPv6 Multicast Option (Type 0x16, Length 0x0015, UDP only)
  * @implements REQ_SD_074, REQ_SD_235
  * @satisfies feat_req_someipsd_737, feat_req_someipsd_738, feat_req_someipsd_739,
@@ -354,12 +377,9 @@ private:
 };
 
 using SdEntryStorage = std::variant<ServiceEntry, EventGroupEntry>;
-using SdOptionStorage = std::variant<ConfigurationOption,
-                                     IPv4EndpointOption,
-                                     IPv4SdEndpointOption,
-                                     IPv4MulticastOption,
-                                     IPv6EndpointOption,
-                                     IPv6MulticastOption>;
+using SdOptionStorage =
+    std::variant<ConfigurationOption, IPv4EndpointOption, IPv4SdEndpointOption, IPv4MulticastOption,
+                 IPv6EndpointOption, IPv6SdEndpointOption, IPv6MulticastOption>;
 
 inline const SdEntry* get_entry_ptr(const SdEntryStorage& v) {
     return std::visit([](const auto& e) -> const SdEntry* { return &e; }, v);
@@ -453,7 +473,27 @@ public:
      */
     bool entry_references_ipv4_sd_endpoint(const SdEntry& entry) const;
 
-private:
+    /**
+     * @brief First-on-the-wire IPv6 SD Endpoint Option, if it can be used.
+     *
+     * Wire position is the option array index before unsupported options are
+     * skipped. A later 0x26 is ignored. UDP, a non-zero port, and a unicast
+     * address are required. The unspecified address and multicast do not
+     * replace the datagram source.
+     *
+     * @implements REQ_SD_123
+     * @satisfies feat_req_someipsd_1100, feat_req_someipsd_1153, feat_req_someipsd_1154
+     */
+    bool ipv6_sd_endpoint(platform::String<>& address, uint16_t& port) const;
+
+    /**
+     * @brief True when an entry option run includes an IPv6 SD Endpoint Option.
+     * @implements REQ_SD_123
+     * @satisfies feat_req_someipsd_1113
+     */
+    bool entry_references_ipv6_sd_endpoint(const SdEntry& entry) const;
+
+   private:
     uint8_t flags_{0};
     uint32_t reserved_{0};
     uint16_t session_id_{0};
@@ -463,6 +503,10 @@ private:
     bool ipv4_sd_endpoint_wire_first_{false};
     /// Wire indexes of type 0x24 options. An entry index is 8 bits, so every index fits.
     std::bitset<256> ipv4_sd_endpoint_wire_bits_;
+    /// True when wire index 0 was an IPv6 SD Endpoint Option.
+    bool ipv6_sd_endpoint_wire_first_{false};
+    /// Wire indexes of type 0x26 options. An entry index is 8 bits, so every index fits.
+    std::bitset<256> ipv6_sd_endpoint_wire_bits_;
 
     platform::Vector<SdEntryStorage> entries_;
     platform::Vector<SdOptionStorage> options_;

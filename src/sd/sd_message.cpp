@@ -246,7 +246,7 @@ bool SdOption::deserialize(const platform::ByteBuffer& data, size_t& offset) {
 }
 
 // IPv4EndpointOption implementation
-/** @implements REQ_SD_120, REQ_SD_123 */
+/** @implements REQ_SD_120 */
 platform::ByteBuffer IPv4EndpointOption::serialize() const {
     platform::ByteBuffer data = SdOption::serialize();
 
@@ -735,6 +735,8 @@ bool SdMessage::deserialize(const platform::ByteBuffer& data) {
     option_wire_index_valid_ = false;
     ipv4_sd_endpoint_wire_first_ = false;
     ipv4_sd_endpoint_wire_bits_.reset();
+    ipv6_sd_endpoint_wire_first_ = false;
+    ipv6_sd_endpoint_wire_bits_.reset();
     if (data.size() < 12) {
         return false;
     }
@@ -882,7 +884,24 @@ bool SdMessage::deserialize(const platform::ByteBuffer& data) {
                 return false;
             }
             options_.emplace_back(std::move(option));
-        } else {
+        }
+        else if (option_type == OptionType::IPV6_SD_ENDPOINT) {
+            IPv6SdEndpointOption option;
+            if (!option.deserialize(data, offset)) {
+                return false;
+            }
+            if (options_.size() >= options_.max_size()) {
+                return false;
+            }
+            options_.emplace_back(std::move(option));
+            if (wire_index == 0) {
+                ipv6_sd_endpoint_wire_first_ = true;
+            }
+            if (wire_index <= 0xFFU) {
+                ipv6_sd_endpoint_wire_bits_.set(static_cast<std::size_t>(wire_index));
+            }
+        }
+        else {
             // Total option size = Length(2) + Type(1) + length_value
             // where length_value includes Reserved(1) + option-specific data
             auto const option_len = static_cast<uint16_t>(
@@ -959,6 +978,81 @@ bool SdMessage::entry_references_ipv4_sd_endpoint(const SdEntry& entry) const {
                 break;
             }
             if (std::holds_alternative<IPv4SdEndpointOption>(options_[pos])) {
+                return true;
+            }
+        }
+        return false;
+    };
+    return run_hits(entry.get_index1(), entry.get_num_opts1()) ||
+           run_hits(entry.get_index2(), entry.get_num_opts2());
+}
+
+/** @implements REQ_SD_123
+ *  @satisfies feat_req_someipsd_1100, feat_req_someipsd_1153, feat_req_someipsd_1154 */
+bool SdMessage::ipv6_sd_endpoint(platform::String<>& address, uint16_t& port) const
+{
+    // Only a type 0x26 at wire index 0 can replace the datagram source.
+    if (!ipv6_sd_endpoint_wire_first_) {
+        return false;
+    }
+    const IPv6SdEndpointOption* option = nullptr;
+    for (const auto& stored : options_) {
+        if (const auto* sd_endpoint = std::get_if<IPv6SdEndpointOption>(&stored)) {
+            option = sd_endpoint;
+            break;
+        }
+    }
+    if (option == nullptr) {
+        return false;
+    }
+    // SD rides UDP. A non-UDP, empty, unspecified, or multicast endpoint does
+    // not replace the datagram source.
+    if (option->get_protocol() != 0x11U || option->get_port() == 0) {
+        return false;
+    }
+    const auto& raw = option->get_ipv6_address();
+    bool any_bit = false;
+    for (const uint8_t byte : raw) {
+        if (byte != 0U) {
+            any_bit = true;
+            break;
+        }
+    }
+    if (!any_bit || raw[0] == 0xFFU) {
+        return false;
+    }
+    address = option->get_ipv6_address_string();
+    port = option->get_port();
+    return !address.empty();
+}
+
+/** @implements REQ_SD_123
+ *  @satisfies feat_req_someipsd_1113 */
+bool SdMessage::entry_references_ipv6_sd_endpoint(const SdEntry& entry) const
+{
+    if (option_wire_index_valid_) {
+        const auto wire_hits = [this](uint8_t index, uint8_t count) {
+            for (uint8_t i = 0; i < count; ++i) {
+                const unsigned pos = static_cast<unsigned>(index) + static_cast<unsigned>(i);
+                if (pos > 0xFFU) {
+                    continue;
+                }
+                if (ipv6_sd_endpoint_wire_bits_.test(pos)) {
+                    return true;
+                }
+            }
+            return false;
+        };
+        return wire_hits(entry.get_index1(), entry.get_num_opts1()) ||
+               wire_hits(entry.get_index2(), entry.get_num_opts2());
+    }
+    const auto run_hits = [this](uint8_t index, uint8_t count) {
+        for (uint8_t i = 0; i < count; ++i) {
+            const size_t pos = static_cast<size_t>(index) + static_cast<size_t>(i);
+            if (pos >= options_.size()) {
+                break;
+            }
+            if (std::holds_alternative<IPv6SdEndpointOption>(options_[pos])) {
                 return true;
             }
         }

@@ -120,6 +120,7 @@ TEST_F(SdTest, OptionTypes) {
     EXPECT_EQ(static_cast<uint8_t>(OptionType::IPV4_ENDPOINT), 0x04);
     EXPECT_EQ(static_cast<uint8_t>(OptionType::IPV4_MULTICAST), 0x14);
     EXPECT_EQ(static_cast<uint8_t>(OptionType::IPV4_SD_ENDPOINT), 0x24);
+    EXPECT_EQ(static_cast<uint8_t>(OptionType::IPV6_SD_ENDPOINT), 0x26);
 }
 
 /**
@@ -5114,6 +5115,360 @@ TEST_F(SdTest, IPv4SdEndpointRejectsMulticastAddress) {
     platform::String<> address;
     uint16_t port = 0;
     EXPECT_FALSE(parsed.ipv4_sd_endpoint(address, port));
+}
+
+IPv6EndpointOption::Address ipv6_bytes_2001_db8_10()
+{
+    return {0x20, 0x01, 0x0d, 0xb8, 0x00, 0x00, 0x00, 0x00,
+            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10};
+}
+
+const char* ipv6_text_2001_db8_10()
+{
+    return "2001:0db8:0000:0000:0000:0000:0000:0010";
+}
+
+MessagePtr sd_notification(SdMessage sd_msg, uint16_t session_id)
+{
+    auto message = platform::allocate_message();
+    *message = wrap_sd_message(std::move(sd_msg), session_id);
+    return message;
+}
+
+SdConfig quiet_sd_config()
+{
+    SdConfig config;
+    config.has_initial_delay_override = true;
+    config.initial_delay_override_ms = 600000;
+    config.cyclic_offer = std::chrono::milliseconds(600000);
+    config.unicast_address = "192.0.2.20";
+    return config;
+}
+
+/**
+ * @test_case TC_SD_026_WIRE
+ * @tests REQ_SD_123
+ * @tests feat_req_someipsd_1101
+ * @brief IPv6 SD Endpoint Option uses type 0x26 and the IPv6 endpoint layout.
+ */
+TEST_F(SdTest, IPv6SdEndpointOptionRoundTrip)
+{
+    IPv6SdEndpointOption option;
+    option.set_ipv6_address(ipv6_bytes_2001_db8_10());
+    option.set_port(30491);
+    option.set_protocol(0x11);
+
+    auto data = option.serialize();
+    ASSERT_EQ(data.size(), 24u);
+    EXPECT_EQ(data[0], 0x00);
+    EXPECT_EQ(data[1], 0x15);
+    EXPECT_EQ(data[2], 0x26);
+    EXPECT_EQ(data[3], 0x00);
+    EXPECT_EQ(data[4], 0x20);
+    EXPECT_EQ(data[5], 0x01);
+    EXPECT_EQ(data[19], 0x10);
+    EXPECT_EQ(data[20], 0x00);
+    EXPECT_EQ(data[21], 0x11);
+    EXPECT_EQ(data[22], 0x77);
+    EXPECT_EQ(data[23], 0x1B);
+
+    IPv6SdEndpointOption decoded;
+    size_t offset = 0;
+    ASSERT_TRUE(decoded.deserialize(data, offset));
+    EXPECT_EQ(decoded.get_type(), OptionType::IPV6_SD_ENDPOINT);
+    EXPECT_EQ(decoded.get_ipv6_address_string(), ipv6_text_2001_db8_10());
+    EXPECT_EQ(decoded.get_port(), 30491);
+    EXPECT_EQ(decoded.get_protocol(), 0x11);
+    EXPECT_EQ(offset, data.size());
+}
+
+/**
+ * @test_case TC_SD_026_BADLEN
+ * @tests REQ_SD_123
+ * @brief A 0x26 option whose Length is not 0x0015 is rejected.
+ */
+TEST_F(SdTest, IPv6SdEndpointOptionRejectsMalformedLength)
+{
+    platform::ByteBuffer data = {0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                                 0x00, 0x00, 0x00, 0x04, 0x00, 0x14, 0x26, 0x00};
+    SdMessage message;
+    EXPECT_FALSE(message.deserialize(data));
+}
+
+/**
+ * @test_case TC_SD_026_TRUNC
+ * @tests REQ_SD_123
+ * @brief A 0x26 option truncated before its address and port is rejected.
+ */
+TEST_F(SdTest, IPv6SdEndpointOptionRejectsTruncation)
+{
+    platform::ByteBuffer data = {0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                                 0x00, 0x00, 0x00, 0x04, 0x00, 0x15, 0x26, 0x00};
+    SdMessage message;
+    EXPECT_FALSE(message.deserialize(data));
+}
+
+/**
+ * @test_case TC_SD_026_PLACE
+ * @tests REQ_SD_123
+ * @tests feat_req_someipsd_1100, feat_req_someipsd_1113, feat_req_someipsd_1153,
+ *        feat_req_someipsd_1154
+ * @brief Only a first-position usable 0x26 is the SD endpoint.
+ */
+TEST_F(SdTest, IPv6SdEndpointPlacementAndRejection)
+{
+    IPv6EndpointOption endpoint;
+    endpoint.set_ipv6_address(ipv6_bytes_2001_db8_10());
+    endpoint.set_port(30509);
+    endpoint.set_protocol(0x11);
+    IPv6SdEndpointOption later;
+    later.set_ipv6_address(ipv6_bytes_2001_db8_10());
+    later.set_port(30491);
+    later.set_protocol(0x11);
+
+    SdMessage not_first;
+    ServiceEntry offer(EntryType::OFFER_SERVICE);
+    offer.set_service_id(0x1234);
+    offer.set_instance_id(0x0001);
+    offer.set_ttl(3);
+    offer.set_index1(0);
+    offer.set_num_opts1(1);
+    ASSERT_TRUE(not_first.add_entry(offer));
+    ASSERT_TRUE(not_first.add_option(endpoint));
+    ASSERT_TRUE(not_first.add_option(later));
+    SdMessage parsed_not_first;
+    ASSERT_TRUE(parsed_not_first.deserialize(not_first.serialize()));
+    platform::String<> address;
+    uint16_t port = 0;
+    EXPECT_FALSE(parsed_not_first.ipv6_sd_endpoint(address, port));
+
+    IPv6SdEndpointOption first;
+    first.set_ipv6_address(ipv6_bytes_2001_db8_10());
+    first.set_port(30491);
+    first.set_protocol(0x11);
+    IPv6SdEndpointOption ignored;
+    ignored.set_ipv6_address(ipv6_bytes_2001_db8_10());
+    ignored.set_port(30492);
+    ignored.set_protocol(0x11);
+    SdMessage two;
+    ServiceEntry find(EntryType::FIND_SERVICE);
+    find.set_service_id(0x1234);
+    find.set_instance_id(0x0001);
+    find.set_ttl(3);
+    find.set_index1(0);
+    find.set_num_opts1(1);
+    ASSERT_TRUE(two.add_entry(std::move(find)));
+    ASSERT_TRUE(two.add_option(std::move(first)));
+    ASSERT_TRUE(two.add_option(std::move(ignored)));
+    SdMessage parsed_two;
+    ASSERT_TRUE(parsed_two.deserialize(two.serialize()));
+    ASSERT_TRUE(parsed_two.ipv6_sd_endpoint(address, port));
+    EXPECT_EQ(address, ipv6_text_2001_db8_10());
+    EXPECT_EQ(port, 30491);
+    EXPECT_TRUE(parsed_two.entry_references_ipv6_sd_endpoint(
+        *get_entry_ptr(parsed_two.get_entries().front())));
+
+    IPv6SdEndpointOption multicast;
+    IPv6EndpointOption::Address multicast_address{};
+    multicast_address[0] = 0xFF;
+    multicast_address[1] = 0x02;
+    multicast_address[15] = 0x01;
+    multicast.set_ipv6_address(multicast_address);
+    multicast.set_port(30490);
+    multicast.set_protocol(0x11);
+    SdMessage multicast_msg;
+    ASSERT_TRUE(multicast_msg.add_option(std::move(multicast)));
+    SdMessage parsed_multicast;
+    ASSERT_TRUE(parsed_multicast.deserialize(multicast_msg.serialize()));
+    EXPECT_FALSE(parsed_multicast.ipv6_sd_endpoint(address, port));
+
+    IPv6SdEndpointOption unspecified;
+    unspecified.set_port(30490);
+    unspecified.set_protocol(0x11);
+    SdMessage unspecified_msg;
+    ASSERT_TRUE(unspecified_msg.add_option(std::move(unspecified)));
+    SdMessage parsed_unspecified;
+    ASSERT_TRUE(parsed_unspecified.deserialize(unspecified_msg.serialize()));
+    EXPECT_FALSE(parsed_unspecified.ipv6_sd_endpoint(address, port));
+
+    IPv6SdEndpointOption tcp;
+    tcp.set_ipv6_address(ipv6_bytes_2001_db8_10());
+    tcp.set_port(30490);
+    tcp.set_protocol(0x06);
+    SdMessage tcp_msg;
+    ASSERT_TRUE(tcp_msg.add_option(std::move(tcp)));
+    SdMessage parsed_tcp;
+    ASSERT_TRUE(parsed_tcp.deserialize(tcp_msg.serialize()));
+    EXPECT_FALSE(parsed_tcp.ipv6_sd_endpoint(address, port));
+}
+
+/**
+ * @test_case TC_SD_026_FIND
+ * @tests REQ_SD_123
+ * @tests feat_req_someipsd_1100
+ * @brief An IPv6 Find is answered at 0x26. An IPv4 Find keeps the datagram source.
+ */
+TEST_F(SdTest, FindOfferUsesIpv6SdEndpoint)
+{
+    someip::test::MulticastFake net;
+    SdServer server(quiet_sd_config(), net);
+    ASSERT_TRUE(server.initialize());
+    ServiceInstance svc(0x1234, 0x0001, 1, 0);
+    svc.ttl_seconds = 30;
+    ASSERT_TRUE(server.offer_service(svc, "192.0.2.40:30509", "", {}));
+
+    IPv6SdEndpointOption sd_opt;
+    sd_opt.set_ipv6_address(ipv6_bytes_2001_db8_10());
+    sd_opt.set_port(30491);
+    sd_opt.set_protocol(0x11);
+    ServiceEntry find(EntryType::FIND_SERVICE);
+    find.set_service_id(0x1234);
+    find.set_instance_id(0x0001);
+    find.set_major_version(1);
+    find.set_ttl(3);
+    find.set_num_opts1(0);
+    SdMessage sd_msg;
+    sd_msg.set_reboot(true);
+    sd_msg.set_unicast(true);
+    ASSERT_TRUE(sd_msg.add_entry(std::move(find)));
+    ASSERT_TRUE(sd_msg.add_option(std::move(sd_opt)));
+
+    const transport::Endpoint sender("2001:db8::9", 41000);
+    auto listener = net.listener();
+    ASSERT_NE(listener, nullptr);
+    listener->on_message_received(sd_notification(std::move(sd_msg), 1), sender);
+
+    bool to_option = false;
+    bool to_source = false;
+    for (const auto& dest : net.destinations) {
+        if (dest.get_address() == ipv6_text_2001_db8_10() && dest.get_port() == 30491) {
+            to_option = true;
+        }
+        if (dest.get_address() == sender.get_address() && dest.get_port() == sender.get_port()) {
+            to_source = true;
+        }
+    }
+    EXPECT_TRUE(to_option);
+    EXPECT_FALSE(to_source);
+
+    someip::test::MulticastFake v4_net;
+    SdServer v4_server(quiet_sd_config(), v4_net);
+    ASSERT_TRUE(v4_server.initialize());
+    ASSERT_TRUE(v4_server.offer_service(svc, "192.0.2.40:30509", "", {}));
+    IPv6SdEndpointOption ignored_opt;
+    ignored_opt.set_ipv6_address(ipv6_bytes_2001_db8_10());
+    ignored_opt.set_port(30491);
+    ignored_opt.set_protocol(0x11);
+    ServiceEntry v4_find(EntryType::FIND_SERVICE);
+    v4_find.set_service_id(0x1234);
+    v4_find.set_instance_id(0x0001);
+    v4_find.set_major_version(1);
+    v4_find.set_ttl(3);
+    SdMessage v4_msg;
+    v4_msg.set_reboot(true);
+    v4_msg.set_unicast(true);
+    ASSERT_TRUE(v4_msg.add_entry(std::move(v4_find)));
+    ASSERT_TRUE(v4_msg.add_option(std::move(ignored_opt)));
+    const transport::Endpoint v4_sender("192.0.2.8", 40001);
+    v4_net.listener()->on_message_received(sd_notification(std::move(v4_msg), 1), v4_sender);
+    bool v4_to_source = false;
+    bool v4_to_option = false;
+    for (const auto& dest : v4_net.destinations) {
+        if (dest.get_address() == v4_sender.get_address() &&
+            dest.get_port() == v4_sender.get_port()) {
+            v4_to_source = true;
+        }
+        if (dest.get_port() == 30491) {
+            v4_to_option = true;
+        }
+    }
+    EXPECT_TRUE(v4_to_source);
+    EXPECT_FALSE(v4_to_option);
+    server.shutdown();
+    v4_server.shutdown();
+}
+
+/**
+ * @test_case TC_SD_026_REBOOT
+ * @tests REQ_SD_123
+ * @tests feat_req_someipsd_1100, feat_req_someipsd_1113
+ * @brief 0x26 selects the reboot channel and does not replace the service endpoint.
+ */
+TEST_F(SdTest, IPv6SdEndpointSelectsRebootChannel)
+{
+    someip::test::MulticastFake net;
+    SdClient client(quiet_sd_config(), net);
+    ASSERT_TRUE(client.initialize());
+    std::atomic<int> unavailable{0};
+    ASSERT_TRUE(client.subscribe_service(
+        0x1234, [](const ServiceInstance&) {},
+        [&unavailable](const ServiceInstance&) { unavailable.fetch_add(1); }));
+
+    IPv6SdEndpointOption sd_opt;
+    sd_opt.set_ipv6_address(ipv6_bytes_2001_db8_10());
+    sd_opt.set_port(30491);
+    sd_opt.set_protocol(0x11);
+    IPv4EndpointOption service_ep;
+    service_ep.set_ipv4_address_from_string("192.0.2.40");
+    service_ep.set_port(30509);
+    service_ep.set_protocol(0x11);
+    ServiceEntry offer(EntryType::OFFER_SERVICE);
+    offer.set_service_id(0x1234);
+    offer.set_instance_id(0x0001);
+    offer.set_major_version(1);
+    offer.set_minor_version(2);
+    offer.set_ttl(30);
+    offer.set_index1(1);
+    offer.set_num_opts1(1);
+    SdMessage sd_msg;
+    sd_msg.set_reboot(true);
+    sd_msg.set_unicast(true);
+    ASSERT_TRUE(sd_msg.add_entry(std::move(offer)));
+    ASSERT_TRUE(sd_msg.add_option(sd_opt));
+    ASSERT_TRUE(sd_msg.add_option(std::move(service_ep)));
+
+    auto listener = net.listener();
+    ASSERT_NE(listener, nullptr);
+    listener->on_message_received(sd_notification(std::move(sd_msg), 1),
+                                  transport::Endpoint("2001:db8::1", 41000));
+
+    const auto available = client.get_available_services(0x1234);
+    ASSERT_EQ(available.size(), 1u);
+    EXPECT_EQ(available.front().ip_address, "192.0.2.40");
+    EXPECT_EQ(available.front().port, 30509);
+    EXPECT_EQ(unavailable.load(), 0);
+
+    ASSERT_TRUE(client.subscribe_eventgroup(0x1234, 0x0001, 0x0001));
+    ASSERT_FALSE(net.destinations.empty());
+    EXPECT_EQ(net.destinations.back().get_address(), ipv6_text_2001_db8_10());
+    EXPECT_EQ(net.destinations.back().get_port(), 30491);
+
+    IPv6SdEndpointOption again;
+    again.set_ipv6_address(ipv6_bytes_2001_db8_10());
+    again.set_port(30491);
+    again.set_protocol(0x11);
+    IPv4EndpointOption service_again;
+    service_again.set_ipv4_address_from_string("192.0.2.40");
+    service_again.set_port(30509);
+    service_again.set_protocol(0x11);
+    ServiceEntry reboot_offer(EntryType::OFFER_SERVICE);
+    reboot_offer.set_service_id(0x1234);
+    reboot_offer.set_instance_id(0x0001);
+    reboot_offer.set_major_version(1);
+    reboot_offer.set_minor_version(2);
+    reboot_offer.set_ttl(30);
+    reboot_offer.set_index1(1);
+    reboot_offer.set_num_opts1(1);
+    SdMessage reboot_msg;
+    reboot_msg.set_reboot(true);
+    reboot_msg.set_unicast(true);
+    ASSERT_TRUE(reboot_msg.add_entry(std::move(reboot_offer)));
+    ASSERT_TRUE(reboot_msg.add_option(std::move(again)));
+    ASSERT_TRUE(reboot_msg.add_option(std::move(service_again)));
+    listener->on_message_received(sd_notification(std::move(reboot_msg), 1),
+                                  transport::Endpoint("2001:db8::2", 41001));
+    EXPECT_EQ(unavailable.load(), 1);
+    client.shutdown();
 }
 
 /**

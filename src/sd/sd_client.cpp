@@ -1041,7 +1041,12 @@ private:
         platform::String<> sd_address;
         uint16_t sd_port = 0;
         transport::Endpoint sd_peer = sender;
-        if (message.ipv4_sd_endpoint(sd_address, sd_port)) {
+        if (sender.is_ipv6()) {
+            if (message.ipv6_sd_endpoint(sd_address, sd_port)) {
+                sd_peer = transport::Endpoint(sd_address, sd_port);
+            }
+        }
+        else if (message.ipv4_sd_endpoint(sd_address, sd_port)) {
             sd_peer = transport::Endpoint(sd_address, sd_port);
         }
         bool channel_rebooted = false;
@@ -1114,13 +1119,15 @@ private:
         instance.minor_version = entry.get_minor_version();
         instance.ttl_seconds = entry.get_ttl();
 
-        // Extract the application endpoint. An entry that references the IPv4
-        // SD Endpoint Option is ignored for this address; 0x24 is not a service port.
+        // Extract the application endpoint. An entry that references an SD
+        // Endpoint Option is ignored for this address; 0x24 and 0x26 are not
+        // service ports.
         const auto& options = message.get_options();
         uint8_t const index1 = entry.get_index1();
         uint8_t const run1 = entry.get_num_opts1();
 
-        if (!message.entry_references_ipv4_sd_endpoint(entry)) {
+        if (!message.entry_references_ipv4_sd_endpoint(entry) &&
+            !message.entry_references_ipv6_sd_endpoint(entry)) {
             for (uint8_t i = 0; i < run1 && (index1 + i) < options.size(); ++i) {
                 const auto& option_var = options[index1 + i];
                 if (const auto* ep = std::get_if<IPv4EndpointOption>(&option_var)) {
