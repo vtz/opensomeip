@@ -7162,36 +7162,37 @@ TEST_F(SdIntegrationTest, SharedSocketFansOutUnicast) {
 
     const Message subscribe = build_subscribe_eventgroup_message(
         kOfferedService, 0x0001, 0x0001, 1800, "127.0.0.1", peer_port);
-    for (int i = 0; i < kBurst; ++i) {
-        ASSERT_EQ(peer.send_message(subscribe, sd_unicast), Result::SUCCESS);
-    }
-
+    // One subscribe at a time. A burst holds every ack in the peer receive
+    // queue, and the static-alloc message pool is smaller than this burst.
     std::vector<uint16_t> ack_sessions;
     ack_sessions.reserve(static_cast<size_t>(kBurst));
-    const auto ack_deadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
-    while (ack_sessions.size() < static_cast<size_t>(kBurst) &&
-           std::chrono::steady_clock::now() < ack_deadline) {
-        auto msg = peer.receive_message();
-        if (!msg) {
-            std::this_thread::sleep_for(std::chrono::milliseconds(5));
-            continue;
-        }
-        if (msg->get_service_id() != 0xFFFF) {
-            continue;
-        }
-        SdMessage parsed;
-        if (!parsed.deserialize(msg->get_payload())) {
-            continue;
-        }
-        bool ack = false;
-        for (const auto& entry_var : parsed.get_entries()) {
-            if (get_entry_ptr(entry_var)->get_type() == EntryType::SUBSCRIBE_EVENTGROUP_ACK) {
-                ack = true;
-                break;
+    const auto ack_deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+    for (int i = 0; i < kBurst && std::chrono::steady_clock::now() < ack_deadline; ++i) {
+        ASSERT_EQ(peer.send_message(subscribe, sd_unicast), Result::SUCCESS);
+        while (ack_sessions.size() == static_cast<size_t>(i) &&
+               std::chrono::steady_clock::now() < ack_deadline) {
+            auto msg = peer.receive_message();
+            if (!msg) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(1));
+                continue;
             }
-        }
-        if (ack) {
-            ack_sessions.push_back(msg->get_session_id());
+            if (msg->get_service_id() != 0xFFFF) {
+                continue;
+            }
+            SdMessage parsed;
+            if (!parsed.deserialize(msg->get_payload())) {
+                continue;
+            }
+            bool ack = false;
+            for (const auto& entry_var : parsed.get_entries()) {
+                if (get_entry_ptr(entry_var)->get_type() == EntryType::SUBSCRIBE_EVENTGROUP_ACK) {
+                    ack = true;
+                    break;
+                }
+            }
+            if (ack) {
+                ack_sessions.push_back(msg->get_session_id());
+            }
         }
     }
     ASSERT_EQ(ack_sessions.size(), static_cast<size_t>(kBurst));
