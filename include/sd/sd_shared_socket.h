@@ -29,9 +29,10 @@ namespace someip::sd {
  * @brief One bound SD socket shared by a co-located SdServer and SdClient.
  *
  * `server()` and `client()` are exclusive views of that socket. Each view has
- * its own listener and its own start/stop. The UDP socket and its multicast
- * memberships start with the first view and stop when the last view stops, so
- * shutting one role down does not drop the socket out from under the other.
+ * its own listener and its own start/stop. The UDP socket starts with the
+ * first view and stops when the last view stops. A multicast group stays
+ * joined until every role that joined it has left, so one role shutting
+ * down does not drop the socket or the other role's membership.
  * Every datagram that did not originate on this socket is delivered whole to
  * both running views. A datagram this socket sent (multicast loopback, or a
  * unicast to itself) is not delivered: the local server's Offer must not
