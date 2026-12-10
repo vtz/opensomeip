@@ -9,7 +9,7 @@
  * then sends a few SOME/IP requests to the advertised endpoint.
  *
  * Usage:
- *   ./sd_demo_client                               # defaults: multicast 239.255.255.251:30490
+ *   ./sd_demo_client                               # defaults: multicast 224.224.224.0:30490
  *   SD_MULTICAST=239.255.255.251 ./sd_demo_client  # override multicast group
  */
 
@@ -91,7 +91,7 @@ int main() {
     std::signal(SIGINT, signal_handler);
     std::signal(SIGTERM, signal_handler);
 
-    std::string sd_multicast = env("SD_MULTICAST", "239.255.255.251");
+    std::string sd_multicast = env("SD_MULTICAST", "224.224.224.0");
 
     std::cout << "=== SD Demo Client ===" << std::endl;
 

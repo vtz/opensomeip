@@ -998,7 +998,7 @@ private:
         }
     }
 
-    /** @implements REQ_SD_116_E01, REQ_SD_119, REQ_SD_120, REQ_SD_120_E01, REQ_SD_123_E01, REQ_SD_311, REQ_SD_331 */
+    /** @implements REQ_SD_116_E01, REQ_SD_119, REQ_SD_120, REQ_SD_120_E01, REQ_SD_123_E01, REQ_SD_311, REQ_SD_331, REQ_MSG_032, REQ_MSG_032_E02 */
     void on_message_received(MessagePtr message, const transport::Endpoint& sender) override {
         on_message_received(message, sender, transport::Endpoint("", 0));
     }
@@ -1007,6 +1007,12 @@ private:
                             const transport::Endpoint& destination) override {
         // Check if this is an SD message (service ID 0xFFFF)
         if (message->get_service_id() != 0xFFFF) {
+            return;
+        }
+
+        // vsomeip service_discovery_impl::check_static_header_fields drops a
+        // protocol version other than 0x01 and does not send an error.
+        if (message->get_protocol_version() != SOMEIP_SD_PROTOCOL_VERSION) {
             return;
         }
 

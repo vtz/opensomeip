@@ -509,12 +509,17 @@ Protocol Version Parsing
    :status: implemented
    :priority: high
    :category: happy_path
-   :verification: Unit test: Deserialize message with Protocol Version=0x01, verify acceptance. Test 0x00 and 0x02, verify rejection.
+   :verification: Unit test: Deserialize messages with Protocol Version 0x01, 0x00, and 0x02. Each parse succeeds and the stored field matches the wire byte.
 
-   The software shall validate that the Protocol Version field value
-   equals 0x01 for SOME/IP version 1.
+   The software shall send Protocol Version 0x01. A received value other
+   than 0x01 shall not make ``deserialize`` or ``try_deserialize`` fail.
+   The byte is stored on the message.
 
-   **Rationale**: Current SOME/IP specification uses Protocol Version 1.
+   **Rationale**: vsomeip's header deserializer
+   (``implementation/message/src/message_header_impl.cpp``, tag 3.6.1 and
+   master) stores the byte and does not reject it. The accept-or-drop
+   decision belongs to the request and service-discovery paths so a
+   vsomeip peer sees the same outcome.
 
    **Code Location**: ``src/someip/message.cpp``
 
@@ -524,16 +529,26 @@ Protocol Version Parsing
    :status: implemented
    :priority: high
    :category: error_path
-   :verification: Unit test: Verify messages with Protocol Version != 0x01 are rejected.
+   :verification: Unit test: A REQUEST and a REQUEST_NO_RETURN with Protocol Version 0x02 are not delivered to the method handler. A NOTIFICATION with Protocol Version 0x00 still deserializes. An SD Offer with Protocol Version 0x02 does not install the service. A Find with Protocol Version 0x02 produces no Offer.
 
-   The software shall reject messages where the Protocol Version field
-   does not equal 0x01.
+   The software shall not dispatch a request or request-no-return whose
+   Protocol Version is not 0x01. It shall not reject a notification,
+   response, or error at parse time solely because Protocol Version is
+   not 0x01. Service discovery shall ignore an SD message whose Protocol
+   Version is not 0x01 and shall not send an error response.
 
-   **Rationale**: Ensures compatibility with expected protocol version.
+   **Rationale**: This is the split vsomeip uses. ``routing_manager_impl::check_error``
+   in ``implementation/routing/src/routing_manager_impl.cpp`` inspects
+   protocol version only for request and request-no-return types (not TP
+   requests). ``service_discovery_impl::check_static_header_fields`` in
+   ``implementation/service_discovery/src/service_discovery_impl.cpp``
+   drops an SD message. Both files were read at tag 3.6.1; master keeps
+   the same decisions.
 
-   **Error Handling**: Return E_WRONG_PROTOCOL_VERSION (0x07).
+   **Error Handling**: See REQ_MSG_033 for when return code 0x07 is sent.
+   Request-no-return and SD messages are discarded with no response.
 
-   **Code Location**: ``src/someip/message.cpp``
+   **Code Location**: ``src/rpc/rpc_server.cpp``, ``src/sd/sd_client.cpp``, ``src/sd/sd_server.cpp``
 
 .. requirement:: Error - Return Wrong Protocol Version Code
    :id: REQ_MSG_033
@@ -541,48 +556,67 @@ Protocol Version Parsing
    :status: implemented
    :priority: high
    :category: error_path
-   :verification: Unit test: Verify E_WRONG_PROTOCOL_VERSION is returned for version mismatch.
+   :verification: Unit test: A REQUEST with Protocol Version 0x02, including one whose interface version is also wrong and one whose method is not registered, is answered with Message Type 0x81 and Return Code 0x07 and the handler is not called. A REQUEST_ACK with Protocol Version 0x02 gets the same reply. A REQUEST_NO_RETURN with Protocol Version 0x02 gets no response. The error message's own Protocol Version is 0x01.
 
-   The software shall return error code E_WRONG_PROTOCOL_VERSION (0x07)
-   when a message with an unsupported Protocol Version is received.
+   For a request that is not request-no-return, the software shall answer
+   with Message Type ERROR (0x81) and Return Code E_WRONG_PROTOCOL_VERSION
+   (0x07), then discard the request. Request-no-return (0x01) is discarded
+   with no response. Notifications, responses, and errors are not answered
+   with 0x07. Service discovery does not send 0x07.
 
-   **Rationale**: Standard error code for protocol version mismatch.
+   **Rationale**: vsomeip sends 0x07 from ``routing_manager_impl::on_message``
+   when ``check_error`` returns ``E_WRONG_PROTOCOL_VERSION`` and the type is
+   not request-no-return (``implementation/routing/src/routing_manager_impl.cpp``,
+   tag 3.6.1 and master). Return code 0x07 is obsolete in the SOME/IP
+   specification (``feat_req_someip_818``) and cannot describe every header
+   failure. This stack still sends it for those requests so a vsomeip peer
+   sees the same reply.
 
-   **Error Handling**: Set return code to 0x07 in error response.
+   **Error Handling**: Set return code to 0x07 on the error response. Copy
+   the request's service, method, client, session, and interface version.
+   The error's protocol version is 0x01.
 
-   **Code Location**: ``src/someip/message.cpp``
+   **Code Location**: ``src/rpc/rpc_server.cpp``
 
-.. requirement:: Error - Log Unknown Protocol Version
+.. requirement:: Error - Retain Unknown Protocol Version
    :id: REQ_MSG_032_E01
    :status: implemented
    :priority: medium
    :category: error_path
-   :verification: Unit test: Verify log message contains the received Protocol Version value.
+   :verification: Unit test: ``try_deserialize`` of a request with Protocol Version 0x02 returns success and ``get_protocol_version()`` is 0x02.
 
-   The software shall log an error message containing the received
-   Protocol Version value when an unsupported version is detected.
+   The software shall keep the received Protocol Version on the parsed
+   message when the value is not 0x01, so the request and
+   service-discovery paths can apply the vsomeip decision.
 
-   **Rationale**: Diagnostics for version compatibility issues.
-
-   **Error Handling**: Log at ERROR level with received version value.
+   **Rationale**: The version has to stay readable after a successful
+   parse. vsomeip logs the value from ``check_error``; this stack has no
+   separate log line and exposes the byte on the message instead.
 
    **Code Location**: ``src/someip/message.cpp``
 
-.. requirement:: Error - Discard Message on Protocol Mismatch
+.. requirement:: Error - Discard Request on Protocol Mismatch
    :id: REQ_MSG_032_E02
    :status: implemented
    :priority: high
    :category: error_path
-   :verification: Unit test: Verify message is completely discarded after protocol version rejection.
+   :verification: Unit test: A REQUEST and a REQUEST_NO_RETURN with Protocol Version 0x02 do not run the method handler. An SD Offer with Protocol Version 0x02 does not install the service.
 
-   The software shall discard the entire message without further
-   processing when the Protocol Version is invalid.
+   The software shall not invoke the method handler for a request or
+   request-no-return whose Protocol Version is not 0x01. It shall not
+   drop a notification, response, or error at deserialize time for that
+   reason. An SD message with a Protocol Version other than 0x01 is not
+   processed.
 
-   **Rationale**: Cannot reliably parse a message with unknown protocol version.
+   **Rationale**: vsomeip delivers non-request messages after
+   ``message_header_impl::deserialize`` and drops SD messages in
+   ``check_static_header_fields``. A request is not delivered to the
+   application after the error decision in ``routing_manager_impl::on_message``.
 
-   **Error Handling**: Do not process payload; optionally send error response.
+   **Error Handling**: Do not run the method handler. Send 0x07 only for
+   a request that is not request-no-return (REQ_MSG_033).
 
-   **Code Location**: ``src/someip/message.cpp``
+   **Code Location**: ``src/rpc/rpc_server.cpp``, ``src/sd/sd_client.cpp``, ``src/sd/sd_server.cpp``
 
 Interface Version Parsing
 =========================
@@ -1720,15 +1754,20 @@ Error Handling Extensions
    :status: implemented
    :priority: high
    :category: error_path
-   :verification: Unit test: Send message with Protocol Version 0x02, verify E_WRONG_PROTOCOL_VERSION (0x07) is returned before any further validation.
+   :verification: Unit test: A REQUEST with Protocol Version 0x02 and a mismatched interface version returns 0x07, not 0x08. A REQUEST for an unregistered method with Protocol Version 0x00 returns 0x07, not 0x03. The handler is not called. A REQUEST_NO_RETURN returns nothing.
 
-   The software shall check the Protocol Version field first in the error
-   handling sequence. Messages with invalid Protocol Version shall be
-   rejected immediately without checking subsequent fields.
+   The RPC server shall check Protocol Version before interface version
+   and method identity, for the request types vsomeip checks. A REQUEST
+   whose Protocol Version is not 0x01 returns E_WRONG_PROTOCOL_VERSION
+   (0x07) even when a later check would also fail. A REQUEST_NO_RETURN
+   is dropped with no response and does not run the handler.
 
-   **Rationale**: Checking Protocol Version first prevents misinterpreting messages from incompatible versions.
+   **Rationale**: ``routing_manager_impl::check_error`` tests protocol
+   version before interface version and unknown-service handling
+   (``implementation/routing/src/routing_manager_impl.cpp``, tag 3.6.1
+   and master).
 
-   **Code Location**: ``src/someip/message.cpp`` (has_valid_message_type)
+   **Code Location**: ``src/rpc/rpc_server.cpp``
 
 .. requirement:: Error Check Step 2 - Message Type
    :id: REQ_MSG_133b
@@ -1832,7 +1871,7 @@ Header Informational References
    :status: implemented
    :priority: high
    :category: error_path
-   :verification: Unit test: ``try_deserialize`` distinguishes truncated buffers, length mismatch, invalid protocol version, invalid SD interface version, invalid message type, unknown return code, missing E2E layout, invalid Service/Method ID, and oversized payload. ``deserialize`` remains a bool wrapper.
+   :verification: Unit test: ``try_deserialize`` distinguishes truncated buffers, length mismatch, invalid SD interface version, invalid message type, unknown return code, missing E2E layout, invalid Service/Method ID, and oversized payload. A Protocol Version other than 0x01 returns success and leaves the byte readable. ``deserialize`` remains a bool wrapper.
 
    ``Message::try_deserialize`` shall return a structured ``someip::Result``
    identifying the semantic rejection class. ``Message::deserialize`` shall

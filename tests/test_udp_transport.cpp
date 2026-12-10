@@ -342,9 +342,9 @@ TEST_F(UdpTransportTest, MalformedDatagramNotifiesRejectionNotMessage) {
     bad.set_method_id(0x5678);
     bad.set_client_id(0x9ABC);
     bad.set_session_id(0x0001);
-    bad.set_protocol_version(0x99);
+    // Protocol Version is not a deserialize failure. An unknown message type is.
     bad.set_interface_version(1);
-    bad.set_message_type(MessageType::REQUEST);
+    bad.set_message_type(static_cast<MessageType>(0x03));
     bad.set_return_code(ReturnCode::E_OK);
     bad.set_payload({0x01, 0x02});
 
