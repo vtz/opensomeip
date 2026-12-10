@@ -23,6 +23,7 @@
 #include <condition_variable>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <mutex>
 #include <vector>
 
@@ -1059,7 +1060,13 @@ TEST(EventDrivenTcpTransport, HugeDeclaredLengthDoesNotSpin) {
     adapter.inject_receive(header);
 
     ASSERT_TRUE(listener.wait_for_rejection());
-    EXPECT_EQ(listener.last_rejection_result(), Result::BUFFER_OVERFLOW);
+    // 0xFFFFFFF8 fits in a 64-bit size and is only too big for the buffer.
+    // On a 32-bit size_t it is not representable, so the parser resyncs.
+    const uint32_t declared_length = 0xFFFFFFF8U;
+    const bool length_unrepresentable =
+        static_cast<size_t>(declared_length) > (std::numeric_limits<size_t>::max() - 8U);
+    EXPECT_EQ(listener.last_rejection_result(),
+              length_unrepresentable ? Result::MALFORMED_MESSAGE : Result::BUFFER_OVERFLOW);
     EXPECT_EQ(listener.message_count(), 0u);
 
     transport.stop();
