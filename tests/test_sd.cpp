@@ -5193,21 +5193,22 @@ TEST_F(SdTest, IPv6SdEndpointOptionRejectsMalformedLength)
     option.set_ipv6_address(ipv6_bytes_2001_db8_10());
     option.set_port(30491);
     option.set_protocol(0x11);
-    platform::ByteBuffer option_bytes = option.serialize();
-    ASSERT_EQ(option_bytes.size(), 24u);
-    option_bytes[1] = 0x14;
+    const platform::ByteBuffer valid = option.serialize();
+    ASSERT_EQ(valid.size(), 24u);
+    platform::ByteBuffer wrong = valid;
+    wrong[1] = 0x14;
 
     platform::ByteBuffer data(12, 0);
     data[0] = 0xC0;
-    data[11] = static_cast<uint8_t>(option_bytes.size());
-    data.insert(data.end(), option_bytes.begin(), option_bytes.end());
+    data[11] = static_cast<uint8_t>(wrong.size());
+    data.insert(data.end(), wrong.begin(), wrong.end());
     SdMessage wrong_length;
     EXPECT_FALSE(wrong_length.deserialize(data));
 
     platform::ByteBuffer declared_short(12, 0);
     declared_short[0] = 0xC0;
     declared_short[11] = 4;
-    declared_short.insert(declared_short.end(), option.serialize().begin(), option.serialize().end());
+    declared_short.insert(declared_short.end(), valid.begin(), valid.end());
     SdMessage past_array;
     EXPECT_FALSE(past_array.deserialize(declared_short));
 }

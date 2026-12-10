@@ -503,8 +503,9 @@ bool parse_ipv6_text(const char* text, std::array<uint8_t, 16>& out)
     if (text == nullptr || text[0] == '\0') {
         return false;
     }
-    uint16_t groups[8]{};
-    int count = 0;
+    std::array<uint16_t, 8> groups{};
+    uint16_t* const stored = groups.data();
+    size_t count = 0;
     int compress = -1;
     const char* p = text;
     if (p[0] == ':') {
@@ -519,7 +520,7 @@ bool parse_ipv6_text(const char* text, std::array<uint8_t, 16>& out)
         }
     }
     while (*p != '\0') {
-        if (count >= 8 || hex_value(*p) < 0) {
+        if (count >= groups.size() || hex_value(*p) < 0) {
             return false;
         }
         unsigned value = 0;
@@ -532,7 +533,8 @@ bool parse_ipv6_text(const char* text, std::array<uint8_t, 16>& out)
         if (digits == 0 || hex_value(*p) >= 0) {
             return false;
         }
-        groups[count++] = static_cast<uint16_t>(value);
+        *(stored + count) = static_cast<uint16_t>(value);
+        ++count;
         if (*p == '\0') {
             break;
         }
@@ -544,7 +546,7 @@ bool parse_ipv6_text(const char* text, std::array<uint8_t, 16>& out)
             if (compress >= 0) {
                 return false;
             }
-            compress = count;
+            compress = static_cast<int>(count);
             ++p;
         }
         else if (*p == '\0') {
@@ -552,30 +554,31 @@ bool parse_ipv6_text(const char* text, std::array<uint8_t, 16>& out)
         }
     }
     if (compress < 0) {
-        if (count != 8) {
+        if (count != groups.size()) {
             return false;
         }
     }
     else {
-        const int missing = 8 - count;
-        if (missing < 1) {
+        if (count >= groups.size()) {
             return false;
         }
-        uint16_t expanded[8]{};
-        const int tail = count - compress;
-        for (int i = 0; i < compress; ++i) {
-            expanded[i] = groups[i];
+        std::array<uint16_t, 8> expanded{};
+        uint16_t* const dest = expanded.data();
+        const size_t head = static_cast<size_t>(compress);
+        const size_t tail = count - head;
+        for (size_t i = 0; i < head; ++i) {
+            *(dest + i) = *(stored + i);
         }
-        for (int i = 0; i < tail; ++i) {
-            expanded[8 - tail + i] = groups[compress + i];
+        for (size_t i = 0; i < tail; ++i) {
+            *(dest + (groups.size() - tail) + i) = *(stored + head + i);
         }
-        for (int i = 0; i < 8; ++i) {
-            groups[i] = expanded[i];
-        }
+        groups = expanded;
     }
-    for (int i = 0; i < 8; ++i) {
-        out[static_cast<size_t>(i * 2)] = static_cast<uint8_t>((groups[i] >> 8U) & 0xFFU);
-        out[static_cast<size_t>((i * 2) + 1)] = static_cast<uint8_t>(groups[i] & 0xFFU);
+    uint8_t* cursor = out.data();
+    for (size_t i = 0; i < groups.size(); ++i) {
+        const auto bits = static_cast<unsigned>(*(groups.data() + i));
+        *cursor++ = static_cast<uint8_t>((bits >> 8U) & 0xFFU);
+        *cursor++ = static_cast<uint8_t>(bits & 0xFFU);
     }
     return true;
 }
