@@ -156,6 +156,10 @@
 #define SOMEIP_PIMPL_SDSERVER_SIZE 32768
 #endif
 
+#ifndef SOMEIP_PIMPL_SDSHARED_SIZE
+#define SOMEIP_PIMPL_SDSHARED_SIZE 131072
+#endif
+
 static_assert(SOMEIP_MESSAGE_POOL_SIZE > 0 &&
               SOMEIP_MESSAGE_POOL_SIZE <= 65535,
               "SOMEIP_MESSAGE_POOL_SIZE must fit in uint16_t (1..65535)");

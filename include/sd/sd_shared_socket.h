@@ -17,7 +17,12 @@
 #include "common/export.h"
 #include "sd/sd_types.h"
 
+#ifdef SOMEIP_STATIC_ALLOC
+#include "static_config.h"
+#include <cstddef>
+#else
 #include <memory>
+#endif
 
 namespace someip::transport {
 class ITransport;
@@ -67,7 +72,14 @@ public:
 
 private:
     struct Impl;
+#ifdef SOMEIP_STATIC_ALLOC
+    /** @implements REQ_PLATFORM_STATIC_005 */
+    alignas(alignof(std::max_align_t)) char impl_storage_[SOMEIP_PIMPL_SDSHARED_SIZE];
+    Impl* impl() noexcept { return reinterpret_cast<Impl*>(impl_storage_); }
+#else
     std::unique_ptr<Impl> impl_;
+    Impl* impl() noexcept { return impl_.get(); }
+#endif
 };
 
 }  // namespace someip::sd
