@@ -494,10 +494,20 @@ public:
     bool entry_references_ipv6_sd_endpoint(const SdEntry& entry) const;
 
     /**
+     * @brief Stored option referenced by a wire index.
+     *
+     * After deserialize, @p wire counts every option on the wire, including
+     * ones that were not stored. A message that was not deserialized uses the
+     * storage position. Returns nullptr when that index has no stored option.
+     */
+    const SdOptionStorage* option_at_wire_index(unsigned wire) const;
+
+    /**
      * @brief True when a referenced endpoint or SD endpoint is outside the subnet.
      *
      * Prefix 0 never matches. Only IPv4 endpoint and IPv4 SD endpoint options
-     * are checked, and the entry index is the wire index.
+     * are checked. The entry index is the wire index, and a run is checked
+     * through its last position, including indexes above 255.
      * @implements REQ_SD_357
      */
     bool entry_references_endpoint_outside_subnet(const SdEntry& entry,

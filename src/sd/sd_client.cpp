@@ -1125,16 +1125,20 @@ private:
 
         // Extract the application endpoint. An entry that references an SD
         // Endpoint Option is ignored for this address; 0x24 and 0x26 are not
-        // service ports.
-        const auto& options = message.get_options();
+        // service ports. The entry index is a wire index, not a position in
+        // the stored array.
         uint8_t const index1 = entry.get_index1();
         uint8_t const run1 = entry.get_num_opts1();
 
         if (!message.entry_references_ipv4_sd_endpoint(entry) &&
             !message.entry_references_ipv6_sd_endpoint(entry)) {
-            for (uint8_t i = 0; i < run1 && (index1 + i) < options.size(); ++i) {
-                const auto& option_var = options[index1 + i];
-                if (const auto* ep = std::get_if<IPv4EndpointOption>(&option_var)) {
+            for (uint8_t i = 0; i < run1; ++i) {
+                const unsigned wire = static_cast<unsigned>(index1) + static_cast<unsigned>(i);
+                const SdOptionStorage* stored = message.option_at_wire_index(wire);
+                if (stored == nullptr) {
+                    continue;
+                }
+                if (const auto* ep = std::get_if<IPv4EndpointOption>(stored)) {
                     instance.ip_address = ep->get_ipv4_address_string();
                     instance.port = ep->get_port();
                     instance.protocol = ep->get_protocol();

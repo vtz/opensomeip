@@ -807,29 +807,25 @@ private:
             }
         };
 
-        const uint8_t index1 = subscription_entry.get_index1();
-        const uint8_t run1 = subscription_entry.get_num_opts1();
-        const auto& options = message.get_options();
-
-        for (uint8_t i = 0; i < run1 && (index1 + i) < options.size(); ++i) {
-            if (const auto* ep = std::get_if<IPv4EndpointOption>(&options[index1 + i])) {
-                consider_ipv4_endpoint(*ep);
-                if (has_conflicting_options) {
-                    break;
+        // Entry indexes are wire indexes. A skipped option must not make the
+        // next stored option look like the one the entry named.
+        const auto consider_run = [&](uint8_t index, uint8_t count) {
+            for (uint8_t i = 0; i < count; ++i) {
+                const unsigned wire = static_cast<unsigned>(index) + static_cast<unsigned>(i);
+                const SdOptionStorage* stored = message.option_at_wire_index(wire);
+                if (stored == nullptr) {
+                    continue;
+                }
+                if (const auto* ep = std::get_if<IPv4EndpointOption>(stored)) {
+                    consider_ipv4_endpoint(*ep);
+                    if (has_conflicting_options) {
+                        return;
+                    }
                 }
             }
-        }
-
-        const uint8_t index2 = subscription_entry.get_index2();
-        const uint8_t run2 = subscription_entry.get_num_opts2();
-        for (uint8_t i = 0; i < run2 && (index2 + i) < options.size(); ++i) {
-            if (const auto* ep = std::get_if<IPv4EndpointOption>(&options[index2 + i])) {
-                consider_ipv4_endpoint(*ep);
-                if (has_conflicting_options) {
-                    break;
-                }
-            }
-        }
+        };
+        consider_run(subscription_entry.get_index1(), subscription_entry.get_num_opts1());
+        consider_run(subscription_entry.get_index2(), subscription_entry.get_num_opts2());
 
         if (has_conflicting_options) {
             send_subscribe_nack(subscription_entry, reply_to);

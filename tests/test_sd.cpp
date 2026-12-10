@@ -6769,6 +6769,23 @@ platform::ByteBuffer prepend_unknown_option(const platform::ByteBuffer& serializ
     return modified;
 }
 
+void deliver_sd_bytes(someip::test::MulticastFake& net, platform::ByteBuffer payload,
+                      const transport::Endpoint& sender)
+{
+    Message someip_msg(MessageId(SOMEIP_SD_SERVICE_ID, SOMEIP_SD_METHOD_ID),
+                       RequestId(SOMEIP_SD_CLIENT_ID, 0x0001), MessageType::NOTIFICATION,
+                       ReturnCode::E_OK);
+    someip_msg.set_interface_version(SOMEIP_SD_INTERFACE_VERSION);
+    someip_msg.set_payload(std::move(payload));
+    MessagePtr inbound = platform::allocate_message();
+    if (!inbound || net.listener() == nullptr) {
+        ADD_FAILURE() << "SD listener is not ready";
+        return;
+    }
+    *inbound = std::move(someip_msg);
+    net.listener()->on_message_received(std::move(inbound), sender);
+}
+
 /**
  * @test_case TC_SD_SUBNET_WIRE
  * @tests REQ_SD_357
@@ -6852,6 +6869,137 @@ TEST_F(SdTest, SdSubnetCheckUsesWireIndexAndIgnoresIpv6)
     *inbound = std::move(someip_msg);
     net.listener()->on_message_received(std::move(inbound),
                                         transport::Endpoint("198.51.100.9", 40000));
+    EXPECT_TRUE(client.get_available_services(0x1234).empty());
+    client.shutdown();
+}
+
+/**
+ * @test_case TC_SD_SUBNET_WIRE_CONSUME
+ * @tests REQ_SD_357
+ * @brief A skipped option must not make consumers install a later endpoint.
+ *        Wire index 1 is the in-subnet address; storage index 1 is not.
+ */
+TEST_F(SdTest, SdSubnetCheckConsumesWireIndex)
+{
+    SdConfig config = subnet_sd_config();
+
+    ServiceEntry offer(EntryType::OFFER_SERVICE);
+    offer.set_service_id(0x1234);
+    offer.set_instance_id(0x0001);
+    offer.set_major_version(1);
+    offer.set_ttl(30);
+    offer.set_index1(1);
+    offer.set_num_opts1(1);
+    SdMessage offer_msg;
+    offer_msg.set_reboot(true);
+    offer_msg.set_unicast(true);
+    ASSERT_TRUE(offer_msg.add_entry(std::move(offer)));
+    ASSERT_TRUE(offer_msg.add_option(ipv4_endpoint("192.0.2.40")));
+    IPv4EndpointOption shifted = ipv4_endpoint("198.51.100.9");
+    shifted.set_port(30511);
+    ASSERT_TRUE(offer_msg.add_option(std::move(shifted)));
+    const platform::ByteBuffer offer_wire = prepend_unknown_option(offer_msg.serialize());
+
+    SdMessage parsed;
+    ASSERT_TRUE(parsed.deserialize(offer_wire));
+    const SdEntry* entry = get_entry_ptr(parsed.get_entries().front());
+    EXPECT_FALSE(parsed.entry_references_endpoint_outside_subnet(*entry, config));
+    const SdOptionStorage* selected = parsed.option_at_wire_index(1);
+    ASSERT_NE(selected, nullptr);
+    const auto* selected_ep = std::get_if<IPv4EndpointOption>(selected);
+    ASSERT_NE(selected_ep, nullptr);
+    EXPECT_EQ(selected_ep->get_ipv4_address_string(), "192.0.2.40");
+    ASSERT_GE(parsed.get_options().size(), 2U);
+    const auto* stored_later = std::get_if<IPv4EndpointOption>(&parsed.get_options()[1]);
+    ASSERT_NE(stored_later, nullptr);
+    EXPECT_EQ(stored_later->get_ipv4_address_string(), "198.51.100.9");
+
+    someip::test::MulticastFake net;
+    SdClient client(config, net);
+    ASSERT_TRUE(client.initialize());
+    deliver_sd_bytes(net, offer_wire, transport::Endpoint("198.51.100.8", 40000));
+    const auto installed = client.get_available_services(0x1234);
+    ASSERT_EQ(installed.size(), 1U);
+    EXPECT_EQ(installed[0].ip_address, "192.0.2.40");
+    EXPECT_EQ(installed[0].port, 30509);
+    client.shutdown();
+
+    someip::test::MulticastFake server_net;
+    SdServer server(config, server_net);
+    ASSERT_TRUE(server.initialize());
+    ServiceInstance offered(0x1234, 0x0001, 1, 0);
+    offered.ttl_seconds = 30;
+    ASSERT_TRUE(server.offer_service(offered, "192.0.2.20:30509", "", {0x0001}));
+    transport::Endpoint accepted_endpoint;
+    int accepted = 0;
+    server.set_subscription_accepted_callback([&](uint16_t, uint16_t, uint16_t,
+                                                  const transport::Endpoint& endpoint,
+                                                  InitialDataDelivery) {
+        ++accepted;
+        accepted_endpoint = endpoint;
+    });
+
+    EventGroupEntry subscribe(EntryType::SUBSCRIBE_EVENTGROUP);
+    subscribe.set_service_id(0x1234);
+    subscribe.set_instance_id(0x0001);
+    subscribe.set_eventgroup_id(0x0001);
+    subscribe.set_major_version(1);
+    subscribe.set_ttl(1800);
+    subscribe.set_index1(1);
+    subscribe.set_num_opts1(1);
+    SdMessage subscribe_msg;
+    subscribe_msg.set_reboot(true);
+    subscribe_msg.set_unicast(true);
+    ASSERT_TRUE(subscribe_msg.add_entry(std::move(subscribe)));
+    IPv4EndpointOption in_subnet = ipv4_endpoint("192.0.2.40");
+    in_subnet.set_port(30510);
+    ASSERT_TRUE(subscribe_msg.add_option(std::move(in_subnet)));
+    ASSERT_TRUE(subscribe_msg.add_option(ipv4_endpoint("198.51.100.9")));
+    deliver_sd_bytes(server_net, prepend_unknown_option(subscribe_msg.serialize()),
+                     transport::Endpoint("192.0.2.10", 40000));
+    EXPECT_EQ(accepted, 1);
+    EXPECT_EQ(accepted_endpoint.get_address(), "192.0.2.40");
+    EXPECT_EQ(accepted_endpoint.get_port(), 30510);
+    server.shutdown();
+}
+
+/**
+ * @test_case TC_SD_SUBNET_PAST_255
+ * @tests REQ_SD_357
+ * @brief An option run that starts at index 255 still checks the next option.
+ */
+TEST_F(SdTest, SdSubnetCheckRejectsRunPastIndex255)
+{
+    SdConfig config = subnet_sd_config();
+    ServiceEntry offer(EntryType::OFFER_SERVICE);
+    offer.set_service_id(0x1234);
+    offer.set_instance_id(0x0001);
+    offer.set_major_version(1);
+    offer.set_ttl(30);
+    offer.set_index1(255);
+    offer.set_num_opts1(2);
+    SdMessage message;
+    message.set_reboot(true);
+    message.set_unicast(true);
+    ASSERT_TRUE(message.add_entry(std::move(offer)));
+    for (int i = 0; i < 256; ++i) {
+        if (!message.add_option(ConfigurationOption{})) {
+            GTEST_SKIP() << "Option storage cannot hold a run past index 255";
+        }
+    }
+    ASSERT_TRUE(message.add_option(ipv4_endpoint("198.51.100.9")));
+
+    SdMessage parsed;
+    ASSERT_TRUE(parsed.deserialize(message.serialize()));
+    const SdEntry* entry = get_entry_ptr(parsed.get_entries().front());
+    ASSERT_EQ(entry->get_index1(), 255);
+    ASSERT_EQ(entry->get_num_opts1(), 2);
+    EXPECT_TRUE(parsed.entry_references_endpoint_outside_subnet(*entry, config));
+
+    someip::test::MulticastFake net;
+    SdClient client(config, net);
+    ASSERT_TRUE(client.initialize());
+    deliver_sd(net, std::move(message), transport::Endpoint("198.51.100.9", 40000));
     EXPECT_TRUE(client.get_available_services(0x1234).empty());
     client.shutdown();
 }

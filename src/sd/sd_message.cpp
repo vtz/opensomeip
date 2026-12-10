@@ -1212,6 +1212,25 @@ bool sd_address_in_configured_subnet(const SdConfig& config, const platform::Str
                             config.sd_subnet_prefix);
 }
 
+const SdOptionStorage* SdMessage::option_at_wire_index(unsigned wire) const
+{
+    if (option_wire_index_valid_) {
+        const size_t limit = option_wire_indices_.size() < options_.size()
+                                 ? option_wire_indices_.size()
+                                 : options_.size();
+        for (size_t n = 0; n < limit; ++n) {
+            if (option_wire_indices_[n] == wire) {
+                return &options_[n];
+            }
+        }
+        return nullptr;
+    }
+    if (wire >= options_.size()) {
+        return nullptr;
+    }
+    return &options_[wire];
+}
+
 /** @implements REQ_SD_357 */
 bool SdMessage::entry_references_endpoint_outside_subnet(const SdEntry& entry,
                                                          const SdConfig& config) const
@@ -1219,30 +1238,10 @@ bool SdMessage::entry_references_endpoint_outside_subnet(const SdEntry& entry,
     if (config.sd_subnet_prefix == 0U) {
         return false;
     }
-    const auto at_wire = [this](unsigned wire) -> const SdOptionStorage* {
-        if (option_wire_index_valid_) {
-            const size_t limit = option_wire_indices_.size() < options_.size()
-                                     ? option_wire_indices_.size()
-                                     : options_.size();
-            for (size_t n = 0; n < limit; ++n) {
-                if (option_wire_indices_[n] == wire) {
-                    return &options_[n];
-                }
-            }
-            return nullptr;
-        }
-        if (wire >= options_.size()) {
-            return nullptr;
-        }
-        return &options_[wire];
-    };
-    const auto run_outside = [&config, &at_wire](uint8_t index, uint8_t count) {
+    const auto run_outside = [&config, this](uint8_t index, uint8_t count) {
         for (uint8_t i = 0; i < count; ++i) {
             const unsigned wire = static_cast<unsigned>(index) + static_cast<unsigned>(i);
-            if (wire > 0xFFU) {
-                continue;
-            }
-            const SdOptionStorage* stored = at_wire(wire);
+            const SdOptionStorage* stored = option_at_wire_index(wire);
             if (stored == nullptr) {
                 continue;
             }
