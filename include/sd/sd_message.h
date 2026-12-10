@@ -518,7 +518,7 @@ public:
  * Compressed and expanded spellings of the same address return the same
  * eight-hextet string. Text that is not an IPv6 address is returned unchanged.
  */
-platform::String<> canonical_ipv6_address(const platform::String<>& text);
+OPENSOMEIP_API platform::String<> canonical_ipv6_address(const platform::String<>& text);
 
 /**
  * @brief Stamp Unicast Flag=1 and Reboot Flag from the session counter.
