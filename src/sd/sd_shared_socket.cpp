@@ -46,6 +46,9 @@ transport::UdpTransportConfig make_shared_socket_config(const SdConfig& config) 
 struct RoleState {
     transport::ITransportListener* listener{nullptr};
     bool running{false};
+    // Set for the whole start attempt so a second start of this view returns
+    // INVALID_STATE instead of joining a bind that has not finished.
+    bool start_claimed{false};
     int inflight{0};
 };
 
@@ -193,30 +196,56 @@ public:
     }
 
     [[nodiscard]] Result start_role(RoleState& role) {
-        bool start_socket = false;
-        {
-            platform::ScopedLock const lock(mutex_);
-            if (role.running) {
+        // server() and client() are two callers of one socket. Mark the role
+        // running only after bind, and do not hold mutex_ across udp_.start():
+        // that call can deliver on the receive thread.
+        mutex_.lock();
+        if (role.running || role.start_claimed) {
+            mutex_.unlock();
+            return Result::INVALID_STATE;
+        }
+        role.start_claimed = true;
+        for (;;) {
+            if (phase_ == Phase::Up) {
+                role.running = true;
+                ++users_;
+                mutex_.unlock();
+                return Result::SUCCESS;
+            }
+            // Nested start on the thread that is inside udp_.start() cannot
+            // wait: this thread is the one that has to finish the bind.
+            // A later start on this thread runs only after that start returns.
+            if (phase_ == Phase::Starting && starter_ == platform::this_thread::get_id()) {
+                role.start_claimed = false;
+                mutex_.unlock();
                 return Result::INVALID_STATE;
             }
-            if (users_ == 0) {
-                udp_.set_listener(this);
-                start_socket = true;
+            if (phase_ == Phase::Starting || phase_ == Phase::Stopping) {
+                idle_.wait(mutex_);
+                continue;
             }
+            phase_ = Phase::Starting;
+            starter_ = platform::this_thread::get_id();
+            udp_.set_listener(this);
+            break;
+        }
+        mutex_.unlock();
+
+        const Result started = udp_.start();
+
+        mutex_.lock();
+        starter_ = platform::ThreadId{};
+        if (started == Result::SUCCESS) {
+            phase_ = Phase::Up;
             role.running = true;
             ++users_;
+        } else {
+            phase_ = Phase::Down;
+            role.start_claimed = false;
         }
-        if (!start_socket) {
-            return Result::SUCCESS;
-        }
-        const Result started = udp_.start();
-        if (started != Result::SUCCESS) {
-            platform::ScopedLock const lock(mutex_);
-            role.running = false;
-            --users_;
-            return started;
-        }
-        return Result::SUCCESS;
+        idle_.notify_all();
+        mutex_.unlock();
+        return started;
     }
 
     [[nodiscard]] Result stop_role(RoleState& role) {
@@ -228,29 +257,37 @@ public:
             return Result::SUCCESS;
         }
         role.running = false;
+        role.start_claimed = false;
         role.listener = nullptr;
         while (role.inflight > 0) {
             idle_.wait(mutex_);
         }
         --users_;
         stop_socket = users_ == 0;
+        if (stop_socket) {
+            phase_ = Phase::Stopping;
+        }
         mutex_.unlock();
         if (!stop_socket) {
             return Result::SUCCESS;
         }
         const Result stopped = udp_.stop();
-        if (stopped != Result::SUCCESS) {
-            return stopped;
-        }
-        // Closing the socket drops kernel memberships. Counts from a failed
-        // leave must not make the next start report success without joining.
-        platform::ScopedLock const lock(mutex_);
-        if (users_ == 0) {
+        mutex_.lock();
+        if (stopped == Result::SUCCESS && users_ == 0) {
+            // Closing the socket drops kernel memberships. Counts from a failed
+            // leave must not make the next start report success without joining.
             membership_.clear();
             server_groups_.clear();
             client_groups_.clear();
+            phase_ = Phase::Down;
+        } else if (users_ == 0) {
+            phase_ = Phase::Down;
+        } else {
+            phase_ = Phase::Up;
         }
-        return Result::SUCCESS;
+        idle_.notify_all();
+        mutex_.unlock();
+        return stopped;
     }
 
     void on_message_received(MessagePtr message, const transport::Endpoint& sender) override {
@@ -331,10 +368,14 @@ private:
         }
     }
 
+    enum class Phase : uint8_t { Down, Starting, Up, Stopping };
+
     platform::String<> local_address_;
     transport::UdpTransport udp_;
     mutable platform::Mutex mutex_;
     platform::ConditionVariable idle_;
+    Phase phase_{Phase::Down};
+    platform::ThreadId starter_{};
     int users_{0};
     MembershipCounts membership_;
     MembershipCounts server_groups_;
