@@ -27,6 +27,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <new>
 
 namespace someip::sd {
 
@@ -236,7 +237,19 @@ public:
         if (!stop_socket) {
             return Result::SUCCESS;
         }
-        return udp_.stop();
+        const Result stopped = udp_.stop();
+        if (stopped != Result::SUCCESS) {
+            return stopped;
+        }
+        // Closing the socket drops kernel memberships. Counts from a failed
+        // leave must not make the next start report success without joining.
+        platform::ScopedLock const lock(mutex_);
+        if (users_ == 0) {
+            membership_.clear();
+            server_groups_.clear();
+            client_groups_.clear();
+        }
+        return Result::SUCCESS;
     }
 
     void on_message_received(MessagePtr message, const transport::Endpoint& sender) override {
@@ -382,12 +395,26 @@ struct SdSharedSocket::Impl {
     SharedSocket socket;
 };
 
-SdSharedSocket::SdSharedSocket(const SdConfig& config) : impl_(std::make_unique<Impl>(config)) {}
+SdSharedSocket::SdSharedSocket(const SdConfig& config)
+#ifdef SOMEIP_STATIC_ALLOC
+{
+    static_assert(sizeof(Impl) <= SOMEIP_PIMPL_SDSHARED_SIZE,
+                  "SdSharedSocket::Impl exceeds pimpl storage; increase SOMEIP_PIMPL_SDSHARED_SIZE");
+    new (impl_storage_) Impl(config);
+}
+#else
+    : impl_(std::make_unique<Impl>(config)) {
+}
+#endif
 
-SdSharedSocket::~SdSharedSocket() = default;
+SdSharedSocket::~SdSharedSocket() {
+#ifdef SOMEIP_STATIC_ALLOC
+    impl()->~Impl();
+#endif
+}
 
-transport::ITransport& SdSharedSocket::server() { return impl_->socket.server(); }
+transport::ITransport& SdSharedSocket::server() { return impl()->socket.server(); }
 
-transport::ITransport& SdSharedSocket::client() { return impl_->socket.client(); }
+transport::ITransport& SdSharedSocket::client() { return impl()->socket.client(); }
 
 }  // namespace someip::sd

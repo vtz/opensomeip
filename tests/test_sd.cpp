@@ -7096,13 +7096,14 @@ TEST_F(SdIntegrationTest, SharedSocketFansOutUnicast) {
     SdSharedSocket shared(config);
     SdSessionState sessions;
     SdServer server(config, shared.server(), sessions);
+    // Declared before the client so a failing assertion still destroys the
+    // client first. Its receive thread can invoke these callbacks during stop.
+    std::atomic<int> local_offers{0};
+    std::atomic<int> remote_offers{0};
     SdClient client(config, shared.client(), sessions);
     ASSERT_TRUE(server.initialize());
     ASSERT_TRUE(client.initialize());
     EXPECT_EQ(server.multicast_state(), MulticastState::JOINED);
-
-    std::atomic<int> local_offers{0};
-    std::atomic<int> remote_offers{0};
     ASSERT_TRUE(client.subscribe_service(
         kOfferedService, [&](const ServiceInstance&) { local_offers.fetch_add(1); },
         [](const ServiceInstance&) {}));
@@ -7142,7 +7143,7 @@ TEST_F(SdIntegrationTest, SharedSocketFansOutUnicast) {
     if (!got_find) {
         server.shutdown();
         client.shutdown();
-        GTEST_SKIP() << "Multicast find not received (loopback may be unavailable)";
+        FAIL() << "Multicast find was not received after the offer showed loopback works";
     }
     EXPECT_EQ(find_msg.get_session_id(), 0x0002);
     ASSERT_FALSE(find_msg.get_entries().empty());
@@ -7185,7 +7186,10 @@ TEST_F(SdIntegrationTest, SharedSocketFansOutUnicast) {
             }
             bool ack = false;
             for (const auto& entry_var : parsed.get_entries()) {
-                if (get_entry_ptr(entry_var)->get_type() == EntryType::SUBSCRIBE_EVENTGROUP_ACK) {
+                const SdEntry* entry = get_entry_ptr(entry_var);
+                // ACK and NACK share entry type 0x07. A NACK has TTL 0.
+                if (entry->get_type() == EntryType::SUBSCRIBE_EVENTGROUP_ACK &&
+                    entry->get_ttl() > 0) {
                     ack = true;
                     break;
                 }
