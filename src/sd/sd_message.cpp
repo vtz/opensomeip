@@ -564,7 +564,7 @@ bool parse_ipv6_text(const char* text, std::array<uint8_t, 16>& out)
         }
         std::array<uint16_t, 8> expanded{};
         uint16_t* const dest = expanded.data();
-        const size_t head = static_cast<size_t>(compress);
+        const auto head = static_cast<size_t>(compress);
         const size_t tail = count - head;
         for (size_t i = 0; i < head; ++i) {
             *(dest + i) = *(stored + i);
