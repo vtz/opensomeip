@@ -225,7 +225,7 @@ private:
 
     // vsomeip MT_REQUEST_NO_RETURN_ACK. Not a MessageType here; deserialize
     // still rejects it. The compare matches check_error if that type is parsed.
-    static constexpr uint8_t kRequestNoReturnAck = 0x41;
+    static constexpr uint8_t REQUEST_NO_RETURN_ACK = 0x41;
 
     static bool message_expects_response(MessageType type) {
         return type == MessageType::REQUEST || type == MessageType::TP_REQUEST;
@@ -245,13 +245,13 @@ private:
         const auto raw = static_cast<uint8_t>(type);
         return raw < static_cast<uint8_t>(MessageType::NOTIFICATION) ||
                (raw >= static_cast<uint8_t>(MessageType::REQUEST_ACK) &&
-                raw <= kRequestNoReturnAck);
+                raw <= REQUEST_NO_RETURN_ACK);
     }
 
     static bool routing_request_no_return(MessageType type) {
         const auto raw = static_cast<uint8_t>(type);
         return raw == static_cast<uint8_t>(MessageType::REQUEST_NO_RETURN) ||
-               raw == kRequestNoReturnAck;
+               raw == REQUEST_NO_RETURN_ACK;
     }
 
     /** @implements REQ_MSG_032, REQ_MSG_032_E02, REQ_MSG_033, REQ_MSG_042, REQ_MSG_052, REQ_MSG_111, REQ_MSG_116, REQ_MSG_127, REQ_MSG_128, REQ_MSG_130, REQ_MSG_132A, REQ_MSG_133A, REQ_MSG_133C, REQ_MSG_134, REQ_COMPAT_003 */

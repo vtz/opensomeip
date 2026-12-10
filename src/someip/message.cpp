@@ -106,11 +106,10 @@ Message::Message(Message&& other) noexcept
       timestamp_(other.timestamp_) {
     copy_e2e_from(other);
     // Invalidate the moved-from object (safety-critical design: moved-from messages are invalid).
-    // Protocol Version is stored as received, so 0xFF no longer fails the header.
-    // An unknown message type does. Interface Version is the service major.
-    other.message_type_ = static_cast<MessageType>(0x03);
+    // Protocol Version is stored as received, so it cannot mark the source invalid.
+    // An empty payload with length 0 fails the length check.
     other.reset_e2e();
-    other.length_ = 8;  // Reset length for empty payload
+    other.length_ = 0;
 }
 
 Message& Message::operator=(const Message& other) {
@@ -142,11 +141,10 @@ Message& Message::operator=(Message&& other) noexcept {
         copy_e2e_from(other);
         timestamp_ = other.timestamp_;
 
-        // Invalidate the moved-from object. Protocol Version is not a
-        // header failure, so an unknown message type marks the source invalid.
-        other.message_type_ = static_cast<MessageType>(0x03);
+        // Invalidate the moved-from object. Protocol Version is stored as
+        // received, so an empty payload with length 0 fails the length check.
         other.reset_e2e();
-        other.length_ = 8;  // Reset length for empty payload
+        other.length_ = 0;
     }
     return *this;
 }
