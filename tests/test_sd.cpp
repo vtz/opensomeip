@@ -7237,3 +7237,70 @@ TEST_F(SdIntegrationTest, SharedSocketFansOutUnicast) {
     peer.stop();
     server.shutdown();
 }
+
+/**
+ * @brief A view does not observe a started socket until bind has finished.
+ *
+ * One thread may start a view and then the other. Two threads may start the
+ * views together. start() returns only after the UDP socket is bound, so a
+ * send from that view succeeds immediately.
+ */
+TEST_F(SdIntegrationTest, SharedSocketConcurrentStartWaitsForBind) {
+    const uint16_t sd_port = get_unique_port();
+    auto config = quiet_session_config(sd_port);
+    SdSharedSocket shared(config);
+    auto& server_view = shared.server();
+    auto& client_view = shared.client();
+    const Message probe(MessageId(0xFFFF, 0x8100), RequestId(0x0000, 0x0001));
+    const transport::Endpoint loopback("127.0.0.1", sd_port);
+
+    ASSERT_EQ(server_view.start(), Result::SUCCESS);
+    EXPECT_TRUE(server_view.is_running());
+    EXPECT_EQ(server_view.send_message(probe, loopback), Result::SUCCESS);
+    ASSERT_EQ(client_view.start(), Result::SUCCESS);
+    EXPECT_TRUE(client_view.is_running());
+    EXPECT_EQ(client_view.send_message(probe, loopback), Result::SUCCESS);
+    ASSERT_EQ(client_view.stop(), Result::SUCCESS);
+    ASSERT_EQ(server_view.stop(), Result::SUCCESS);
+    EXPECT_FALSE(server_view.is_running());
+    EXPECT_FALSE(client_view.is_running());
+
+    for (int attempt = 0; attempt < 8; ++attempt) {
+        std::atomic<int> server_sent{-2};
+        std::atomic<int> client_sent{-2};
+        std::atomic<bool> go{false};
+        std::thread server_thread([&] {
+            while (!go.load(std::memory_order_acquire)) {
+                std::this_thread::yield();
+            }
+            const Result started = server_view.start();
+            if (started != Result::SUCCESS) {
+                server_sent.store(-1);
+                return;
+            }
+            server_sent.store(server_view.send_message(probe, loopback) == Result::SUCCESS ? 1
+                                                                                           : 0);
+        });
+        std::thread client_thread([&] {
+            while (!go.load(std::memory_order_acquire)) {
+                std::this_thread::yield();
+            }
+            const Result started = client_view.start();
+            if (started != Result::SUCCESS) {
+                client_sent.store(-1);
+                return;
+            }
+            client_sent.store(client_view.send_message(probe, loopback) == Result::SUCCESS ? 1
+                                                                                           : 0);
+        });
+        go.store(true, std::memory_order_release);
+        server_thread.join();
+        client_thread.join();
+        EXPECT_EQ(server_sent.load(), 1) << "attempt " << attempt;
+        EXPECT_EQ(client_sent.load(), 1) << "attempt " << attempt;
+        EXPECT_TRUE(server_view.is_running());
+        EXPECT_TRUE(client_view.is_running());
+        ASSERT_EQ(server_view.stop(), Result::SUCCESS);
+        ASSERT_EQ(client_view.stop(), Result::SUCCESS);
+    }
+}
