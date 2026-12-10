@@ -28,18 +28,18 @@ to implementation and test coverage. No safety certification is claimed.
 
 | Metric | Value | Assessment |
 |--------|-------|------------|
-| Total requirements (RST) | 708 | - |
-| Fully traced (code + tests) | 655 (92.5%) | Good |
-| Requirements with code refs | 655 | Good |
-| Requirements with test coverage | 707 | Good |
+| Total requirements (RST) | 709 | - |
+| Fully traced (code + tests) | 656 (92.5%) | Good |
+| Requirements with code refs | 656 | Good |
+| Requirements with test coverage | 708 | Good |
 | Orphaned (no code annotation) | 53 | Needs improvement |
 | Missing spec links | 2 | REQ_MSG_150, REQ_TRANSPORT_026 known-unlinked (accepted); REQ_E2E_RECEIVE_001, REQ_TRANSPORT_030, REQ_MSG_151 exempt implementation-derived IDs with no spec ID |
-| Code references extracted | 655 | - |
-| Test references extracted | 790 | - |
+| Code references extracted | 656 | - |
+| Test references extracted | 792 | - |
 
 ### Status
 
-655 of 708 requirements are fully traced with both code implementation references
+656 of 709 requirements are fully traced with both code implementation references
 and test coverage annotations. 53 requirements remain without code annotations.
 The extraction script parses comma-separated requirement IDs from
 `@implements` and `@tests` annotations, including `.inc` files.

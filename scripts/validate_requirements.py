@@ -157,6 +157,7 @@ def validate_requirements(
         "REQ_E2E_RECEIVE_001",  # local receive-policy table and Result
         "REQ_TRANSPORT_030",  # application-owned transport injection
         "REQ_MSG_151",  # non-owning message payload view
+        "REQ_SD_123",  # IPv6 SD endpoint option; no spec link until that codec lands
     }
     # Stay unlinked. Accepted so a missing :satisfies: is not, by itself, a failing error.
     known_unlinked = {

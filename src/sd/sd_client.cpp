@@ -1046,7 +1046,8 @@ private:
                 sd_peer = transport::Endpoint(sd_address, sd_port);
             }
         }
-        else if (message.ipv4_sd_endpoint(sd_address, sd_port)) {
+        else if (message.ipv4_sd_endpoint(sd_address, sd_port) &&
+                 sd_address_in_configured_subnet(config_, sd_address)) {
             sd_peer = transport::Endpoint(sd_address, sd_port);
         }
         bool channel_rebooted = false;
@@ -1073,6 +1074,9 @@ private:
 
         for (const auto& entry_var : message.get_entries()) {
             const SdEntry* entry = get_entry_ptr(entry_var);
+            if (message.entry_references_endpoint_outside_subnet(*entry, config_)) {
+                continue;
+            }
             switch (entry->get_type()) {
                 case EntryType::OFFER_SERVICE:
                     if (const auto* se = std::get_if<ServiceEntry>(&entry_var)) {
@@ -1121,21 +1125,29 @@ private:
 
         // Extract the application endpoint. An entry that references an SD
         // Endpoint Option is ignored for this address; 0x24 and 0x26 are not
-        // service ports.
-        const auto& options = message.get_options();
-        uint8_t const index1 = entry.get_index1();
-        uint8_t const run1 = entry.get_num_opts1();
-
+        // service ports. Both runs are wire indexes. Run 1 wins. Run 2
+        // supplies the endpoint when run 1 does not hold one, including when
+        // run 1 is a skipped option.
         if (!message.entry_references_ipv4_sd_endpoint(entry) &&
             !message.entry_references_ipv6_sd_endpoint(entry)) {
-            for (uint8_t i = 0; i < run1 && (index1 + i) < options.size(); ++i) {
-                const auto& option_var = options[index1 + i];
-                if (const auto* ep = std::get_if<IPv4EndpointOption>(&option_var)) {
-                    instance.ip_address = ep->get_ipv4_address_string();
-                    instance.port = ep->get_port();
-                    instance.protocol = ep->get_protocol();
-                    break;  // Found the endpoint option
+            const auto take_first_ipv4 = [&](uint8_t index, uint8_t count) {
+                for (uint8_t i = 0; i < count; ++i) {
+                    const unsigned wire = static_cast<unsigned>(index) + static_cast<unsigned>(i);
+                    const SdOptionStorage* stored = message.option_at_wire_index(wire);
+                    if (stored == nullptr) {
+                        continue;
+                    }
+                    if (const auto* ep = std::get_if<IPv4EndpointOption>(stored)) {
+                        instance.ip_address = ep->get_ipv4_address_string();
+                        instance.port = ep->get_port();
+                        instance.protocol = ep->get_protocol();
+                        return true;
+                    }
                 }
+                return false;
+            };
+            if (!take_first_ipv4(entry.get_index1(), entry.get_num_opts1())) {
+                static_cast<void>(take_first_ipv4(entry.get_index2(), entry.get_num_opts2()));
             }
         }
 
