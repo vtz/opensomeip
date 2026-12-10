@@ -27,6 +27,7 @@
 
 #include <cstdint>
 #include <memory>
+// NOLINTNEXTLINE(misc-include-cleaner) - placement new used under SOMEIP_STATIC_ALLOC
 #include <new>
 
 namespace someip::sd {
