@@ -164,7 +164,7 @@ opensomeip/
 
 Protocol coverage is tracked against the [Open SOME/IP Specification](https://github.com/some-ip-com/open-someip-spec):
 
-- **745 / 748** specification requirements mapped
+- **744 / 748** specification requirements mapped
 - Traceability maintained via Sphinx-Needs annotations in code
 - Coverage reports generated on every CI run
 

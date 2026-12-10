@@ -598,7 +598,7 @@ private:
     };
 
     static platform::String<> sd_channel_key(const platform::String<>& address, uint16_t port) {
-        platform::String<> key = address;
+        platform::String<> key = canonical_ipv6_address(address);
         key.push_back(':');
         uint16_t place = 10000;
         bool started = false;
@@ -1041,7 +1041,12 @@ private:
         platform::String<> sd_address;
         uint16_t sd_port = 0;
         transport::Endpoint sd_peer = sender;
-        if (message.ipv4_sd_endpoint(sd_address, sd_port)) {
+        if (sender.is_ipv6()) {
+            if (message.ipv6_sd_endpoint(sd_address, sd_port)) {
+                sd_peer = transport::Endpoint(sd_address, sd_port);
+            }
+        }
+        else if (message.ipv4_sd_endpoint(sd_address, sd_port)) {
             sd_peer = transport::Endpoint(sd_address, sd_port);
         }
         bool channel_rebooted = false;
@@ -1114,13 +1119,15 @@ private:
         instance.minor_version = entry.get_minor_version();
         instance.ttl_seconds = entry.get_ttl();
 
-        // Extract the application endpoint. An entry that references the IPv4
-        // SD Endpoint Option is ignored for this address; 0x24 is not a service port.
+        // Extract the application endpoint. An entry that references an SD
+        // Endpoint Option is ignored for this address; 0x24 and 0x26 are not
+        // service ports.
         const auto& options = message.get_options();
         uint8_t const index1 = entry.get_index1();
         uint8_t const run1 = entry.get_num_opts1();
 
-        if (!message.entry_references_ipv4_sd_endpoint(entry)) {
+        if (!message.entry_references_ipv4_sd_endpoint(entry) &&
+            !message.entry_references_ipv6_sd_endpoint(entry)) {
             for (uint8_t i = 0; i < run1 && (index1 + i) < options.size(); ++i) {
                 const auto& option_var = options[index1 + i];
                 if (const auto* ep = std::get_if<IPv4EndpointOption>(&option_var)) {
@@ -1316,13 +1323,14 @@ private:
 
     uint16_t commit_unicast_send(SdMessage& sd_message, const platform::String<>& peer,
                                  const transport::Endpoint& destination) {
+        const platform::String<> key = canonical_ipv6_address(peer);
         auto publish = [&](uint16_t session_id) {
             return submit_sd(sd_message, session_id, destination);
         };
         if (sessions_ != nullptr) {
-            return sessions_->commit_unicast(sd_message, peer, publish);
+            return sessions_->commit_unicast(sd_message, key, publish);
         }
-        const uint16_t session_id = stamp_unicast_tx(sd_message, peer);
+        const uint16_t session_id = stamp_unicast_tx(sd_message, key);
         return publish(session_id) ? session_id : 0;
     }
 

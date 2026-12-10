@@ -668,9 +668,15 @@ private:
                            bool via_multicast) {
         platform::String<> sd_address;
         uint16_t sd_port = 0;
-        const transport::Endpoint reply_to = message.ipv4_sd_endpoint(sd_address, sd_port)
-            ? transport::Endpoint(sd_address, sd_port)
-            : sender;
+        transport::Endpoint reply_to = sender;
+        if (sender.is_ipv6()) {
+            if (message.ipv6_sd_endpoint(sd_address, sd_port)) {
+                reply_to = transport::Endpoint(sd_address, sd_port);
+            }
+        }
+        else if (message.ipv4_sd_endpoint(sd_address, sd_port)) {
+            reply_to = transport::Endpoint(sd_address, sd_port);
+        }
 
         for (const auto& entry_var : message.get_entries()) {
             const SdEntry* entry = get_entry_ptr(entry_var);
@@ -723,7 +729,8 @@ private:
         const uint16_t eventgroup_id = subscription_entry.get_eventgroup_id();
         const uint32_t ttl = subscription_entry.get_ttl();
 
-        if (message.entry_references_ipv4_sd_endpoint(subscription_entry)) {
+        if (message.entry_references_ipv4_sd_endpoint(subscription_entry) ||
+            message.entry_references_ipv6_sd_endpoint(subscription_entry)) {
             send_subscribe_nack(subscription_entry, reply_to);
             return;
         }
@@ -1008,13 +1015,14 @@ private:
 
     uint16_t commit_unicast_send(SdMessage& sd_message, const platform::String<>& peer,
                                  const transport::Endpoint& destination) {
+        const platform::String<> key = canonical_ipv6_address(peer);
         auto publish = [&](uint16_t session_id) {
             return submit_sd(sd_message, session_id, destination);
         };
         if (sessions_ != nullptr) {
-            return sessions_->commit_unicast(sd_message, peer, publish);
+            return sessions_->commit_unicast(sd_message, key, publish);
         }
-        const uint16_t session_id = stamp_unicast_tx(sd_message, peer);
+        const uint16_t session_id = stamp_unicast_tx(sd_message, key);
         return publish(session_id) ? session_id : 0;
     }
 
