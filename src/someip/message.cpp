@@ -106,11 +106,10 @@ Message::Message(Message&& other) noexcept
       timestamp_(other.timestamp_) {
     copy_e2e_from(other);
     // Invalidate the moved-from object (safety-critical design: moved-from messages are invalid).
-    // Protocol Version must be 0x01 at the header layer; 0xFF makes is_valid() false.
-    // Interface Version is the service major (any uint8_t), so it cannot be used to invalidate.
-    other.protocol_version_ = 0xFF;
+    // Protocol Version is stored as received, so it cannot mark the source invalid.
+    // An empty payload with length 0 fails the length check.
     other.reset_e2e();
-    other.length_ = 8;  // Reset length for empty payload
+    other.length_ = 0;
 }
 
 Message& Message::operator=(const Message& other) {
@@ -142,10 +141,10 @@ Message& Message::operator=(Message&& other) noexcept {
         copy_e2e_from(other);
         timestamp_ = other.timestamp_;
 
-        // Invalidate the moved-from object
-        other.protocol_version_ = 0xFF;
+        // Invalidate the moved-from object. Protocol Version is stored as
+        // received, so an empty payload with length 0 fails the length check.
         other.reset_e2e();
-        other.length_ = 8;  // Reset length for empty payload
+        other.length_ = 0;
     }
     return *this;
 }
@@ -204,7 +203,7 @@ platform::ByteBuffer Message::serialize() const {
  * @implements REQ_MSG_001, REQ_MSG_002, REQ_MSG_003
  * @implements REQ_MSG_010, REQ_MSG_010_E01, REQ_MSG_011, REQ_MSG_012, REQ_MSG_014, REQ_MSG_015
  * @implements REQ_MSG_020, REQ_MSG_020_E01, REQ_MSG_021, REQ_MSG_022
- * @implements REQ_MSG_030, REQ_MSG_031, REQ_MSG_032
+ * @implements REQ_MSG_030, REQ_MSG_031
  * @implements REQ_MSG_040, REQ_MSG_040_E01, REQ_MSG_050, REQ_MSG_070
  * @implements REQ_MSG_073, REQ_MSG_074, REQ_MSG_075, REQ_MSG_076, REQ_MSG_077, REQ_MSG_078, REQ_MSG_079, REQ_MSG_080
  * @implements REQ_MSG_090, REQ_MSG_092, REQ_MSG_093
@@ -464,8 +463,7 @@ bool Message::has_tp_flag() const { return someip::uses_tp(message_type_); }
 
 /**
  * @brief Validate message header fields
- * @implements REQ_MSG_031, REQ_MSG_032, REQ_MSG_033
- * @implements REQ_MSG_032_E01, REQ_MSG_032_E02
+ * @implements REQ_MSG_031, REQ_MSG_032_E01
  * @implements REQ_MSG_063, REQ_MSG_064, REQ_MSG_063_E01, REQ_MSG_063_E02
  * @implements REQ_MSG_072, REQ_MSG_072_E01
  * @implements REQ_MSG_041, REQ_MSG_090_E01, REQ_MSG_093
@@ -513,12 +511,12 @@ Result Message::header_validation_result() const {
         return Result::INVALID_MESSAGE_TYPE;
     }
 
-    // Protocol Version must be 0x01 (REQ_MSG_031). Interface Version is the
-    // service major (feat_req_someip_92 / REQ_MSG_041): any uint8_t is valid
-    // at the header layer. RPC/application code validates per service.
-    if (protocol_version_ != SOMEIP_PROTOCOL_VERSION) {
-        return Result::INVALID_PROTOCOL_VERSION;
-    }
+    // Protocol Version is stored as received. A value other than 0x01 is not a
+    // deserialize failure: vsomeip's header deserializer accepts the byte, and
+    // the request and service-discovery paths apply the same decision vsomeip
+    // does (REQ_MSG_031, REQ_MSG_032_E01). Interface Version is the service
+    // major (feat_req_someip_92 / REQ_MSG_041): any uint8_t is valid at the
+    // header layer. RPC/application code validates per service.
 
     // SD SOME/IP wrappers (service 0xFFFF, method 0x8100) keep Interface Version 0x01.
     if (get_service_id() == SOMEIP_SD_SERVICE_ID && get_method_id() == SOMEIP_SD_METHOD_ID &&

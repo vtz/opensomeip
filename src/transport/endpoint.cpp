@@ -29,11 +29,13 @@ namespace someip::transport {
  * @brief Transport endpoint implementation
  */
 
-// SD multicast stays on the reserved SD port. Generic application defaults are
-// unresolved (empty address, port 0): not a remote destination and not another
-// fixed application port. Ephemeral local bind remains an explicit address
-// with port 0.
-const Endpoint SOMEIP_SD_MULTICAST_ENDPOINT("239.255.255.251", 30490, TransportProtocol::MULTICAST_UDP);
+// SD multicast group matches vsomeip's VSOMEIP_SD_DEFAULT_MULTICAST
+// (implementation/service_discovery/include/defines.hpp, tag 3.6.1 and master).
+// The port stays the reserved SD port. SdConfig::multicast_address can still
+// name another group. Generic application defaults are unresolved (empty
+// address, port 0): not a remote destination and not another fixed application
+// port. Ephemeral local bind remains an explicit address with port 0.
+const Endpoint SOMEIP_SD_MULTICAST_ENDPOINT("224.224.224.0", 30490, TransportProtocol::MULTICAST_UDP);
 const Endpoint SOMEIP_DEFAULT_UDP_ENDPOINT("", 0, TransportProtocol::UDP);
 const Endpoint SOMEIP_DEFAULT_TCP_ENDPOINT("", 0, TransportProtocol::TCP);
 

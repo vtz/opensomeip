@@ -178,7 +178,7 @@ Client              Multicast Group          Server
 
 ```cpp
 SdConfig config;
-config.multicast_address = "239.255.255.251";    // Deployment default; must match peers
+config.multicast_address = "224.224.224.0";      // vsomeip default; must match peers
 config.multicast_port = 30490;                   // Specified SOME/IP-SD port
 config.unicast_address = "127.0.0.1";           // Local unicast
 config.unicast_port = 0;                        // Auto-assign
@@ -190,7 +190,7 @@ config.cyclic_offer = std::chrono::milliseconds(30000);
 config.ttl = std::chrono::milliseconds(3600000); // 1 hour
 ```
 
-The multicast **port** 30490 is specified. The multicast **group** `239.255.255.251` is a deployment default and must be the same on every peer; it is not a protocol-mandated address.
+The multicast **port** 30490 is specified. The multicast **group** `224.224.224.0` is the vsomeip default (`VSOMEIP_SD_DEFAULT_MULTICAST` in COVESA/vsomeip `implementation/service_discovery/include/defines.hpp`, tag 3.6.1 and master) and must be the same on every peer. It is not a protocol-mandated address. Set `multicast_address` to use another group.
 
 Set `sd_subnet_address` and `sd_subnet_prefix` (1-32) to ignore Endpoint and SD Endpoint options outside that IPv4 subnet, and the entries that reference them. Prefix 0 leaves the check off.
 

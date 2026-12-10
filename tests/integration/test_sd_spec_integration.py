@@ -92,7 +92,7 @@ def test_subscribe_eventgroup_is_type_06_unicast_only():
     assert payload[8] == SUBSCRIBE_EVENTGROUP  # first entry type after SD header
 
     unicast_destination = ("127.0.0.1", 30490)
-    multicast_group = ("239.255.255.251", 30490)
+    multicast_group = ("224.224.224.0", 30490)
     assert unicast_destination != multicast_group
 
 

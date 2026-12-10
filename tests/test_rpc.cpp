@@ -31,6 +31,11 @@
 #include "platform/containers.h"
 #include "static_pool_init.h"
 
+// winsock.h, pulled in by the UDP transport, defines ERROR as a macro.
+#ifdef ERROR
+#undef ERROR
+#endif
+
 using namespace someip;
 using namespace someip::rpc;
 
@@ -319,6 +324,102 @@ TEST_F(RpcTest, WrongInterfaceVersionReturnsError) {
 }
 
 /**
+ * @tests REQ_MSG_032, REQ_MSG_033, REQ_MSG_133a
+ * @brief A request with Protocol Version other than 0x01 is answered with 0x07
+ *        before interface-version and method checks, and the handler is not called.
+ */
+TEST_F(RpcTest, WrongProtocolVersionReturnsErrorBeforeOtherChecks) {
+    std::atomic<int> calls{0};
+    RpcServer server(test_service_id_, 0x02, transport::Endpoint("127.0.0.1", 0));
+    ASSERT_TRUE(server.register_method(test_method_id_,
+        [&calls](uint16_t, uint16_t, const platform::ByteBuffer&, platform::ByteBuffer&) {
+            calls.fetch_add(1);
+            return RpcResult::SUCCESS;
+        }));
+    ASSERT_TRUE(server.initialize());
+
+    transport::UdpTransport probe(transport::Endpoint("127.0.0.1", 0));
+    ASSERT_EQ(probe.start(), Result::SUCCESS);
+
+    Message request(MessageId(test_service_id_, test_method_id_),
+                    RequestId(client_id_, 0x0007),
+                    MessageType::REQUEST, ReturnCode::E_OK);
+    request.set_protocol_version(0x02);
+    request.set_interface_version(0x09);
+    ASSERT_EQ(probe.send_message(request, server.get_local_endpoint()), Result::SUCCESS);
+
+    MessagePtr reply = wait_for_udp_message(probe);
+    ASSERT_NE(reply, nullptr);
+    EXPECT_EQ(reply->get_message_type(), MessageType::ERROR);
+    EXPECT_EQ(reply->get_return_code(), ReturnCode::E_WRONG_PROTOCOL_VERSION);
+    EXPECT_EQ(reply->get_protocol_version(), SOMEIP_PROTOCOL_VERSION);
+    EXPECT_EQ(reply->get_interface_version(), 0x09);
+    EXPECT_EQ(reply->get_service_id(), test_service_id_);
+    EXPECT_EQ(reply->get_method_id(), test_method_id_);
+    EXPECT_EQ(reply->get_client_id(), client_id_);
+    EXPECT_EQ(reply->get_session_id(), 0x0007);
+    EXPECT_EQ(calls.load(), 0);
+
+    Message unknown(MessageId(test_service_id_, 0x0EEE),
+                    RequestId(client_id_, 0x0008),
+                    MessageType::REQUEST, ReturnCode::E_OK);
+    unknown.set_protocol_version(0x00);
+    ASSERT_EQ(probe.send_message(unknown, server.get_local_endpoint()), Result::SUCCESS);
+    MessagePtr unknown_reply = wait_for_udp_message(probe);
+    ASSERT_NE(unknown_reply, nullptr);
+    EXPECT_EQ(unknown_reply->get_return_code(), ReturnCode::E_WRONG_PROTOCOL_VERSION);
+    EXPECT_EQ(unknown_reply->get_method_id(), 0x0EEE);
+    EXPECT_EQ(calls.load(), 0);
+
+    Message ack(MessageId(test_service_id_, test_method_id_),
+                RequestId(client_id_, 0x0009),
+                MessageType::REQUEST_ACK, ReturnCode::E_OK);
+    ack.set_protocol_version(0x02);
+    ASSERT_EQ(probe.send_message(ack, server.get_local_endpoint()), Result::SUCCESS);
+    MessagePtr ack_reply = wait_for_udp_message(probe);
+    ASSERT_NE(ack_reply, nullptr);
+    EXPECT_EQ(ack_reply->get_message_type(), MessageType::ERROR);
+    EXPECT_EQ(ack_reply->get_return_code(), ReturnCode::E_WRONG_PROTOCOL_VERSION);
+    EXPECT_EQ(calls.load(), 0);
+
+    probe.stop();
+    server.shutdown();
+}
+
+/**
+ * @tests REQ_MSG_032, REQ_MSG_032_E02, REQ_MSG_033
+ * @brief REQUEST_NO_RETURN with a bad protocol version is dropped with no reply.
+ */
+TEST_F(RpcTest, WrongProtocolVersionRequestNoReturnIsDropped) {
+    std::atomic<int> calls{0};
+    RpcServer server(test_service_id_, 0x01, transport::Endpoint("127.0.0.1", 0));
+    ASSERT_TRUE(server.register_method(test_method_id_,
+        [&calls](uint16_t, uint16_t, const platform::ByteBuffer&, platform::ByteBuffer&) {
+            calls.fetch_add(1);
+            return RpcResult::SUCCESS;
+        }, MethodSemantics::FIRE_AND_FORGET));
+    ASSERT_TRUE(server.initialize());
+
+    transport::UdpTransport probe(transport::Endpoint("127.0.0.1", 0));
+    ASSERT_EQ(probe.start(), Result::SUCCESS);
+
+    Message no_return(MessageId(test_service_id_, test_method_id_),
+                      RequestId(client_id_, 0x000A),
+                      MessageType::REQUEST_NO_RETURN, ReturnCode::E_OK);
+    no_return.set_protocol_version(0x02);
+    ASSERT_EQ(probe.send_message(no_return, server.get_local_endpoint()), Result::SUCCESS);
+
+    for (int i = 0; i < 50 && calls.load() == 0; ++i) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    EXPECT_EQ(calls.load(), 0);
+    EXPECT_EQ(wait_for_udp_message(probe, 20), nullptr);
+
+    probe.stop();
+    server.shutdown();
+}
+
+/**
  * @tests REQ_MSG_041
  * @brief RpcClient does not treat a response with the wrong Interface Version as success
  */
@@ -456,7 +557,8 @@ TEST_F(RpcTest, ServerRejectionHandlerSeesMalformedRequest) {
     Message bad(MessageId(test_service_id_, test_method_id_),
                 RequestId(client_id_, 0x0001),
                 MessageType::REQUEST, ReturnCode::E_OK);
-    bad.set_protocol_version(0x99);
+    // Protocol Version is not a deserialize failure. An unknown message type is.
+    bad.set_message_type(static_cast<MessageType>(0x03));
     ASSERT_EQ(probe.send_message(bad, server.get_local_endpoint()), Result::SUCCESS);
 
     bool saw_rejection = false;

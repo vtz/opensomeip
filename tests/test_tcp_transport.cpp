@@ -739,7 +739,8 @@ TEST_F(TcpTransportTest, ParseNextMessageDistinguishesOutcomes) {
 
     Message bad(MessageId(0x1234, 0x5678), RequestId(0xABCD, 0x0001),
                 MessageType::REQUEST, ReturnCode::E_OK);
-    bad.set_protocol_version(0x99);
+    // Protocol Version is not a deserialize failure. An unknown message type is.
+    bad.set_message_type(static_cast<MessageType>(0x03));
     platform::ByteBuffer bad_buf = bad.serialize();
     EXPECT_EQ(transport.parse_next_message(bad_buf, parsed, rejection, stage, skip),
               TcpParseOutcome::REJECTED);
@@ -948,7 +949,8 @@ TEST_F(TcpTransportTest, CompleteMalformedFrameNotifiesRejection) {
 
     Message bad(MessageId(0x1234, 0x5678), RequestId(0xABCD, 0x0001),
                 MessageType::REQUEST, ReturnCode::E_OK);
-    bad.set_protocol_version(0x99);
+    // Protocol Version is not a deserialize failure. An unknown message type is.
+    bad.set_message_type(static_cast<MessageType>(0x03));
     EXPECT_EQ(client.send_message(bad, server_ep), Result::SUCCESS);
 
     EXPECT_TRUE(server_listener.wait_for_rejection());
