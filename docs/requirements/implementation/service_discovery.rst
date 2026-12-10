@@ -1615,7 +1615,7 @@ SD Option Handling
    :status: implemented
    :priority: medium
    :category: happy_path
-   :verification: Unit test: Round-trip a type 0x26 option. Reject a fully populated option whose length is not 0x0015, and reject a complete option that starts outside the declared options array. Answer an IPv6 Find at the option address rather than the datagram source. An IPv4 datagram does not use 0x26. A compressed source and the same address written in the option share one reboot channel and one unicast session.
+   :verification: Unit test: Round-trip a type 0x26 option. Reject a fully populated option whose length is not 0x0015, and reject a complete option that starts inside the declared options array and extends past its end. Answer an IPv6 Find at the option address rather than the datagram source. An IPv4 datagram does not use 0x26. A compressed source and the same address written in the option share one reboot channel and one unicast session.
 
    The software shall support the IPv6 SD Endpoint Option (Type 0x26)
    for specifying the SD communication endpoint.
