@@ -224,6 +224,15 @@ Result UdpTransport::start() {
 
     running_ = true;
     receive_thread_.emplace(&UdpTransport::receive_loop, this);
+    // POSIX and the RTOS ports leave the thread non-joinable when creation
+    // fails. Callers treat a successful start as a running receiver.
+    if (!receive_thread_->joinable()) {
+        receive_thread_.reset();
+        running_ = false;
+        someip_close_socket(socket_fd_);
+        socket_fd_ = SOMEIP_INVALID_SOCKET;
+        return Result::RESOURCE_EXHAUSTED;
+    }
 
     return Result::SUCCESS;
 }

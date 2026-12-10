@@ -124,7 +124,8 @@ class IMulticastTransport;
  * be made from a transport/application callback. These overloads stay
  * exclusive. Several handlers share one socket through ServiceDemux, which
  * is the transport's only listener and selects a handler from the SOME/IP
- * service id.
+ * service id. Co-located SdServer and SdClient are both service 0xFFFF;
+ * SdSharedSocket fans each datagram out to both roles on one socket.
  */
 class OPENSOMEIP_API ITransport {
 public:
