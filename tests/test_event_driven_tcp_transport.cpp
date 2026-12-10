@@ -23,6 +23,7 @@
 #include <condition_variable>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <mutex>
 #include <vector>
 
@@ -990,6 +991,83 @@ TEST(EventDrivenTcpTransport, ApplicationManagedE2EExposesMetadata) {
     EXPECT_EQ(listener.message_payload(0), flipped);
     EXPECT_TRUE(listener.message_has_e2e(0));
     EXPECT_EQ(protection.validate(*listener.message_at(0), e2e_config), Result::INVALID_ARGUMENT);
+
+    transport.stop();
+}
+
+/**
+ * @test_case TC_ED_TCP_PAYLOAD_64K
+ * @brief Event-driven TCP delivers a payload above 65535 when the buffer allows it
+ */
+TEST(EventDrivenTcpTransport, ConfiguredBufferAcceptsPayloadAbove64KiB) {
+#ifdef SOMEIP_STATIC_ALLOC
+    GTEST_SKIP() << "Static builds keep SOMEIP_MAX_TCP_PAYLOAD_SIZE";
+#endif
+    constexpr size_t kPayload = 65536;
+    Message original(MessageId(0x1234, 0x0001), RequestId(0x0001, 0x0001),
+                     MessageType::REQUEST, ReturnCode::E_OK);
+    original.set_payload(platform::ByteBuffer(kPayload, 0x5A));
+    if (original.get_payload().size() != kPayload) {
+        GTEST_SKIP() << "This allocation backend cannot hold a 64 KiB payload";
+    }
+    ASSERT_TRUE(original.is_valid());
+    platform::ByteBuffer wire = original.serialize();
+
+    MockTcpAdapter adapter;
+    EventDrivenTcpTransportConfig config;
+    config.max_receive_buffer = wire.size();
+    EventDrivenTcpTransport transport(adapter, config);
+    TestEventTcpListener listener;
+    transport.set_listener(&listener);
+
+    ASSERT_EQ(transport.initialize(Endpoint{"127.0.0.1", 0}), Result::SUCCESS);
+    ASSERT_EQ(transport.start(), Result::SUCCESS);
+    adapter.inject_connected(Endpoint{"10.0.0.1", 5000, TransportProtocol::TCP});
+    adapter.inject_receive(wire);
+
+    ASSERT_TRUE(listener.wait_for_message());
+    EXPECT_EQ(listener.rejection_count(), 0u);
+    EXPECT_EQ(listener.message_payload(0).size(), kPayload);
+    EXPECT_EQ(listener.message_payload(0)[0], 0x5A);
+
+    transport.stop();
+}
+
+/**
+ * @test_case TC_ED_TCP_LENGTH_WRAP
+ * @brief A Length that wraps uint32 addition is rejected instead of spinning
+ */
+TEST(EventDrivenTcpTransport, HugeDeclaredLengthDoesNotSpin) {
+    MockTcpAdapter adapter;
+    EventDrivenTcpTransport transport(adapter);
+    TestEventTcpListener listener;
+    transport.set_listener(&listener);
+
+    ASSERT_EQ(transport.initialize(Endpoint{"127.0.0.1", 0}), Result::SUCCESS);
+    ASSERT_EQ(transport.start(), Result::SUCCESS);
+    adapter.inject_connected(Endpoint{"10.0.0.1", 5000, TransportProtocol::TCP});
+
+    platform::ByteBuffer header(16, 0);
+    header[0] = 0x12;
+    header[1] = 0x34;
+    header[3] = 0x01;
+    header[4] = 0xFF;
+    header[5] = 0xFF;
+    header[6] = 0xFF;
+    header[7] = 0xF8;
+    header[11] = 0x01;
+    header[12] = 0x01;
+    adapter.inject_receive(header);
+
+    ASSERT_TRUE(listener.wait_for_rejection());
+    // 0xFFFFFFF8 fits in a 64-bit size and is only too big for the buffer.
+    // On a 32-bit size_t it is not representable, so the parser resyncs.
+    const uint32_t declared_length = 0xFFFFFFF8U;
+    const bool length_unrepresentable =
+        static_cast<size_t>(declared_length) > (std::numeric_limits<size_t>::max() - 8U);
+    EXPECT_EQ(listener.last_rejection_result(),
+              length_unrepresentable ? Result::MALFORMED_MESSAGE : Result::BUFFER_OVERFLOW);
+    EXPECT_EQ(listener.message_count(), 0u);
 
     transport.stop();
 }

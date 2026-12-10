@@ -102,7 +102,9 @@ struct OPENSOMEIP_API TcpTransportConfig {
     std::chrono::milliseconds connection_timeout{5000};     // Connection timeout
     std::chrono::milliseconds receive_timeout{100};        // Receive timeout
     std::chrono::milliseconds send_timeout{1000};          // Send timeout
-    size_t max_receive_buffer{65543};  // 8 + MAX_MESSAGE_SIZE, largest accepted frame
+    // Default accepts a Length of MAX_MESSAGE_SIZE (8 + 65535). A larger
+    // value accepts a larger frame; the parser does not keep a second cap.
+    size_t max_receive_buffer{65543};
     size_t max_connections{10};                             // Concurrent connections (clamped)
     bool keep_alive{true};                                  // TCP keep-alive
     std::chrono::milliseconds keep_alive_interval{30000};   // Keep-alive interval
@@ -345,6 +347,8 @@ public:
                                        size_t& framing_skip);
 
     static constexpr size_t SOMEIP_HEADER_SIZE = 16;
+    // Default Length ceiling. parse_next_message accepts a larger Length when
+    // max_receive_buffer is raised above 8 + MAX_MESSAGE_SIZE.
     static constexpr size_t MAX_MESSAGE_SIZE = 65535;
 
     /** @implements REQ_TRANSPORT_020, REQ_TRANSPORT_025 */

@@ -34,6 +34,7 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <utility>
 
 namespace someip::transport {
@@ -407,6 +408,9 @@ void TcpTransport::finish_close(ConnectionSlot& slot) {
         slot.conn.socket_fd = SOMEIP_INVALID_SOCKET;
         slot.conn.state = TcpConnectionState::DISCONNECTED;
         slot.conn.receive_buffer.clear();
+        // The skip counter drains one stream. Leaving it set drops the next
+        // peer's frames when this slot is reused.
+        slot.conn.framing_skip_remaining = 0;
         // Retires every handle taken on the session that just ended, before the
         // slot can be handed to a new peer.
         ++slot.generation;
@@ -778,6 +782,7 @@ Result TcpTransport::connect_internal(const Endpoint& endpoint) {
             Endpoint(endpoint.get_address(), endpoint.get_port(), TransportProtocol::TCP);
         slot->conn.state = TcpConnectionState::CONNECTED;
         slot->conn.receive_buffer.clear();
+        slot->conn.framing_skip_remaining = 0;
         slot->conn.update_activity();
         slot->conn.last_magic_cookie = std::chrono::steady_clock::now();
         slot->state = SlotState::ACTIVE;
@@ -876,6 +881,7 @@ void TcpTransport::accept_pending_peer() {
             slot->conn.remote_endpoint = peer_ep;
             slot->conn.state = TcpConnectionState::CONNECTED;
             slot->conn.receive_buffer.clear();
+            slot->conn.framing_skip_remaining = 0;
             slot->conn.update_activity();
             slot->conn.last_magic_cookie = std::chrono::steady_clock::now();
             slot->state = SlotState::ACTIVE;
@@ -1274,7 +1280,14 @@ TcpParseOutcome TcpTransport::parse_next_message(platform::ByteBuffer& buffer, M
 
     const uint32_t length_from_client_id = read_be32_at(buffer, 4);
 
-    if (length_from_client_id < 8 || length_from_client_id > MAX_MESSAGE_SIZE) {
+    // Length is 32 bits. Reject only values that cannot be a SOME/IP length
+    // or that overflow size_t when the 8-byte prefix is added. A Length that
+    // merely exceeds the configured receive buffer is BUFFER_OVERFLOW below,
+    // including values above the historical 65535 ceiling.
+    const bool length_unrepresentable =
+        static_cast<size_t>(length_from_client_id) >
+        (std::numeric_limits<size_t>::max() - 8U);
+    if (length_from_client_id < 8 || length_unrepresentable) {
         populate_ids_from_header(message, buffer);
 
         size_t search_start = 1;

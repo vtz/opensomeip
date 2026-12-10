@@ -18,6 +18,7 @@
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <utility>
 
 #include "common/result.h"
@@ -364,7 +365,13 @@ EventDrivenTcpTransport::ParseOutcome EventDrivenTcpTransport::parse_next_messag
             (static_cast<uint32_t>(buffer[4]) << 24U) | (static_cast<uint32_t>(buffer[5]) << 16U) |
             (static_cast<uint32_t>(buffer[6]) << 8U) | static_cast<uint32_t>(buffer[7]);
 
-        if (message_length < 8 || message_length > MAX_MESSAGE_SIZE) {
+        // Length may exceed the historical 65535 ceiling when it still fits
+        // in max_receive_buffer. Only an impossible length (below 8, or not
+        // representable as a size) is a framing error and is resynchronized.
+        const bool length_unrepresentable =
+            static_cast<size_t>(message_length) >
+            (std::numeric_limits<size_t>::max() - 8U);
+        if (message_length < 8 || length_unrepresentable) {
             size_t search_start = 1;
             bool found_valid_header = false;
 
@@ -397,7 +404,10 @@ EventDrivenTcpTransport::ParseOutcome EventDrivenTcpTransport::parse_next_messag
             continue;
         }
 
-        const size_t total_message_size = 8 + message_length;
+        // Cast before adding. message_length is uint32_t, so 8 + message_length
+        // wraps in 32 bits for Length >= 0xFFFFFFF8 and the frame check never
+        // fires.
+        const size_t total_message_size = 8U + static_cast<size_t>(message_length);
 
         if (total_message_size > config_.max_receive_buffer) {
             buffer.clear();

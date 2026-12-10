@@ -856,6 +856,75 @@ TEST_F(TcpTransportTest, OversizedDeclaredLengthReportsBufferOverflow) {
 }
 
 /**
+ * @test_case TC_TCP_REJECT_005b
+ * @tests REQ_TRANSPORT_026
+ * @brief Oversized-frame draining ends with the connection that received the header
+ */
+TEST_F(TcpTransportTest, OversizedFrameSkipDoesNotSurviveReconnect) {
+    config.max_receive_buffer = 32;
+    config.max_connections = 1;
+    TcpTransport server(config);
+    ASSERT_EQ(server.initialize(Endpoint("127.0.0.1", 0)), Result::SUCCESS);
+    ASSERT_EQ(server.enable_server_mode(), Result::SUCCESS);
+    TestTcpListener server_listener;
+    server.set_listener(&server_listener);
+    ASSERT_EQ(server.start(), Result::SUCCESS);
+    const Endpoint server_ep = server.get_local_endpoint();
+
+    const someip_socket_t fd = someip_socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+    ASSERT_NE(fd, SOMEIP_INVALID_SOCKET);
+    sockaddr_in addr{};
+    addr.sin_family = AF_INET;
+    addr.sin_port = htons(server_ep.get_port());
+    ASSERT_EQ(someip_inet_pton(AF_INET, server_ep.get_address().c_str(), &addr.sin_addr), 1);
+    ASSERT_EQ(someip_connect(fd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)), 0);
+    ASSERT_TRUE(server_listener.wait_for_connection_established());
+
+    // Length 100 is representable and larger than max_receive_buffer, so the
+    // 16 bytes on the wire start a drain that must not outlive this socket.
+    const std::array<uint8_t, 16> header{0x12, 0x34, 0x56, 0x78, 0x00, 0x00, 0x00, 100,
+                                         0xAB, 0xCD, 0x00, 0x01, 0x01, 0x01, 0x00, 0x00};
+    ASSERT_EQ(someip_send(fd, header.data(), header.size(), 0),
+              static_cast<ssize_t>(header.size()));
+    ASSERT_TRUE(server_listener.wait_for_rejection());
+    ASSERT_EQ(server_listener.get_rejections().size(), 1u);
+    EXPECT_EQ(server_listener.get_rejections()[0].result, Result::BUFFER_OVERFLOW);
+
+    someip_close_socket(fd);
+    ASSERT_TRUE(server_listener.wait_for_connection_lost());
+    const auto down_deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+    while (server.connection_count() != 0U && std::chrono::steady_clock::now() < down_deadline) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    ASSERT_EQ(server.connection_count(), 0U);
+
+    TcpTransport client(config);
+    ASSERT_EQ(client.initialize(Endpoint("127.0.0.1", 0)), Result::SUCCESS);
+    ASSERT_EQ(client.start(), Result::SUCCESS);
+    ASSERT_EQ(client.connect(server_ep), Result::SUCCESS);
+    const auto up_deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+    while (server.connection_count() != 1U && std::chrono::steady_clock::now() < up_deadline) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    ASSERT_EQ(server.connection_count(), 1U);
+
+    Message followup(MessageId(0x1234, 0x0001), RequestId(0x0001, 0x0001), MessageType::REQUEST,
+                     ReturnCode::E_OK);
+    followup.set_payload(platform::ByteBuffer{0x42});
+    ASSERT_EQ(client.send_message(followup, server_ep), Result::SUCCESS);
+    ASSERT_TRUE(server_listener.wait_for_message());
+    const auto messages = server_listener.get_received_messages();
+    ASSERT_EQ(messages.size(), 1u);
+    ASSERT_NE(messages[0].first, nullptr);
+    ASSERT_EQ(messages[0].first->get_payload().size(), 1u);
+    EXPECT_EQ(messages[0].first->get_payload()[0], 0x42);
+
+    client.disconnect();
+    client.stop();
+    server.stop();
+}
+
+/**
  * @test_case TC_TCP_REJECT_002
  * @tests REQ_TRANSPORT_026
  * @brief A complete malformed TCP frame notifies once; an incomplete frame does not
@@ -2658,4 +2727,45 @@ TEST_F(TcpTransportTest, StackManagedE2ENotifiesRejection) {
     client.disconnect();
     client.stop();
     server.stop();
+}
+
+/**
+ * @test_case TC_TCP_PAYLOAD_64K
+ * @brief A payload above 65535 is a frame when max_receive_buffer allows it
+ */
+TEST_F(TcpTransportTest, ConfiguredBufferAcceptsPayloadAbove64KiB) {
+#ifdef SOMEIP_STATIC_ALLOC
+    GTEST_SKIP() << "Static builds keep SOMEIP_MAX_TCP_PAYLOAD_SIZE";
+#endif
+    constexpr size_t kPayload = 65536;
+    Message original(MessageId(0x1234, 0x0001), RequestId(0x0001, 0x0001),
+                     MessageType::REQUEST, ReturnCode::E_OK);
+    original.set_payload(platform::ByteBuffer(kPayload, 0x5A));
+    if (original.get_payload().size() != kPayload) {
+        GTEST_SKIP() << "This allocation backend cannot hold a 64 KiB payload";
+    }
+    ASSERT_TRUE(original.is_valid());
+
+    platform::ByteBuffer wire = original.serialize();
+    ASSERT_EQ(wire.size(), Message::get_header_size() + kPayload);
+
+    config.max_receive_buffer = wire.size();
+    TcpTransport transport(config);
+    MessagePtr parsed;
+    Result rejection = Result::SUCCESS;
+    MessageRejectionStage stage = MessageRejectionStage::DESERIALIZE;
+    size_t skip = 0;
+    EXPECT_EQ(transport.parse_next_message(wire, parsed, rejection, stage, skip),
+              TcpParseOutcome::MESSAGE);
+    ASSERT_NE(parsed, nullptr);
+    EXPECT_EQ(parsed->get_payload().size(), kPayload);
+    EXPECT_EQ(parsed->get_payload()[0], 0x5A);
+    EXPECT_EQ(parsed->get_payload()[kPayload - 1], 0x5A);
+
+    TcpTransportConfig limited;
+    TcpTransport limited_transport(limited);
+    platform::ByteBuffer again = original.serialize();
+    EXPECT_EQ(limited_transport.parse_next_message(again, parsed, rejection, stage, skip),
+              TcpParseOutcome::REJECTED);
+    EXPECT_EQ(rejection, Result::BUFFER_OVERFLOW);
 }
