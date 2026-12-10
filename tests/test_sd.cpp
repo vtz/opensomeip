@@ -7186,12 +7186,17 @@ TEST_F(SdIntegrationTest, SharedSocketFansOutUnicast) {
             }
             bool ack = false;
             for (const auto& entry_var : parsed.get_entries()) {
-                const SdEntry* entry = get_entry_ptr(entry_var);
                 // ACK and NACK share entry type 0x07. A NACK has TTL 0.
-                if (entry->get_type() == EntryType::SUBSCRIBE_EVENTGROUP_ACK &&
-                    entry->get_ttl() > 0) {
-                    ack = true;
-                    break;
+                // The ids must be the subscription this test sent.
+                if (const auto* eg = std::get_if<EventGroupEntry>(&entry_var)) {
+                    if (eg->get_type() == EntryType::SUBSCRIBE_EVENTGROUP_ACK &&
+                        eg->get_ttl() > 0 &&
+                        eg->get_service_id() == kOfferedService &&
+                        eg->get_instance_id() == 0x0001 &&
+                        eg->get_eventgroup_id() == 0x0001) {
+                        ack = true;
+                        break;
+                    }
                 }
             }
             if (ack) {
@@ -7261,6 +7266,9 @@ TEST_F(SdIntegrationTest, SharedSocketConcurrentStartWaitsForBind) {
     EXPECT_TRUE(client_view.is_running());
     EXPECT_EQ(client_view.send_message(probe, loopback), Result::SUCCESS);
     ASSERT_EQ(client_view.stop(), Result::SUCCESS);
+    EXPECT_FALSE(client_view.is_running());
+    EXPECT_EQ(client_view.send_message(probe, loopback), Result::NOT_CONNECTED);
+    EXPECT_EQ(server_view.send_message(probe, loopback), Result::SUCCESS);
     ASSERT_EQ(server_view.stop(), Result::SUCCESS);
     EXPECT_FALSE(server_view.is_running());
     EXPECT_FALSE(client_view.is_running());

@@ -387,6 +387,11 @@ private:
 };
 
 Result RolePort::send_message(const Message& message, const transport::Endpoint& endpoint) {
+    // A stopped view must not send on the sibling's socket. NOT_CONNECTED is
+    // the same result the UDP socket returns when nothing is running.
+    if (!socket_->role_running(*role_)) {
+        return Result::NOT_CONNECTED;
+    }
     return socket_->send_message(message, endpoint);
 }
 
