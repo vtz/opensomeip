@@ -206,7 +206,7 @@ public:
         }
         role.start_claimed = true;
         for (;;) {
-            if (phase_ == Phase::Up) {
+            if (phase_ == Phase::UP) {
                 role.running = true;
                 ++users_;
                 mutex_.unlock();
@@ -215,16 +215,16 @@ public:
             // Nested start on the thread that is inside udp_.start() cannot
             // wait: this thread is the one that has to finish the bind.
             // A later start on this thread runs only after that start returns.
-            if (phase_ == Phase::Starting && starter_ == platform::this_thread::get_id()) {
+            if (phase_ == Phase::STARTING && starter_ == platform::this_thread::get_id()) {
                 role.start_claimed = false;
                 mutex_.unlock();
                 return Result::INVALID_STATE;
             }
-            if (phase_ == Phase::Starting || phase_ == Phase::Stopping) {
+            if (phase_ == Phase::STARTING || phase_ == Phase::STOPPING) {
                 idle_.wait(mutex_);
                 continue;
             }
-            phase_ = Phase::Starting;
+            phase_ = Phase::STARTING;
             starter_ = platform::this_thread::get_id();
             udp_.set_listener(this);
             break;
@@ -236,11 +236,11 @@ public:
         mutex_.lock();
         starter_ = platform::ThreadId{};
         if (started == Result::SUCCESS) {
-            phase_ = Phase::Up;
+            phase_ = Phase::UP;
             role.running = true;
             ++users_;
         } else {
-            phase_ = Phase::Down;
+            phase_ = Phase::DOWN;
             role.start_claimed = false;
         }
         idle_.notify_all();
@@ -265,7 +265,7 @@ public:
         --users_;
         stop_socket = users_ == 0;
         if (stop_socket) {
-            phase_ = Phase::Stopping;
+            phase_ = Phase::STOPPING;
         }
         mutex_.unlock();
         if (!stop_socket) {
@@ -279,11 +279,11 @@ public:
             membership_.clear();
             server_groups_.clear();
             client_groups_.clear();
-            phase_ = Phase::Down;
+            phase_ = Phase::DOWN;
         } else if (users_ == 0) {
-            phase_ = Phase::Down;
+            phase_ = Phase::DOWN;
         } else {
-            phase_ = Phase::Up;
+            phase_ = Phase::UP;
         }
         idle_.notify_all();
         mutex_.unlock();
@@ -368,14 +368,14 @@ private:
         }
     }
 
-    enum class Phase : uint8_t { Down, Starting, Up, Stopping };
+    enum class Phase : uint8_t { DOWN, STARTING, UP, STOPPING };
 
     platform::String<> local_address_;
     transport::UdpTransport udp_;
     mutable platform::Mutex mutex_;
     platform::ConditionVariable idle_;
-    Phase phase_{Phase::Down};
-    platform::ThreadId starter_{};
+    Phase phase_{Phase::DOWN};
+    platform::ThreadId starter_;
     int users_{0};
     MembershipCounts membership_;
     MembershipCounts server_groups_;
