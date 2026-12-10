@@ -7003,3 +7003,74 @@ TEST_F(SdTest, SdSubnetCheckRejectsRunPastIndex255)
     EXPECT_TRUE(client.get_available_services(0x1234).empty());
     client.shutdown();
 }
+
+platform::ByteBuffer offer_with_endpoint_in_second_run(uint16_t service_id, const char* address)
+{
+    ServiceEntry offer(EntryType::OFFER_SERVICE);
+    offer.set_service_id(service_id);
+    offer.set_instance_id(0x0001);
+    offer.set_major_version(1);
+    offer.set_ttl(30);
+    offer.set_index1(0);
+    offer.set_num_opts1(1);
+    offer.set_index2(1);
+    offer.set_num_opts2(1);
+    SdMessage message;
+    message.set_reboot(true);
+    message.set_unicast(true);
+    EXPECT_TRUE(message.add_entry(std::move(offer)));
+    EXPECT_TRUE(message.add_option(ipv4_endpoint(address)));
+    return prepend_unknown_option(message.serialize());
+}
+
+/**
+ * @test_case TC_SD_SUBNET_SECOND_RUN
+ * @tests REQ_SD_240, REQ_SD_241, REQ_SD_357
+ * @brief An unknown option in run 1 does not hide an endpoint that lives in
+ *        run 2. An off-subnet endpoint in run 2 is still rejected.
+ */
+TEST_F(SdTest, SdSubnetCheckEndpointInSecondRun)
+{
+    SdConfig config = subnet_sd_config();
+    const platform::ByteBuffer in_subnet =
+        offer_with_endpoint_in_second_run(0x1234, "192.0.2.40");
+    SdMessage parsed_in;
+    ASSERT_TRUE(parsed_in.deserialize(in_subnet));
+    const SdEntry* in_entry = get_entry_ptr(parsed_in.get_entries().front());
+    ASSERT_EQ(in_entry->get_index1(), 0);
+    ASSERT_EQ(in_entry->get_num_opts1(), 1);
+    ASSERT_EQ(in_entry->get_index2(), 1);
+    ASSERT_EQ(in_entry->get_num_opts2(), 1);
+    EXPECT_EQ(parsed_in.option_at_wire_index(0), nullptr);
+    const SdOptionStorage* selected = parsed_in.option_at_wire_index(1);
+    ASSERT_NE(selected, nullptr);
+    const auto* selected_ep = std::get_if<IPv4EndpointOption>(selected);
+    ASSERT_NE(selected_ep, nullptr);
+    EXPECT_EQ(selected_ep->get_ipv4_address_string(), "192.0.2.40");
+    EXPECT_EQ(selected_ep->get_port(), 30509);
+    EXPECT_FALSE(parsed_in.entry_references_endpoint_outside_subnet(*in_entry, config));
+
+    const platform::ByteBuffer outside =
+        offer_with_endpoint_in_second_run(0x1235, "198.51.100.9");
+    SdMessage parsed_out;
+    ASSERT_TRUE(parsed_out.deserialize(outside));
+    const SdEntry* out_entry = get_entry_ptr(parsed_out.get_entries().front());
+    EXPECT_TRUE(parsed_out.entry_references_endpoint_outside_subnet(*out_entry, config));
+
+    someip::test::MulticastFake net;
+    SdClient client(config, net);
+    ASSERT_TRUE(client.initialize());
+    deliver_sd_bytes(net, in_subnet, transport::Endpoint("192.0.2.8", 40000));
+    const auto installed = client.get_available_services(0x1234);
+    ASSERT_EQ(installed.size(), 1U);
+    EXPECT_EQ(installed[0].ip_address, "192.0.2.40");
+    EXPECT_EQ(installed[0].port, 30509);
+
+    deliver_sd_bytes(net, outside, transport::Endpoint("198.51.100.9", 40000));
+    EXPECT_TRUE(client.get_available_services(0x1235).empty());
+    const auto still_installed = client.get_available_services(0x1234);
+    ASSERT_EQ(still_installed.size(), 1U);
+    EXPECT_EQ(still_installed[0].ip_address, "192.0.2.40");
+    EXPECT_EQ(still_installed[0].port, 30509);
+    client.shutdown();
+}

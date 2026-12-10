@@ -1125,25 +1125,29 @@ private:
 
         // Extract the application endpoint. An entry that references an SD
         // Endpoint Option is ignored for this address; 0x24 and 0x26 are not
-        // service ports. The entry index is a wire index, not a position in
-        // the stored array.
-        uint8_t const index1 = entry.get_index1();
-        uint8_t const run1 = entry.get_num_opts1();
-
+        // service ports. Both runs are wire indexes. Run 1 wins. Run 2
+        // supplies the endpoint when run 1 does not hold one, including when
+        // run 1 is a skipped option.
         if (!message.entry_references_ipv4_sd_endpoint(entry) &&
             !message.entry_references_ipv6_sd_endpoint(entry)) {
-            for (uint8_t i = 0; i < run1; ++i) {
-                const unsigned wire = static_cast<unsigned>(index1) + static_cast<unsigned>(i);
-                const SdOptionStorage* stored = message.option_at_wire_index(wire);
-                if (stored == nullptr) {
-                    continue;
+            const auto take_first_ipv4 = [&](uint8_t index, uint8_t count) {
+                for (uint8_t i = 0; i < count; ++i) {
+                    const unsigned wire = static_cast<unsigned>(index) + static_cast<unsigned>(i);
+                    const SdOptionStorage* stored = message.option_at_wire_index(wire);
+                    if (stored == nullptr) {
+                        continue;
+                    }
+                    if (const auto* ep = std::get_if<IPv4EndpointOption>(stored)) {
+                        instance.ip_address = ep->get_ipv4_address_string();
+                        instance.port = ep->get_port();
+                        instance.protocol = ep->get_protocol();
+                        return true;
+                    }
                 }
-                if (const auto* ep = std::get_if<IPv4EndpointOption>(stored)) {
-                    instance.ip_address = ep->get_ipv4_address_string();
-                    instance.port = ep->get_port();
-                    instance.protocol = ep->get_protocol();
-                    break;  // Found the endpoint option
-                }
+                return false;
+            };
+            if (!take_first_ipv4(entry.get_index1(), entry.get_num_opts1())) {
+                static_cast<void>(take_first_ipv4(entry.get_index2(), entry.get_num_opts2()));
             }
         }
 
