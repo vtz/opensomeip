@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-10T04:37:02.394499",
+  "generated": "2026-12-10T16:22:43.895777",
   "requirements": {
     "REQ_MY_001": {
       "id": "REQ_MY_001",
@@ -295,7 +295,7 @@
         "feat_req_someip_324"
       ],
       "implemented_by": [
-        "CODE_tcp_transport_transport_112"
+        "CODE_tcp_transport_transport_113"
       ],
       "tested_by": [
         "TC_test_tcp_transport_SetUp",
@@ -314,7 +314,7 @@
         "feat_req_someip_661"
       ],
       "implemented_by": [
-        "CODE_tcp_transport_transport_112"
+        "CODE_tcp_transport_transport_113"
       ],
       "tested_by": [
         "TC_test_tcp_transport_SetUp",
@@ -331,10 +331,10 @@
         "feat_req_someip_646"
       ],
       "implemented_by": [
-        "CODE_tcp_transport_transport_112",
-        "CODE_tcp_transport_transport_538",
-        "CODE_tcp_transport_transport_838",
-        "CODE_tcp_transport_transport_1004"
+        "CODE_tcp_transport_transport_113",
+        "CODE_tcp_transport_transport_542",
+        "CODE_tcp_transport_transport_843",
+        "CODE_tcp_transport_transport_1010"
       ],
       "tested_by": [
         "TC_test_tcp_transport_SetUp",
@@ -352,10 +352,10 @@
         "feat_req_someip_680"
       ],
       "implemented_by": [
-        "CODE_tcp_transport_transport_112",
-        "CODE_tcp_transport_transport_276",
-        "CODE_tcp_transport_transport_838",
-        "CODE_tcp_transport_transport_1004"
+        "CODE_tcp_transport_transport_113",
+        "CODE_tcp_transport_transport_277",
+        "CODE_tcp_transport_transport_843",
+        "CODE_tcp_transport_transport_1010"
       ],
       "tested_by": [
         "TC_test_tcp_transport_SetUp",
@@ -459,7 +459,7 @@
         "CODE_event_driven_udp_transport_transport_51",
         "CODE_event_driven_udp_transport_transport_124",
         "CODE_event_driven_udp_transport_transport_195",
-        "CODE_tcp_transport_transport_112",
+        "CODE_tcp_transport_transport_113",
         "CODE_udp_transport_transport_42"
       ],
       "tested_by": [
@@ -617,7 +617,7 @@
         "feat_req_someip_647"
       ],
       "implemented_by": [
-        "CODE_tcp_transport_transport_695"
+        "CODE_tcp_transport_transport_699"
       ],
       "tested_by": [
         "TC_test_tcp_transport_SetUp"
@@ -632,7 +632,7 @@
         "feat_req_someip_645"
       ],
       "implemented_by": [
-        "CODE_tcp_transport_transport_656"
+        "CODE_tcp_transport_transport_660"
       ],
       "tested_by": [
         "TC_test_service_demux_32",
@@ -650,8 +650,8 @@
         "feat_req_someip_680"
       ],
       "implemented_by": [
-        "CODE_tcp_transport_transport_276",
-        "CODE_tcp_transport_transport_695"
+        "CODE_tcp_transport_transport_277",
+        "CODE_tcp_transport_transport_699"
       ],
       "tested_by": [
         "TC_test_tcp_transport_SetUp",
@@ -667,7 +667,7 @@
         "feat_req_someip_681"
       ],
       "implemented_by": [
-        "CODE_tcp_transport_transport_490"
+        "CODE_tcp_transport_transport_494"
       ],
       "tested_by": [
         "TC_test_tcp_transport_SetUp",
@@ -686,10 +686,10 @@
         "feat_req_someip_619"
       ],
       "implemented_by": [
-        "CODE_event_driven_tcp_transport_transport_450",
-        "CODE_tcp_transport_transport_1342",
+        "CODE_event_driven_tcp_transport_transport_460",
+        "CODE_tcp_transport_transport_1355",
         "CODE_udp_transport_transport_200",
-        "CODE_tcp_transport_transport_350"
+        "CODE_tcp_transport_transport_354"
       ],
       "tested_by": [
         "TC_test_tcp_transport_SetUp",
@@ -708,7 +708,7 @@
         "feat_req_someip_594"
       ],
       "implemented_by": [
-        "CODE_tcp_transport_transport_1111",
+        "CODE_tcp_transport_transport_1117",
         "CODE_udp_transport_transport_200"
       ],
       "tested_by": [
@@ -763,9 +763,9 @@
         "feat_req_someip_664"
       ],
       "implemented_by": [
-        "CODE_event_driven_tcp_transport_transport_221",
-        "CODE_event_driven_tcp_transport_transport_243",
-        "CODE_tcp_transport_transport_820"
+        "CODE_event_driven_tcp_transport_transport_222",
+        "CODE_event_driven_tcp_transport_transport_244",
+        "CODE_tcp_transport_transport_825"
       ],
       "tested_by": [
         "TC_ED_TCP_NPDU_001",
@@ -788,8 +788,8 @@
         "feat_req_someip_77"
       ],
       "implemented_by": [
-        "CODE_event_driven_tcp_transport_transport_221",
-        "CODE_event_driven_tcp_transport_transport_243"
+        "CODE_event_driven_tcp_transport_transport_222",
+        "CODE_event_driven_tcp_transport_transport_244"
       ],
       "tested_by": [
         "TC_ED_TCP_NPDU_001",
@@ -807,8 +807,8 @@
         "feat_req_someip_435"
       ],
       "implemented_by": [
-        "CODE_event_driven_tcp_transport_transport_234",
-        "CODE_event_driven_tcp_transport_transport_243"
+        "CODE_event_driven_tcp_transport_transport_235",
+        "CODE_event_driven_tcp_transport_transport_244"
       ],
       "tested_by": [
         "TC_ED_TCP_FRAG_001",
@@ -823,7 +823,7 @@
         "feat_req_someip_435"
       ],
       "implemented_by": [
-        "CODE_event_driven_tcp_transport_transport_243"
+        "CODE_event_driven_tcp_transport_transport_244"
       ],
       "tested_by": [
         "TC_ED_TCP_OOM_001"
@@ -838,10 +838,10 @@
         "feat_req_someip_607"
       ],
       "implemented_by": [
-        "CODE_event_driven_tcp_transport_transport_450",
-        "CODE_tcp_transport_transport_1342",
+        "CODE_event_driven_tcp_transport_transport_460",
+        "CODE_tcp_transport_transport_1355",
         "CODE_udp_transport_transport_231",
-        "CODE_tcp_transport_transport_350"
+        "CODE_tcp_transport_transport_354"
       ],
       "tested_by": [
         "TC_test_tcp_transport_SetUp",
@@ -859,10 +859,10 @@
         "CODE_event_subscriber_events_914",
         "CODE_rpc_client_rpc_518",
         "CODE_rpc_server_rpc_312",
-        "CODE_event_driven_tcp_transport_transport_234",
-        "CODE_event_driven_tcp_transport_transport_243",
-        "CODE_tcp_transport_transport_831",
-        "CODE_tcp_transport_transport_1240",
+        "CODE_event_driven_tcp_transport_transport_235",
+        "CODE_event_driven_tcp_transport_transport_244",
+        "CODE_tcp_transport_transport_836",
+        "CODE_tcp_transport_transport_1246",
         "CODE_udp_transport_transport_514",
         "CODE_udp_transport_transport_645",
         "CODE_event_publisher_events_273",
@@ -870,7 +870,7 @@
         "CODE_rpc_client_rpc_202",
         "CODE_rpc_server_rpc_190",
         "CODE_message_rejection_transport_40",
-        "CODE_tcp_transport_transport_331",
+        "CODE_tcp_transport_transport_333",
         "CODE_transport_transport_80"
       ],
       "tested_by": [
@@ -883,6 +883,7 @@
         "TC_TCP_REJECT_003",
         "TC_TCP_REJECT_004",
         "TC_TCP_REJECT_005",
+        "TC_TCP_REJECT_005b",
         "TC_TCP_REJECT_002",
         "TC_TCP_REJECT_002b",
         "TC_test_udp_transport_SetUp",
@@ -924,9 +925,9 @@
       "type": "requirement",
       "satisfies": [],
       "implemented_by": [
-        "CODE_tcp_transport_transport_695",
-        "CODE_tcp_transport_transport_1161",
-        "CODE_tcp_transport_transport_1206"
+        "CODE_tcp_transport_transport_699",
+        "CODE_tcp_transport_transport_1167",
+        "CODE_tcp_transport_transport_1212"
       ],
       "tested_by": [
         "TC_test_tcp_transport_SetUp",
@@ -939,9 +940,9 @@
       "type": "requirement",
       "satisfies": [],
       "implemented_by": [
-        "CODE_tcp_transport_transport_695",
-        "CODE_tcp_transport_transport_1161",
-        "CODE_tcp_transport_transport_1206"
+        "CODE_tcp_transport_transport_699",
+        "CODE_tcp_transport_transport_1167",
+        "CODE_tcp_transport_transport_1212"
       ],
       "tested_by": [
         "TC_test_tcp_transport_SetUp",
@@ -1026,7 +1027,7 @@
       "type": "requirement",
       "satisfies": [],
       "implemented_by": [
-        "CODE_tcp_transport_transport_695"
+        "CODE_tcp_transport_transport_699"
       ],
       "tested_by": [
         "TC_test_tcp_transport_SetUp",
@@ -1039,9 +1040,9 @@
       "type": "requirement",
       "satisfies": [],
       "implemented_by": [
-        "CODE_tcp_transport_transport_695",
-        "CODE_tcp_transport_transport_1161",
-        "CODE_tcp_transport_transport_1206"
+        "CODE_tcp_transport_transport_699",
+        "CODE_tcp_transport_transport_1167",
+        "CODE_tcp_transport_transport_1212"
       ],
       "tested_by": [
         "TC_test_tcp_transport_SetUp",
@@ -1081,7 +1082,7 @@
       "type": "requirement",
       "satisfies": [],
       "implemented_by": [
-        "CODE_tcp_transport_transport_838"
+        "CODE_tcp_transport_transport_843"
       ],
       "tested_by": [
         "TC_test_tcp_transport_SetUp",
@@ -1097,9 +1098,9 @@
       "type": "requirement",
       "satisfies": [],
       "implemented_by": [
-        "CODE_tcp_transport_transport_695",
-        "CODE_tcp_transport_transport_1161",
-        "CODE_tcp_transport_transport_1206"
+        "CODE_tcp_transport_transport_699",
+        "CODE_tcp_transport_transport_1167",
+        "CODE_tcp_transport_transport_1212"
       ],
       "tested_by": [
         "TC_test_tcp_transport_SetUp",
@@ -1847,7 +1848,7 @@
       "type": "requirement",
       "satisfies": [],
       "implemented_by": [
-        "CODE_event_driven_tcp_transport_transport_243",
+        "CODE_event_driven_tcp_transport_transport_244",
         "CODE_event_driven_udp_transport_transport_195",
         "CODE_memory_impl_freertos_25",
         "CODE_memory_impl_threadx_25"
@@ -3088,7 +3089,7 @@
       "implemented_by": [
         "CODE_message_someip_153",
         "CODE_message_someip_202",
-        "CODE_message_someip_579"
+        "CODE_message_someip_587"
       ],
       "tested_by": [
         "TC_E2E_OFFSET_004",
@@ -13980,9 +13981,9 @@
         "feat_req_someiptp_760"
       ]
     },
-    "CODE_message_someip_579": {
-      "id": "CODE_message_someip_579",
-      "location": "src/someip/message.cpp:579",
+    "CODE_message_someip_587": {
+      "id": "CODE_message_someip_587",
+      "location": "src/someip/message.cpp:587",
       "implements": [
         "REQ_MSG_011"
       ],
@@ -14394,27 +14395,27 @@
       ],
       "satisfies": []
     },
-    "CODE_event_driven_tcp_transport_transport_221": {
-      "id": "CODE_event_driven_tcp_transport_transport_221",
-      "location": "src/transport/event_driven_tcp_transport.cpp:221",
+    "CODE_event_driven_tcp_transport_transport_222": {
+      "id": "CODE_event_driven_tcp_transport_transport_222",
+      "location": "src/transport/event_driven_tcp_transport.cpp:222",
       "implements": [
         "REQ_TRANSPORT_024",
         "REQ_TRANSPORT_027"
       ],
       "satisfies": []
     },
-    "CODE_event_driven_tcp_transport_transport_234": {
-      "id": "CODE_event_driven_tcp_transport_transport_234",
-      "location": "src/transport/event_driven_tcp_transport.cpp:234",
+    "CODE_event_driven_tcp_transport_transport_235": {
+      "id": "CODE_event_driven_tcp_transport_transport_235",
+      "location": "src/transport/event_driven_tcp_transport.cpp:235",
       "implements": [
         "REQ_TRANSPORT_026",
         "REQ_TRANSPORT_028"
       ],
       "satisfies": []
     },
-    "CODE_event_driven_tcp_transport_transport_243": {
-      "id": "CODE_event_driven_tcp_transport_transport_243",
-      "location": "src/transport/event_driven_tcp_transport.cpp:243",
+    "CODE_event_driven_tcp_transport_transport_244": {
+      "id": "CODE_event_driven_tcp_transport_transport_244",
+      "location": "src/transport/event_driven_tcp_transport.cpp:244",
       "implements": [
         "REQ_TRANSPORT_024",
         "REQ_TRANSPORT_027",
@@ -14425,9 +14426,9 @@
       ],
       "satisfies": []
     },
-    "CODE_event_driven_tcp_transport_transport_450": {
-      "id": "CODE_event_driven_tcp_transport_transport_450",
-      "location": "src/transport/event_driven_tcp_transport.cpp:450",
+    "CODE_event_driven_tcp_transport_transport_460": {
+      "id": "CODE_event_driven_tcp_transport_transport_460",
+      "location": "src/transport/event_driven_tcp_transport.cpp:460",
       "implements": [
         "REQ_TRANSPORT_020",
         "REQ_TRANSPORT_025"
@@ -14502,9 +14503,9 @@
       ],
       "satisfies": []
     },
-    "CODE_tcp_transport_transport_112": {
-      "id": "CODE_tcp_transport_transport_112",
-      "location": "src/transport/tcp_transport.cpp:112",
+    "CODE_tcp_transport_transport_113": {
+      "id": "CODE_tcp_transport_transport_113",
+      "location": "src/transport/tcp_transport.cpp:113",
       "implements": [
         "REQ_TRANSPORT_002A",
         "REQ_TRANSPORT_002B",
@@ -14517,42 +14518,42 @@
         "feat_req_someip_851"
       ]
     },
-    "CODE_tcp_transport_transport_276": {
-      "id": "CODE_tcp_transport_transport_276",
-      "location": "src/transport/tcp_transport.cpp:276",
+    "CODE_tcp_transport_transport_277": {
+      "id": "CODE_tcp_transport_transport_277",
+      "location": "src/transport/tcp_transport.cpp:277",
       "implements": [
         "REQ_TRANSPORT_003B",
         "REQ_TRANSPORT_018"
       ],
       "satisfies": []
     },
-    "CODE_tcp_transport_transport_490": {
-      "id": "CODE_tcp_transport_transport_490",
-      "location": "src/transport/tcp_transport.cpp:490",
+    "CODE_tcp_transport_transport_494": {
+      "id": "CODE_tcp_transport_transport_494",
+      "location": "src/transport/tcp_transport.cpp:494",
       "implements": [
         "REQ_TRANSPORT_019"
       ],
       "satisfies": []
     },
-    "CODE_tcp_transport_transport_538": {
-      "id": "CODE_tcp_transport_transport_538",
-      "location": "src/transport/tcp_transport.cpp:538",
+    "CODE_tcp_transport_transport_542": {
+      "id": "CODE_tcp_transport_transport_542",
+      "location": "src/transport/tcp_transport.cpp:542",
       "implements": [
         "REQ_TRANSPORT_003A"
       ],
       "satisfies": []
     },
-    "CODE_tcp_transport_transport_656": {
-      "id": "CODE_tcp_transport_transport_656",
-      "location": "src/transport/tcp_transport.cpp:656",
+    "CODE_tcp_transport_transport_660": {
+      "id": "CODE_tcp_transport_transport_660",
+      "location": "src/transport/tcp_transport.cpp:660",
       "implements": [
         "REQ_TRANSPORT_017"
       ],
       "satisfies": []
     },
-    "CODE_tcp_transport_transport_695": {
-      "id": "CODE_tcp_transport_transport_695",
-      "location": "src/transport/tcp_transport.cpp:695",
+    "CODE_tcp_transport_transport_699": {
+      "id": "CODE_tcp_transport_transport_699",
+      "location": "src/transport/tcp_transport.cpp:699",
       "implements": [
         "REQ_TRANSPORT_002_E01",
         "REQ_TRANSPORT_002_E02",
@@ -14564,25 +14565,25 @@
       ],
       "satisfies": []
     },
-    "CODE_tcp_transport_transport_820": {
-      "id": "CODE_tcp_transport_transport_820",
-      "location": "src/transport/tcp_transport.cpp:820",
+    "CODE_tcp_transport_transport_825": {
+      "id": "CODE_tcp_transport_transport_825",
+      "location": "src/transport/tcp_transport.cpp:825",
       "implements": [
         "REQ_TRANSPORT_024"
       ],
       "satisfies": []
     },
-    "CODE_tcp_transport_transport_831": {
-      "id": "CODE_tcp_transport_transport_831",
-      "location": "src/transport/tcp_transport.cpp:831",
+    "CODE_tcp_transport_transport_836": {
+      "id": "CODE_tcp_transport_transport_836",
+      "location": "src/transport/tcp_transport.cpp:836",
       "implements": [
         "REQ_TRANSPORT_026"
       ],
       "satisfies": []
     },
-    "CODE_tcp_transport_transport_838": {
-      "id": "CODE_tcp_transport_transport_838",
-      "location": "src/transport/tcp_transport.cpp:838",
+    "CODE_tcp_transport_transport_843": {
+      "id": "CODE_tcp_transport_transport_843",
+      "location": "src/transport/tcp_transport.cpp:843",
       "implements": [
         "REQ_TRANSPORT_003A",
         "REQ_TRANSPORT_003B",
@@ -14590,26 +14591,26 @@
       ],
       "satisfies": []
     },
-    "CODE_tcp_transport_transport_1004": {
-      "id": "CODE_tcp_transport_transport_1004",
-      "location": "src/transport/tcp_transport.cpp:1004",
+    "CODE_tcp_transport_transport_1010": {
+      "id": "CODE_tcp_transport_transport_1010",
+      "location": "src/transport/tcp_transport.cpp:1010",
       "implements": [
         "REQ_TRANSPORT_003A",
         "REQ_TRANSPORT_003B"
       ],
       "satisfies": []
     },
-    "CODE_tcp_transport_transport_1111": {
-      "id": "CODE_tcp_transport_transport_1111",
-      "location": "src/transport/tcp_transport.cpp:1111",
+    "CODE_tcp_transport_transport_1117": {
+      "id": "CODE_tcp_transport_transport_1117",
+      "location": "src/transport/tcp_transport.cpp:1117",
       "implements": [
         "REQ_TRANSPORT_021"
       ],
       "satisfies": []
     },
-    "CODE_tcp_transport_transport_1161": {
-      "id": "CODE_tcp_transport_transport_1161",
-      "location": "src/transport/tcp_transport.cpp:1161",
+    "CODE_tcp_transport_transport_1167": {
+      "id": "CODE_tcp_transport_transport_1167",
+      "location": "src/transport/tcp_transport.cpp:1167",
       "implements": [
         "REQ_TRANSPORT_002_E01",
         "REQ_TRANSPORT_002_E02",
@@ -14618,9 +14619,9 @@
       ],
       "satisfies": []
     },
-    "CODE_tcp_transport_transport_1206": {
-      "id": "CODE_tcp_transport_transport_1206",
-      "location": "src/transport/tcp_transport.cpp:1206",
+    "CODE_tcp_transport_transport_1212": {
+      "id": "CODE_tcp_transport_transport_1212",
+      "location": "src/transport/tcp_transport.cpp:1212",
       "implements": [
         "REQ_TRANSPORT_002_E01",
         "REQ_TRANSPORT_002_E02",
@@ -14629,17 +14630,17 @@
       ],
       "satisfies": []
     },
-    "CODE_tcp_transport_transport_1240": {
-      "id": "CODE_tcp_transport_transport_1240",
-      "location": "src/transport/tcp_transport.cpp:1240",
+    "CODE_tcp_transport_transport_1246": {
+      "id": "CODE_tcp_transport_transport_1246",
+      "location": "src/transport/tcp_transport.cpp:1246",
       "implements": [
         "REQ_TRANSPORT_026"
       ],
       "satisfies": []
     },
-    "CODE_tcp_transport_transport_1342": {
-      "id": "CODE_tcp_transport_transport_1342",
-      "location": "src/transport/tcp_transport.cpp:1342",
+    "CODE_tcp_transport_transport_1355": {
+      "id": "CODE_tcp_transport_transport_1355",
+      "location": "src/transport/tcp_transport.cpp:1355",
       "implements": [
         "REQ_TRANSPORT_020",
         "REQ_TRANSPORT_025"
@@ -16691,17 +16692,17 @@
         "feat_req_someip_732"
       ]
     },
-    "CODE_tcp_transport_transport_331": {
-      "id": "CODE_tcp_transport_transport_331",
-      "location": "include/transport/tcp_transport.h:331",
+    "CODE_tcp_transport_transport_333": {
+      "id": "CODE_tcp_transport_transport_333",
+      "location": "include/transport/tcp_transport.h:333",
       "implements": [
         "REQ_TRANSPORT_026"
       ],
       "satisfies": []
     },
-    "CODE_tcp_transport_transport_350": {
-      "id": "CODE_tcp_transport_transport_350",
-      "location": "include/transport/tcp_transport.h:350",
+    "CODE_tcp_transport_transport_354": {
+      "id": "CODE_tcp_transport_transport_354",
+      "location": "include/transport/tcp_transport.h:354",
       "implements": [
         "REQ_TRANSPORT_020",
         "REQ_TRANSPORT_025"
@@ -17948,8 +17949,8 @@
     },
     "TC_ED_TCP_NPDU_001": {
       "id": "TC_ED_TCP_NPDU_001",
-      "name": "TEST (tests/test_event_driven_tcp_transport.cpp:628)",
-      "location": "tests/test_event_driven_tcp_transport.cpp:628",
+      "name": "TEST (tests/test_event_driven_tcp_transport.cpp:629)",
+      "location": "tests/test_event_driven_tcp_transport.cpp:629",
       "tests": [
         "REQ_TRANSPORT_027",
         "REQ_TRANSPORT_024"
@@ -17957,16 +17958,16 @@
     },
     "TC_ED_TCP_QUEUE_001": {
       "id": "TC_ED_TCP_QUEUE_001",
-      "name": "TEST (tests/test_event_driven_tcp_transport.cpp:703)",
-      "location": "tests/test_event_driven_tcp_transport.cpp:703",
+      "name": "TEST (tests/test_event_driven_tcp_transport.cpp:704)",
+      "location": "tests/test_event_driven_tcp_transport.cpp:704",
       "tests": [
         "REQ_TRANSPORT_027"
       ]
     },
     "TC_ED_TCP_FRAG_001": {
       "id": "TC_ED_TCP_FRAG_001",
-      "name": "TEST (tests/test_event_driven_tcp_transport.cpp:734)",
-      "location": "tests/test_event_driven_tcp_transport.cpp:734",
+      "name": "TEST (tests/test_event_driven_tcp_transport.cpp:735)",
+      "location": "tests/test_event_driven_tcp_transport.cpp:735",
       "tests": [
         "REQ_TRANSPORT_027",
         "REQ_TRANSPORT_028"
@@ -17974,8 +17975,8 @@
     },
     "TC_ED_TCP_OOM_001": {
       "id": "TC_ED_TCP_OOM_001",
-      "name": "TEST (tests/test_event_driven_tcp_transport.cpp:779)",
-      "location": "tests/test_event_driven_tcp_transport.cpp:779",
+      "name": "TEST (tests/test_event_driven_tcp_transport.cpp:780)",
+      "location": "tests/test_event_driven_tcp_transport.cpp:780",
       "tests": [
         "REQ_TRANSPORT_029",
         "REQ_PAL_MEM_EXHAUST_E01"
@@ -17983,20 +17984,32 @@
     },
     "TC_ED_TCP_REJECT_001": {
       "id": "TC_ED_TCP_REJECT_001",
-      "name": "TEST (tests/test_event_driven_tcp_transport.cpp:820)",
-      "location": "tests/test_event_driven_tcp_transport.cpp:820",
+      "name": "TEST (tests/test_event_driven_tcp_transport.cpp:821)",
+      "location": "tests/test_event_driven_tcp_transport.cpp:821",
       "tests": [
         "REQ_TRANSPORT_026"
       ]
     },
     "TC_ED_TCP_BUF_001": {
       "id": "TC_ED_TCP_BUF_001",
-      "name": "TEST (tests/test_event_driven_tcp_transport.cpp:848)",
-      "location": "tests/test_event_driven_tcp_transport.cpp:848",
+      "name": "TEST (tests/test_event_driven_tcp_transport.cpp:849)",
+      "location": "tests/test_event_driven_tcp_transport.cpp:849",
       "tests": [
         "REQ_TRANSPORT_028",
         "REQ_TRANSPORT_027"
       ]
+    },
+    "TC_ED_TCP_PAYLOAD_64K": {
+      "id": "TC_ED_TCP_PAYLOAD_64K",
+      "name": "TEST (tests/test_event_driven_tcp_transport.cpp:998)",
+      "location": "tests/test_event_driven_tcp_transport.cpp:998",
+      "tests": []
+    },
+    "TC_ED_TCP_LENGTH_WRAP": {
+      "id": "TC_ED_TCP_LENGTH_WRAP",
+      "name": "TEST (tests/test_event_driven_tcp_transport.cpp:1036)",
+      "location": "tests/test_event_driven_tcp_transport.cpp:1036",
+      "tests": []
     },
     "TC_test_event_driven_udp_transport_TEST": {
       "id": "TC_test_event_driven_udp_transport_TEST",
@@ -18738,48 +18751,48 @@
     },
     "TC_MSG_150_E2E": {
       "id": "TC_MSG_150_E2E",
-      "name": "TEST_F (tests/test_message.cpp:811)",
-      "location": "tests/test_message.cpp:811",
+      "name": "TEST_F (tests/test_message.cpp:822)",
+      "location": "tests/test_message.cpp:822",
       "tests": [
         "REQ_MSG_150"
       ]
     },
     "TC_PAYLOADVIEW_001": {
       "id": "TC_PAYLOADVIEW_001",
-      "name": "TEST_F (tests/test_message.cpp:832)",
-      "location": "tests/test_message.cpp:832",
+      "name": "TEST_F (tests/test_message.cpp:843)",
+      "location": "tests/test_message.cpp:843",
       "tests": [
         "REQ_MSG_151"
       ]
     },
     "TC_PAYLOADVIEW_002": {
       "id": "TC_PAYLOADVIEW_002",
-      "name": "TEST_F (tests/test_message.cpp:850)",
-      "location": "tests/test_message.cpp:850",
+      "name": "TEST_F (tests/test_message.cpp:861)",
+      "location": "tests/test_message.cpp:861",
       "tests": [
         "REQ_MSG_151"
       ]
     },
     "TC_PAYLOADVIEW_003": {
       "id": "TC_PAYLOADVIEW_003",
-      "name": "TEST_F (tests/test_message.cpp:862)",
-      "location": "tests/test_message.cpp:862",
+      "name": "TEST_F (tests/test_message.cpp:873)",
+      "location": "tests/test_message.cpp:873",
       "tests": [
         "REQ_MSG_151"
       ]
     },
     "TC_PAYLOADVIEW_005": {
       "id": "TC_PAYLOADVIEW_005",
-      "name": "TEST_F (tests/test_message.cpp:878)",
-      "location": "tests/test_message.cpp:878",
+      "name": "TEST_F (tests/test_message.cpp:889)",
+      "location": "tests/test_message.cpp:889",
       "tests": [
         "REQ_MSG_151"
       ]
     },
     "TC_PAYLOADVIEW_004": {
       "id": "TC_PAYLOADVIEW_004",
-      "name": "TEST_F (tests/test_message.cpp:894)",
-      "location": "tests/test_message.cpp:894",
+      "name": "TEST_F (tests/test_message.cpp:905)",
+      "location": "tests/test_message.cpp:905",
       "tests": [
         "REQ_MSG_151"
       ]
@@ -22095,50 +22108,58 @@
         "REQ_TRANSPORT_026"
       ]
     },
-    "TC_TCP_REJECT_002": {
-      "id": "TC_TCP_REJECT_002",
+    "TC_TCP_REJECT_005b": {
+      "id": "TC_TCP_REJECT_005b",
       "name": "TEST_F (tests/test_tcp_transport.cpp:858)",
       "location": "tests/test_tcp_transport.cpp:858",
       "tests": [
         "REQ_TRANSPORT_026"
       ]
     },
+    "TC_TCP_REJECT_002": {
+      "id": "TC_TCP_REJECT_002",
+      "name": "TEST_F (tests/test_tcp_transport.cpp:927)",
+      "location": "tests/test_tcp_transport.cpp:927",
+      "tests": [
+        "REQ_TRANSPORT_026"
+      ]
+    },
     "TC_TCP_REJECT_002b": {
       "id": "TC_TCP_REJECT_002b",
-      "name": "TEST_F (tests/test_tcp_transport.cpp:898)",
-      "location": "tests/test_tcp_transport.cpp:898",
+      "name": "TEST_F (tests/test_tcp_transport.cpp:967)",
+      "location": "tests/test_tcp_transport.cpp:967",
       "tests": [
         "REQ_TRANSPORT_026"
       ]
     },
     "TC_TCP_PARSE_003": {
       "id": "TC_TCP_PARSE_003",
-      "name": "TEST_F (tests/test_tcp_transport.cpp:937)",
-      "location": "tests/test_tcp_transport.cpp:937",
+      "name": "TEST_F (tests/test_tcp_transport.cpp:1006)",
+      "location": "tests/test_tcp_transport.cpp:1006",
       "tests": [
         "REQ_TRANSPORT_024"
       ]
     },
     "TC_TCP_PARSE_004": {
       "id": "TC_TCP_PARSE_004",
-      "name": "TEST_F (tests/test_tcp_transport.cpp:973)",
-      "location": "tests/test_tcp_transport.cpp:973",
+      "name": "TEST_F (tests/test_tcp_transport.cpp:1042)",
+      "location": "tests/test_tcp_transport.cpp:1042",
       "tests": [
         "REQ_TRANSPORT_024"
       ]
     },
     "TC_TCP_PARSE_005": {
       "id": "TC_TCP_PARSE_005",
-      "name": "TEST_F (tests/test_tcp_transport.cpp:1007)",
-      "location": "tests/test_tcp_transport.cpp:1007",
+      "name": "TEST_F (tests/test_tcp_transport.cpp:1076)",
+      "location": "tests/test_tcp_transport.cpp:1076",
       "tests": [
         "REQ_TRANSPORT_024"
       ]
     },
     "TC_TCP_MAGIC_001": {
       "id": "TC_TCP_MAGIC_001",
-      "name": "TEST_F (tests/test_tcp_transport.cpp:1045)",
-      "location": "tests/test_tcp_transport.cpp:1045",
+      "name": "TEST_F (tests/test_tcp_transport.cpp:1114)",
+      "location": "tests/test_tcp_transport.cpp:1114",
       "tests": [
         "REQ_TRANSPORT_020",
         "REQ_TRANSPORT_025"
@@ -22146,8 +22167,8 @@
     },
     "TC_TCP_MAGIC_002": {
       "id": "TC_TCP_MAGIC_002",
-      "name": "TEST_F (tests/test_tcp_transport.cpp:1077)",
-      "location": "tests/test_tcp_transport.cpp:1077",
+      "name": "TEST_F (tests/test_tcp_transport.cpp:1146)",
+      "location": "tests/test_tcp_transport.cpp:1146",
       "tests": [
         "REQ_TRANSPORT_020",
         "REQ_TRANSPORT_025"
@@ -22155,82 +22176,82 @@
     },
     "TC_TCP_MAGIC_003": {
       "id": "TC_TCP_MAGIC_003",
-      "name": "TEST_F (tests/test_tcp_transport.cpp:1097)",
-      "location": "tests/test_tcp_transport.cpp:1097",
+      "name": "TEST_F (tests/test_tcp_transport.cpp:1166)",
+      "location": "tests/test_tcp_transport.cpp:1166",
       "tests": [
         "REQ_TRANSPORT_020"
       ]
     },
     "TC_TCP_MAGIC_CORRELATION": {
       "id": "TC_TCP_MAGIC_CORRELATION",
-      "name": "TEST_F (tests/test_tcp_transport.cpp:1112)",
-      "location": "tests/test_tcp_transport.cpp:1112",
+      "name": "TEST_F (tests/test_tcp_transport.cpp:1181)",
+      "location": "tests/test_tcp_transport.cpp:1181",
       "tests": [
         "feat_req_someip_609"
       ]
     },
     "TC_TCP_MAGIC_004": {
       "id": "TC_TCP_MAGIC_004",
-      "name": "TEST_F (tests/test_tcp_transport.cpp:1136)",
-      "location": "tests/test_tcp_transport.cpp:1136",
+      "name": "TEST_F (tests/test_tcp_transport.cpp:1205)",
+      "location": "tests/test_tcp_transport.cpp:1205",
       "tests": [
         "REQ_TRANSPORT_020"
       ]
     },
     "TC_TCP_MAGIC_005": {
       "id": "TC_TCP_MAGIC_005",
-      "name": "TEST_F (tests/test_tcp_transport.cpp:1164)",
-      "location": "tests/test_tcp_transport.cpp:1164",
+      "name": "TEST_F (tests/test_tcp_transport.cpp:1233)",
+      "location": "tests/test_tcp_transport.cpp:1233",
       "tests": [
         "REQ_TRANSPORT_021"
       ]
     },
     "TC_TCP_MAGIC_006": {
       "id": "TC_TCP_MAGIC_006",
-      "name": "TEST_F (tests/test_tcp_transport.cpp:1180)",
-      "location": "tests/test_tcp_transport.cpp:1180",
+      "name": "TEST_F (tests/test_tcp_transport.cpp:1249)",
+      "location": "tests/test_tcp_transport.cpp:1249",
       "tests": [
         "REQ_TRANSPORT_021"
       ]
     },
     "TC_TCP_LISTENER_QUEUE_RETENTION": {
       "id": "TC_TCP_LISTENER_QUEUE_RETENTION",
-      "name": "TEST_F (tests/test_tcp_transport.cpp:1213)",
-      "location": "tests/test_tcp_transport.cpp:1213",
+      "name": "TEST_F (tests/test_tcp_transport.cpp:1282)",
+      "location": "tests/test_tcp_transport.cpp:1282",
       "tests": []
     },
     "TC_TCP_MODE_SWITCH": {
       "id": "TC_TCP_MODE_SWITCH",
-      "name": "TEST_F (tests/test_tcp_transport.cpp:1270)",
-      "location": "tests/test_tcp_transport.cpp:1270",
+      "name": "TEST_F (tests/test_tcp_transport.cpp:1339)",
+      "location": "tests/test_tcp_transport.cpp:1339",
       "tests": []
     },
     "TC_TCP_LISTENER_DISCONNECT_NO_DEADLOCK": {
       "id": "TC_TCP_LISTENER_DISCONNECT_NO_DEADLOCK",
-      "name": "TEST_F (tests/test_tcp_transport.cpp:1384)",
-      "location": "tests/test_tcp_transport.cpp:1384",
+      "name": "TEST_F (tests/test_tcp_transport.cpp:1453)",
+      "location": "tests/test_tcp_transport.cpp:1453",
       "tests": []
     },
     "TC_TCP_SERVER_MODE_CONNECT": {
       "id": "TC_TCP_SERVER_MODE_CONNECT",
-      "name": "TEST_F (tests/test_tcp_transport.cpp:1505)",
-      "location": "tests/test_tcp_transport.cpp:1505",
+      "name": "TEST_F (tests/test_tcp_transport.cpp:1574)",
+      "location": "tests/test_tcp_transport.cpp:1574",
       "tests": [
         "REQ_TRANSPORT_003b"
       ]
     },
     "TC_TCP_MULTI_CLIENT": {
       "id": "TC_TCP_MULTI_CLIENT",
-      "name": "TEST_F (tests/test_tcp_transport.cpp:1552)",
-      "location": "tests/test_tcp_transport.cpp:1552",
+      "name": "TEST_F (tests/test_tcp_transport.cpp:1621)",
+      "location": "tests/test_tcp_transport.cpp:1621",
       "tests": [
         "REQ_TRANSPORT_003b"
       ]
     },
     "TC_TCP_MULTI_CLIENT_ROUTING": {
       "id": "TC_TCP_MULTI_CLIENT_ROUTING",
-      "name": "TEST_F (tests/test_tcp_transport.cpp:1631)",
-      "location": "tests/test_tcp_transport.cpp:1631",
+      "name": "TEST_F (tests/test_tcp_transport.cpp:1700)",
+      "location": "tests/test_tcp_transport.cpp:1700",
       "tests": [
         "REQ_TRANSPORT_003b",
         "REQ_TRANSPORT_002a"
@@ -22238,24 +22259,24 @@
     },
     "TC_TCP_E01_LIMIT": {
       "id": "TC_TCP_E01_LIMIT",
-      "name": "TEST_F (tests/test_tcp_transport.cpp:1699)",
-      "location": "tests/test_tcp_transport.cpp:1699",
+      "name": "TEST_F (tests/test_tcp_transport.cpp:1768)",
+      "location": "tests/test_tcp_transport.cpp:1768",
       "tests": [
         "REQ_TRANSPORT_003_E01"
       ]
     },
     "TC_TCP_STALLED_PEER_ISOLATION": {
       "id": "TC_TCP_STALLED_PEER_ISOLATION",
-      "name": "TEST_F (tests/test_tcp_transport.cpp:1781)",
-      "location": "tests/test_tcp_transport.cpp:1781",
+      "name": "TEST_F (tests/test_tcp_transport.cpp:1850)",
+      "location": "tests/test_tcp_transport.cpp:1850",
       "tests": [
         "REQ_TRANSPORT_003b"
       ]
     },
     "TC_TCP_PEER_ISOLATION": {
       "id": "TC_TCP_PEER_ISOLATION",
-      "name": "TEST_F (tests/test_tcp_transport.cpp:1904)",
-      "location": "tests/test_tcp_transport.cpp:1904",
+      "name": "TEST_F (tests/test_tcp_transport.cpp:1973)",
+      "location": "tests/test_tcp_transport.cpp:1973",
       "tests": [
         "REQ_TRANSPORT_003b",
         "REQ_TRANSPORT_003_E01"
@@ -22263,16 +22284,16 @@
     },
     "TC_TCP_ROUTE_UNKNOWN_PEER": {
       "id": "TC_TCP_ROUTE_UNKNOWN_PEER",
-      "name": "TEST_F (tests/test_tcp_transport.cpp:1971)",
-      "location": "tests/test_tcp_transport.cpp:1971",
+      "name": "TEST_F (tests/test_tcp_transport.cpp:2040)",
+      "location": "tests/test_tcp_transport.cpp:2040",
       "tests": [
         "REQ_TRANSPORT_002_E04"
       ]
     },
     "TC_TCP_DISCONNECT_PEER": {
       "id": "TC_TCP_DISCONNECT_PEER",
-      "name": "TEST_F (tests/test_tcp_transport.cpp:2009)",
-      "location": "tests/test_tcp_transport.cpp:2009",
+      "name": "TEST_F (tests/test_tcp_transport.cpp:2078)",
+      "location": "tests/test_tcp_transport.cpp:2078",
       "tests": [
         "REQ_TRANSPORT_003b",
         "REQ_TRANSPORT_018"
@@ -22280,16 +22301,16 @@
     },
     "TC_TCP_CAPACITY_CLAMP": {
       "id": "TC_TCP_CAPACITY_CLAMP",
-      "name": "TEST_F (tests/test_tcp_transport.cpp:2091)",
-      "location": "tests/test_tcp_transport.cpp:2091",
+      "name": "TEST_F (tests/test_tcp_transport.cpp:2160)",
+      "location": "tests/test_tcp_transport.cpp:2160",
       "tests": [
         "REQ_TRANSPORT_003_E01"
       ]
     },
     "TC_TCP_CLOSE_STALLED_PEER": {
       "id": "TC_TCP_CLOSE_STALLED_PEER",
-      "name": "TEST_F (tests/test_tcp_transport.cpp:2121)",
-      "location": "tests/test_tcp_transport.cpp:2121",
+      "name": "TEST_F (tests/test_tcp_transport.cpp:2190)",
+      "location": "tests/test_tcp_transport.cpp:2190",
       "tests": [
         "REQ_TRANSPORT_003b",
         "REQ_TRANSPORT_019"
@@ -22297,35 +22318,41 @@
     },
     "TC_TCP_STALE_PEER_RECONNECT": {
       "id": "TC_TCP_STALE_PEER_RECONNECT",
-      "name": "TEST_F (tests/test_tcp_transport.cpp:2298)",
-      "location": "tests/test_tcp_transport.cpp:2298",
+      "name": "TEST_F (tests/test_tcp_transport.cpp:2367)",
+      "location": "tests/test_tcp_transport.cpp:2367",
       "tests": [
         "REQ_TRANSPORT_003b"
       ]
     },
     "TC_TCP_CLIENT_SEND_NO_SPIN": {
       "id": "TC_TCP_CLIENT_SEND_NO_SPIN",
-      "name": "TEST_F (tests/test_tcp_transport.cpp:2450)",
-      "location": "tests/test_tcp_transport.cpp:2450",
+      "name": "TEST_F (tests/test_tcp_transport.cpp:2519)",
+      "location": "tests/test_tcp_transport.cpp:2519",
       "tests": [
         "REQ_TRANSPORT_002_E02"
       ]
     },
     "TC_TCP_E2E_001": {
       "id": "TC_TCP_E2E_001",
-      "name": "TEST_F (tests/test_tcp_transport.cpp:2548)",
-      "location": "tests/test_tcp_transport.cpp:2548",
+      "name": "TEST_F (tests/test_tcp_transport.cpp:2617)",
+      "location": "tests/test_tcp_transport.cpp:2617",
       "tests": [
         "REQ_E2E_RECEIVE_001"
       ]
     },
     "TC_TCP_E2E_002": {
       "id": "TC_TCP_E2E_002",
-      "name": "TEST_F (tests/test_tcp_transport.cpp:2608)",
-      "location": "tests/test_tcp_transport.cpp:2608",
+      "name": "TEST_F (tests/test_tcp_transport.cpp:2677)",
+      "location": "tests/test_tcp_transport.cpp:2677",
       "tests": [
         "REQ_E2E_RECEIVE_001"
       ]
+    },
+    "TC_TCP_PAYLOAD_64K": {
+      "id": "TC_TCP_PAYLOAD_64K",
+      "name": "TEST_F (tests/test_tcp_transport.cpp:2732)",
+      "location": "tests/test_tcp_transport.cpp:2732",
+      "tests": []
     },
     "TC_test_tp_SetUp": {
       "id": "TC_test_tp_SetUp",
@@ -22899,6 +22926,12 @@
       "tests": [
         "REQ_TP_081_ATOM"
       ]
+    },
+    "TC_TP_PAYLOAD_64K": {
+      "id": "TC_TP_PAYLOAD_64K",
+      "name": "TEST_F (tests/test_tp.cpp:2352)",
+      "location": "tests/test_tp.cpp:2352",
+      "tests": []
     },
     "TC_TRANSPORT_INJECTION": {
       "id": "TC_TRANSPORT_INJECTION",
