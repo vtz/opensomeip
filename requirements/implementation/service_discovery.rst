@@ -1611,18 +1611,18 @@ SD Option Handling
 
 .. requirement:: IPv6 SD Endpoint Option
    :id: REQ_SD_123
-   :satisfies: feat_req_someipsd_1135
+   :satisfies: feat_req_someipsd_1100, feat_req_someipsd_1101, feat_req_someipsd_1113, feat_req_someipsd_1153, feat_req_someipsd_1154
    :status: implemented
    :priority: medium
    :category: happy_path
-   :verification: Unit test: Serialize IPv4MulticastOption with group 239.0.0.1:30490, deserialize, verify address and port.
+   :verification: Unit test: Round-trip a type 0x26 option. Reject a fully populated option whose length is not 0x0015, and reject a complete option that starts inside the declared options array and extends past its end. Answer an IPv6 Find at the option address rather than the datagram source. An IPv4 datagram does not use 0x26. A compressed source and the same address written in the option share one reboot channel and one unicast session.
 
    The software shall support the IPv6 SD Endpoint Option (Type 0x26)
    for specifying the SD communication endpoint.
 
-   **Rationale**: Multicast options specify the group address for multicast event delivery.
+   **Rationale**: When a peer sends SD over IPv6, only a usable option in the first position replaces the datagram source for replies and for reboot detection. A later option, or a first option that is not UDP, has port 0, or is unspecified or multicast, leaves the datagram source in place. It is not a service or event port. The subnet check is a separate requirement.
 
-   **Code Location**: ``src/sd/sd_message.cpp`` (IPv4MulticastOption::serialize/deserialize)
+   **Code Location**: ``src/sd/sd_message.cpp`` (IPv6SdEndpointOption, SdMessage::ipv6_sd_endpoint)
 
 .. requirement:: Option Run Referencing
    :id: REQ_SD_124

@@ -1,6 +1,6 @@
 # ASPICE Traceability Gap Analysis Report
 
-Generated: 2026-12-10 16:22:43
+Generated: 2026-12-10 19:12:41
 
 ## Summary
 
@@ -48,7 +48,7 @@ an ID starting with `REQ_CAPI_` or `REQ_PAL_`; an ID ending with `_ATOM`; or one
 
 | Test Type | Count |
 |-----------|-------|
-| Unit Tests | 669 |
+| Unit Tests | 678 |
 | Integration Tests | 22 |
 | System Tests | 6 |
 
@@ -61,11 +61,11 @@ requirements. Specification IDs with no software requirement stay in
 
 | Reach | Count |
 |-------|-------|
-| Linked specification IDs | 745 |
+| Linked specification IDs | 744 |
 | Reached by an integration test | 43 |
 | Reached by a system test | 26 |
 | Reached by integration or system | 50 |
-| Reached only by unit tests | 695 |
+| Reached only by unit tests | 694 |
 | Linked, with no test | 0 |
 
 ## Gaps Requiring Attention
