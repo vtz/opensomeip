@@ -53,7 +53,16 @@ transport::UdpTransportConfig make_sd_transport_config(const SdConfig& config) {
     return cfg;
 }
 
+std::atomic<void (*)()>& replay_before_commit_hook_slot() {
+    static std::atomic<void (*)()> hook{nullptr};
+    return hook;
+}
+
 }  // namespace
+
+OPENSOMEIP_API void set_replay_before_commit_hook(void (*hook)()) {
+    replay_before_commit_hook_slot().store(hook, std::memory_order_release);
+}
 
 /**
  * @brief Service Discovery Client implementation
@@ -254,10 +263,34 @@ public:
         return service_subscriptions_.erase(service_id) > 0;
     }
 
+    bool subscribe_eventgroup(uint16_t service_id, uint16_t instance_id, uint16_t eventgroup_id) {
+        // This overload still advertises the SD socket. Callers that receive
+        // events elsewhere pass that socket to the endpoint overload.
+        const transport::Endpoint sd_socket(
+            config_.unicast_address, transport_.get_local_endpoint().get_port());
+        return subscribe_eventgroup(service_id, instance_id, eventgroup_id, sd_socket);
+    }
+
     /** @implements REQ_SD_120_E01, REQ_SD_123_E01, REQ_SD_211, REQ_SD_230, REQ_SD_231, REQ_SD_232, REQ_SD_234, REQ_SD_240, REQ_SD_241, REQ_SD_270, REQ_SD_818, REQ_SD_331
      *  @satisfies feat_req_someipsd_818, feat_req_someipsd_322, feat_req_someipsd_1191, feat_req_someipsd_1192
      */
-    bool subscribe_eventgroup(uint16_t service_id, uint16_t instance_id, uint16_t eventgroup_id) {
+    bool subscribe_eventgroup(uint16_t service_id, uint16_t instance_id, uint16_t eventgroup_id,
+                              const transport::Endpoint& event_endpoint) {
+        if (!running_) {
+            return false;
+        }
+        // The option is IPv4. An unencodable address would otherwise be sent as 0.0.0.0.
+        // Port 0 is an unbound socket. The server nacks it, so do not store it.
+        if (!event_endpoint.is_ipv4() || event_endpoint.get_port() == 0) {
+            return false;
+        }
+        return commit_eventgroup_subscribe(service_id, instance_id, eventgroup_id,
+                                            &event_endpoint);
+    }
+
+    bool commit_eventgroup_subscribe(uint16_t service_id, uint16_t instance_id,
+                                     uint16_t eventgroup_id,
+                                     const transport::Endpoint* replacement) {
         if (!running_) {
             return false;
         }
@@ -296,53 +329,72 @@ public:
         bool have_prior = false;
         EventGroupSubscription prior;
         uint8_t subscribe_major = offered_major;
-        {
-            platform::ScopedLock const lock(eventgroup_subscriptions_mutex_);
-            // Cap at membership bound in both static and dynamic builds so an
-            // admitted subscription cannot outgrow multicast_memberships_.
-            if (eventgroup_subscriptions_.size() >= MAX_MULTICAST_MEMBERSHIPS &&
-                eventgroup_subscriptions_.find(key) == eventgroup_subscriptions_.end()) {
-                return false;
-            }
-            EventGroupSubscription sub;
-            sub.service_id = service_id;
-            sub.instance_id = instance_id;
-            sub.eventgroup_id = eventgroup_id;
-            sub.ttl_seconds = 3600;
-            sub.state = SubscriptionState::PENDING_ACK;
-            // Preserve prior multicast ownership across replay / resubscribe so
-            // a later ACK does not double-acquire the same group.
-            const auto existing = eventgroup_subscriptions_.find(key);
-            if (existing != eventgroup_subscriptions_.end()) {
-                have_prior = true;
-                prior = existing->second;
-                stop_major = existing->second.major_version;
-                sub.multicast_group = existing->second.multicast_group;
-                const auto& prior = existing->second;
-                const bool ttl_alive = prior.ttl_seconds > 0 &&
-                    (std::chrono::steady_clock::now() - prior.timestamp) <
-                        std::chrono::seconds(prior.ttl_seconds);
-                // An active subscription is not asked for initial events again.
-                // Pending, rejected, requested (including post-reboot), and
-                // expired subscriptions do request them.
-                if (prior.state == SubscriptionState::SUBSCRIBED && ttl_alive) {
-                    request_initial = false;
-                } else if (prior.state == SubscriptionState::PENDING_ACK && !peer_explicit) {
-                    // A legacy server ignores the Initial Data Requested bit and
-                    // treats a repeated Subscribe as a renewal. Stop + Subscribe
-                    // in the same datagram makes the repetition a new subscription.
-                    legacy_missed_ack = true;
-                }
-            }
-            if (!have_offered_major && !have_prior) {
-                return false;
-            }
-            if (!have_offered_major) {
-                subscribe_major = stop_major;
-            }
-            sub.major_version = subscribe_major;
-            eventgroup_subscriptions_[key] = sub;
+        transport::Endpoint advertised;
+        // Offer state is taken above and released before this lock.
+        // commit_unicast_send then takes SdSessionState::mutex_ (or
+        // session_id_mutex_) and does not take eventgroup_subscriptions_mutex_.
+        // Holding this mutex through the send keeps the endpoint option and the
+        // stored socket the same: a later subscribe waits, and a replay cannot
+        // transmit an endpoint it copied before that subscribe.
+        platform::ScopedLock const lock(eventgroup_subscriptions_mutex_);
+        // Cap at membership bound in both static and dynamic builds so an
+        // admitted subscription cannot outgrow multicast_memberships_.
+        auto existing = eventgroup_subscriptions_.find(key);
+        if (eventgroup_subscriptions_.size() >= MAX_MULTICAST_MEMBERSHIPS &&
+            existing == eventgroup_subscriptions_.end()) {
+            return false;
         }
+        // Replay names the socket stored now. Marking requested makes the
+        // initial-data decision below ask for events after a reboot.
+        if (replacement == nullptr) {
+            if (existing == eventgroup_subscriptions_.end()) {
+                return false;
+            }
+            existing->second.state = SubscriptionState::REQUESTED;
+        }
+        EventGroupSubscription sub;
+        sub.service_id = service_id;
+        sub.instance_id = instance_id;
+        sub.eventgroup_id = eventgroup_id;
+        sub.ttl_seconds = 3600;
+        sub.state = SubscriptionState::PENDING_ACK;
+        // Preserve prior multicast ownership across replay / resubscribe so
+        // a later ACK does not double-acquire the same group.
+        if (existing != eventgroup_subscriptions_.end()) {
+            have_prior = true;
+            prior = existing->second;
+            stop_major = existing->second.major_version;
+            sub.multicast_group = existing->second.multicast_group;
+            const auto& stored = existing->second;
+            const bool ttl_alive = stored.ttl_seconds > 0 &&
+                (std::chrono::steady_clock::now() - stored.timestamp) <
+                    std::chrono::seconds(stored.ttl_seconds);
+            // An active subscription is not asked for initial events again.
+            // Pending, rejected, requested (including post-reboot), and
+            // expired subscriptions do request them.
+            if (stored.state == SubscriptionState::SUBSCRIBED && ttl_alive) {
+                request_initial = false;
+            } else if (stored.state == SubscriptionState::PENDING_ACK && !peer_explicit) {
+                // A legacy server ignores the Initial Data Requested bit and
+                // treats a repeated Subscribe as a renewal. Stop + Subscribe
+                // in the same datagram makes the repetition a new subscription.
+                legacy_missed_ack = true;
+            }
+        }
+        if (replacement == nullptr) {
+            sub.event_endpoint = existing->second.event_endpoint;
+        } else {
+            sub.event_endpoint = *replacement;
+        }
+        advertised = sub.event_endpoint;
+        if (!have_offered_major && !have_prior) {
+            return false;
+        }
+        if (!have_offered_major) {
+            subscribe_major = stop_major;
+        }
+        sub.major_version = subscribe_major;
+        eventgroup_subscriptions_[key] = sub;
 
         EventGroupEntry subscribe_entry(EntryType::SUBSCRIBE_EVENTGROUP);
         subscribe_entry.set_service_id(service_id);
@@ -352,7 +404,12 @@ public:
         subscribe_entry.set_ttl(3600);
         subscribe_entry.set_initial_data_requested(request_initial);
 
-        subscribe_entry.set_index1(0);
+        // A legacy StopSubscribe must name the socket already registered.
+        // When that socket changed, it is option 0 and the new Subscribe is option 1.
+        // An unchanged socket stays a single shared option.
+        const bool stop_names_prior =
+            legacy_missed_ack && !(prior.event_endpoint == advertised);
+        subscribe_entry.set_index1(stop_names_prior ? 1 : 0);
         subscribe_entry.set_num_opts1(1);
 
         SdMessage sd_message;
@@ -375,9 +432,16 @@ public:
             return false;
         }
 
+        if (stop_names_prior) {
+            IPv4EndpointOption prior_option;
+            prior_option.set_ipv4_address_from_string(prior.event_endpoint.get_address());
+            prior_option.set_port(prior.event_endpoint.get_port());
+            prior_option.set_protocol(0x11);  // UDP
+            sd_message.add_option(std::move(prior_option));
+        }
         IPv4EndpointOption endpoint_option;
-        endpoint_option.set_ipv4_address_from_string(config_.unicast_address);
-        endpoint_option.set_port(transport_.get_local_endpoint().get_port());
+        endpoint_option.set_ipv4_address_from_string(advertised.get_address());
+        endpoint_option.set_port(advertised.get_port());
         endpoint_option.set_protocol(0x11);  // UDP
         sd_message.add_option(std::move(endpoint_option));
 
@@ -805,16 +869,17 @@ private:
     /**
      * @brief Put back the subscription a failed replacement overwrote.
      *
-     * Erasing that record would also drop multicast ownership the peer still
-     * has, and a later StopSubscribe would name the cached offer major.
+     * Caller holds eventgroup_subscriptions_mutex_. Erasing that record would
+     * also drop multicast ownership the peer still has, and a later
+     * StopSubscribe would name the cached offer major. A record inserted by
+     * this send has an empty multicast group, so erasing it releases nothing.
      */
     void restore_or_erase_subscription(uint64_t key, bool have_prior,
                                        const EventGroupSubscription& prior) {
         if (!have_prior) {
-            erase_eventgroup_subscription(key);
+            eventgroup_subscriptions_.erase(key);
             return;
         }
-        platform::ScopedLock const lock(eventgroup_subscriptions_mutex_);
         eventgroup_subscriptions_[key] = prior;
     }
 
@@ -1458,31 +1523,31 @@ private:
     }
 
     void replay_subscriptions(uint16_t service_id, uint16_t instance_id) {
-        platform::Vector<EventGroupSubscription> subs_to_renew;
+        platform::Vector<uint64_t> keys;
 
         {
             platform::ScopedLock const lock(eventgroup_subscriptions_mutex_);
             for (const auto& eg : eventgroup_subscriptions_) {
                 if (eg.second.service_id == service_id &&
                     eg.second.instance_id == instance_id) {
-                    subs_to_renew.push_back(eg.second);
+                    keys.push_back(eg.first);
                 }
             }
         }
 
-        {
-            platform::ScopedLock const lock(eventgroup_subscriptions_mutex_);
-            for (auto& eg : eventgroup_subscriptions_) {
-                if (eg.second.service_id == service_id &&
-                    eg.second.instance_id == instance_id) {
-                    eg.second.state = SubscriptionState::REQUESTED;
-                }
+        for (const uint64_t key : keys) {
+            // The hook runs before the Subscribe is committed and without the
+            // subscription mutex, so it can store a newer event socket first.
+            void (*hook)() = replay_before_commit_hook_slot().load(std::memory_order_acquire);
+            if (hook != nullptr) {
+                hook();
             }
-        }
-
-        for (const auto& sub : subs_to_renew) {
-            subscribe_eventgroup(sub.service_id, sub.instance_id,
-                                 sub.eventgroup_id);
+            const auto replay_service = static_cast<uint16_t>(key >> 32U);
+            const auto replay_instance = static_cast<uint16_t>((key >> 16U) & 0xFFFFU);
+            const auto replay_eventgroup = static_cast<uint16_t>(key & 0xFFFFU);
+            // nullptr keeps the endpoint stored when this Subscribe is committed.
+            static_cast<void>(commit_eventgroup_subscribe(
+                replay_service, replay_instance, replay_eventgroup, nullptr));
         }
     }
 };
@@ -1574,6 +1639,11 @@ bool SdClient::unsubscribe_service(uint16_t service_id) {
 
 bool SdClient::subscribe_eventgroup(uint16_t service_id, uint16_t instance_id, uint16_t eventgroup_id) {
     return impl()->subscribe_eventgroup(service_id, instance_id, eventgroup_id);
+}
+
+bool SdClient::subscribe_eventgroup(uint16_t service_id, uint16_t instance_id, uint16_t eventgroup_id,
+                                    const transport::Endpoint& event_endpoint) {
+    return impl()->subscribe_eventgroup(service_id, instance_id, eventgroup_id, event_endpoint);
 }
 
 bool SdClient::unsubscribe_eventgroup(uint16_t service_id, uint16_t instance_id, uint16_t eventgroup_id) {

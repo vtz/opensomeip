@@ -2958,6 +2958,474 @@ TEST_F(SdIntegrationTest, SubscribeAckIgnoresDifferentMajor) {
 }
 
 /**
+ * @test_case TC_SD_SUBSCRIBE_ENDPOINT
+ * @tests REQ_SD_270
+ * @brief The new overload names the event socket; the old one still names the SD port.
+ */
+TEST_F(SdIntegrationTest, SubscribeEventEndpointOverload) {
+    const uint16_t client_port = get_unique_port();
+    const uint16_t offerer_sd_port = get_unique_port();
+    auto client_config = create_test_config(get_unique_port(), client_port);
+    const transport::Endpoint event_endpoint("192.0.2.10", 41234);
+
+    SdClient client(client_config);
+    ASSERT_TRUE(client.initialize());
+
+    transport::UdpTransportConfig offerer_cfg;
+    offerer_cfg.blocking = false;
+    transport::UdpTransport offerer(transport::Endpoint("0.0.0.0", offerer_sd_port), offerer_cfg);
+    ASSERT_EQ(offerer.start(), Result::SUCCESS);
+
+    auto offer_msg = build_offer_service_message(0x1234, 0x0001, 30, "127.0.0.1", 30509);
+    ASSERT_EQ(offerer.send_message(offer_msg, transport::Endpoint("127.0.0.1", client_port)),
+              Result::SUCCESS);
+
+    bool offer_seen = false;
+    for (int i = 0; i < 50 && !offer_seen; ++i) {
+        offer_seen = !client.get_available_services(0x1234).empty();
+        if (!offer_seen) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        }
+    }
+    if (!offer_seen) {
+        offerer.stop();
+        client.shutdown();
+        GTEST_SKIP() << "Offer not received (loopback may be unavailable)";
+    }
+
+    auto wait_option = [&](const char* address, uint16_t port) {
+        bool matched = false;
+        auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(1500);
+        while (std::chrono::steady_clock::now() < deadline && !matched) {
+            auto msg = offerer.receive_message();
+            if (!msg) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                continue;
+            }
+            SdMessage sd_msg;
+            if (!sd_msg.deserialize(msg->get_payload())) {
+                continue;
+            }
+            const EventGroupEntry* subscribe = nullptr;
+            for (const auto& entry_var : sd_msg.get_entries()) {
+                if (const auto* eg = std::get_if<EventGroupEntry>(&entry_var)) {
+                    if (eg->get_type() == EntryType::SUBSCRIBE_EVENTGROUP && eg->get_ttl() > 0) {
+                        subscribe = eg;
+                    }
+                }
+            }
+            if (subscribe == nullptr || sd_msg.get_options().empty()) {
+                continue;
+            }
+            const auto* option = std::get_if<IPv4EndpointOption>(&sd_msg.get_options()[0]);
+            if (option == nullptr) {
+                continue;
+            }
+            EXPECT_EQ(subscribe->get_index1(), 0);
+            EXPECT_EQ(subscribe->get_num_opts1(), 1);
+            EXPECT_EQ(option->get_protocol(), 0x11);
+            EXPECT_EQ(option->get_ipv4_address_string(), address);
+            EXPECT_EQ(option->get_port(), port);
+            matched = true;
+        }
+        return matched;
+    };
+
+    using Subscribe3 = bool (SdClient::*)(uint16_t, uint16_t, uint16_t);
+    const Subscribe3 select_three_arg = &SdClient::subscribe_eventgroup;
+    static_cast<void>(select_three_arg);
+
+    EXPECT_FALSE(client.subscribe_eventgroup(
+        0x1234, 0x0001, 0x0003, transport::Endpoint("2001:db8::1", 41234)));
+    EXPECT_EQ(client.get_eventgroup_subscription_state(0x1234, 0x0001, 0x0003),
+              SubscriptionState::REQUESTED);
+    EXPECT_FALSE(client.subscribe_eventgroup(
+        0x1234, 0x0001, 0x0004, transport::Endpoint("192.0.2.10", 0)));
+    EXPECT_EQ(client.get_eventgroup_subscription_state(0x1234, 0x0001, 0x0004),
+              SubscriptionState::REQUESTED);
+
+    ASSERT_TRUE(client.subscribe_eventgroup(0x1234, 0x0001, 0x0001));
+    const bool sd_port = wait_option("127.0.0.1", client_port);
+    ASSERT_TRUE(client.subscribe_eventgroup(0x1234, 0x0001, 0x0002, event_endpoint));
+    const bool event_port = wait_option(event_endpoint.get_address().c_str(),
+                                        event_endpoint.get_port());
+
+    offerer.stop();
+    client.shutdown();
+    EXPECT_TRUE(sd_port);
+    EXPECT_TRUE(event_port);
+}
+
+/**
+ * @test_case TC_SD_SUBSCRIBE_ENDPOINT_LEGACY_STOP
+ * @tests REQ_SD_270
+ * @brief A legacy StopSubscribe names the previous event socket when it changes.
+ */
+TEST_F(SdIntegrationTest, SubscribeLegacyStopNamesPreviousEndpoint) {
+    const uint16_t client_port = get_unique_port();
+    const uint16_t offerer_sd_port = get_unique_port();
+    auto client_config = create_test_config(get_unique_port(), client_port);
+    const transport::Endpoint endpoint_a("192.0.2.10", 41011);
+    const transport::Endpoint endpoint_b("192.0.2.11", 41012);
+
+    SdClient client(client_config);
+    ASSERT_TRUE(client.initialize());
+
+    transport::UdpTransportConfig offerer_cfg;
+    offerer_cfg.blocking = false;
+    transport::UdpTransport offerer(transport::Endpoint("0.0.0.0", offerer_sd_port), offerer_cfg);
+    ASSERT_EQ(offerer.start(), Result::SUCCESS);
+
+    auto offer_msg = build_offer_service_message(0x1234, 0x0001, 30, "127.0.0.1", 30509);
+    ASSERT_EQ(offerer.send_message(offer_msg, transport::Endpoint("127.0.0.1", client_port)),
+              Result::SUCCESS);
+
+    bool offer_seen = false;
+    for (int i = 0; i < 50 && !offer_seen; ++i) {
+        offer_seen = !client.get_available_services(0x1234).empty();
+        if (!offer_seen) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        }
+    }
+    if (!offer_seen) {
+        offerer.stop();
+        client.shutdown();
+        GTEST_SKIP() << "Offer not received (loopback may be unavailable)";
+    }
+
+    auto next_sd = [&](SdMessage& out) {
+        auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(1500);
+        while (std::chrono::steady_clock::now() < deadline) {
+            auto msg = offerer.receive_message();
+            if (!msg) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                continue;
+            }
+            SdMessage sd_msg;
+            if (!sd_msg.deserialize(msg->get_payload())) {
+                continue;
+            }
+            bool subscribe = false;
+            for (const auto& entry_var : sd_msg.get_entries()) {
+                if (const auto* eg = std::get_if<EventGroupEntry>(&entry_var)) {
+                    if (eg->get_type() == EntryType::SUBSCRIBE_EVENTGROUP && eg->get_ttl() > 0) {
+                        subscribe = true;
+                    }
+                }
+            }
+            if (!subscribe) {
+                continue;
+            }
+            out = std::move(sd_msg);
+            return true;
+        }
+        return false;
+    };
+
+    ASSERT_TRUE(client.subscribe_eventgroup(0x1234, 0x0001, 0x0001, endpoint_a));
+    SdMessage first;
+    ASSERT_TRUE(next_sd(first));
+
+    ASSERT_TRUE(client.subscribe_eventgroup(0x1234, 0x0001, 0x0001, endpoint_b));
+    SdMessage replaced;
+    ASSERT_TRUE(next_sd(replaced));
+    const EventGroupEntry* stop = nullptr;
+    const EventGroupEntry* subscribe = nullptr;
+    for (const auto& entry_var : replaced.get_entries()) {
+        if (const auto* eg = std::get_if<EventGroupEntry>(&entry_var)) {
+            if (eg->get_type() == EntryType::STOP_SUBSCRIBE_EVENTGROUP && eg->get_ttl() == 0) {
+                stop = eg;
+            } else if (eg->get_type() == EntryType::SUBSCRIBE_EVENTGROUP && eg->get_ttl() > 0) {
+                subscribe = eg;
+            }
+        }
+    }
+    ASSERT_NE(stop, nullptr);
+    ASSERT_NE(subscribe, nullptr);
+    EXPECT_EQ(stop->get_index1(), 0);
+    EXPECT_EQ(stop->get_num_opts1(), 1);
+    EXPECT_EQ(subscribe->get_index1(), 1);
+    EXPECT_EQ(subscribe->get_num_opts1(), 1);
+    ASSERT_EQ(replaced.get_options().size(), 2u);
+    const auto* prior_option = std::get_if<IPv4EndpointOption>(&replaced.get_options()[0]);
+    const auto* next_option = std::get_if<IPv4EndpointOption>(&replaced.get_options()[1]);
+    ASSERT_NE(prior_option, nullptr);
+    ASSERT_NE(next_option, nullptr);
+    EXPECT_EQ(prior_option->get_ipv4_address_string(), endpoint_a.get_address());
+    EXPECT_EQ(prior_option->get_port(), endpoint_a.get_port());
+    EXPECT_EQ(next_option->get_ipv4_address_string(), endpoint_b.get_address());
+    EXPECT_EQ(next_option->get_port(), endpoint_b.get_port());
+
+    ASSERT_TRUE(client.subscribe_eventgroup(0x1234, 0x0001, 0x0001, endpoint_b));
+    SdMessage renewed;
+    ASSERT_TRUE(next_sd(renewed));
+    const EventGroupEntry* renewed_stop = nullptr;
+    const EventGroupEntry* renewed_subscribe = nullptr;
+    for (const auto& entry_var : renewed.get_entries()) {
+        if (const auto* eg = std::get_if<EventGroupEntry>(&entry_var)) {
+            if (eg->get_type() == EntryType::STOP_SUBSCRIBE_EVENTGROUP && eg->get_ttl() == 0) {
+                renewed_stop = eg;
+            } else if (eg->get_type() == EntryType::SUBSCRIBE_EVENTGROUP && eg->get_ttl() > 0) {
+                renewed_subscribe = eg;
+            }
+        }
+    }
+    ASSERT_NE(renewed_stop, nullptr);
+    ASSERT_NE(renewed_subscribe, nullptr);
+    EXPECT_EQ(renewed_stop->get_index1(), 0);
+    EXPECT_EQ(renewed_subscribe->get_index1(), 0);
+    ASSERT_EQ(renewed.get_options().size(), 1u);
+    const auto* same_option = std::get_if<IPv4EndpointOption>(&renewed.get_options()[0]);
+    ASSERT_NE(same_option, nullptr);
+    EXPECT_EQ(same_option->get_port(), endpoint_b.get_port());
+
+    offerer.stop();
+    client.shutdown();
+}
+
+/**
+ * @test_case TC_SD_SUBSCRIBE_ENDPOINT_REPLAY
+ * @tests REQ_SD_270, REQ_SD_340
+ * @brief A reboot replay keeps the event socket from the original Subscribe.
+ */
+TEST_F(SdIntegrationTest, SubscribeReplayKeepsEventEndpoint) {
+    const uint16_t client_port = get_unique_port();
+    const uint16_t offerer_sd_port = get_unique_port();
+    auto client_config = create_test_config(get_unique_port(), client_port);
+    const transport::Endpoint event_endpoint("192.0.2.10", 41234);
+
+    SdClient client(client_config);
+    ASSERT_TRUE(client.initialize());
+
+    transport::UdpTransportConfig offerer_cfg;
+    offerer_cfg.blocking = false;
+    transport::UdpTransport offerer(transport::Endpoint("0.0.0.0", offerer_sd_port), offerer_cfg);
+    ASSERT_EQ(offerer.start(), Result::SUCCESS);
+
+    auto offer_msg = build_offer_service_message(0x1234, 0x0001, 30, "127.0.0.1", 30509);
+    ASSERT_EQ(offerer.send_message(offer_msg, transport::Endpoint("127.0.0.1", client_port)),
+              Result::SUCCESS);
+
+    bool offer_seen = false;
+    for (int i = 0; i < 50 && !offer_seen; ++i) {
+        offer_seen = !client.get_available_services(0x1234).empty();
+        if (!offer_seen) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        }
+    }
+    if (!offer_seen) {
+        offerer.stop();
+        client.shutdown();
+        GTEST_SKIP() << "Offer not received (loopback may be unavailable)";
+    }
+
+    auto wait_event_port = [&]() {
+        auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(1500);
+        while (std::chrono::steady_clock::now() < deadline) {
+            auto msg = offerer.receive_message();
+            if (!msg) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                continue;
+            }
+            SdMessage sd_msg;
+            if (!sd_msg.deserialize(msg->get_payload())) {
+                continue;
+            }
+            bool subscribe = false;
+            for (const auto& entry_var : sd_msg.get_entries()) {
+                if (const auto* eg = std::get_if<EventGroupEntry>(&entry_var)) {
+                    if (eg->get_type() == EntryType::SUBSCRIBE_EVENTGROUP && eg->get_ttl() > 0) {
+                        subscribe = true;
+                    }
+                }
+            }
+            if (!subscribe || sd_msg.get_options().empty()) {
+                continue;
+            }
+            const auto* option = std::get_if<IPv4EndpointOption>(&sd_msg.get_options()[0]);
+            if (option == nullptr) {
+                continue;
+            }
+            EXPECT_EQ(option->get_ipv4_address_string(), event_endpoint.get_address());
+            EXPECT_EQ(option->get_port(), event_endpoint.get_port());
+            EXPECT_EQ(option->get_protocol(), 0x11);
+            return true;
+        }
+        return false;
+    };
+
+    ASSERT_TRUE(client.subscribe_eventgroup(0x1234, 0x0001, 0x0001, event_endpoint));
+    const bool first = wait_event_port();
+    ASSERT_TRUE(first);
+
+    ASSERT_EQ(offerer.send_message(offer_msg, transport::Endpoint("127.0.0.1", client_port)),
+              Result::SUCCESS);
+    const bool replayed = wait_event_port();
+
+    offerer.stop();
+    client.shutdown();
+    EXPECT_TRUE(replayed);
+}
+
+namespace someip::sd {
+OPENSOMEIP_API void set_replay_before_commit_hook(void (*hook)());
+}  // namespace someip::sd
+
+namespace {
+
+struct ReplayEndpointGap {
+    SdClient* client{nullptr};
+    uint16_t service_id{0};
+    uint16_t instance_id{0};
+    uint16_t eventgroup_id{0};
+    transport::Endpoint endpoint{"192.0.2.11", 41002};
+    std::atomic<bool> stored{false};
+};
+
+ReplayEndpointGap replay_endpoint_gap;
+
+void store_endpoint_before_replay_send() {
+    SdClient* client = replay_endpoint_gap.client;
+    if (client == nullptr) {
+        return;
+    }
+    const bool stored = client->subscribe_eventgroup(
+        replay_endpoint_gap.service_id, replay_endpoint_gap.instance_id,
+        replay_endpoint_gap.eventgroup_id, replay_endpoint_gap.endpoint);
+    replay_endpoint_gap.stored.store(stored, std::memory_order_release);
+}
+
+struct ClearReplayEndpointGap {
+    ~ClearReplayEndpointGap() {
+        set_replay_before_commit_hook(nullptr);
+        replay_endpoint_gap.client = nullptr;
+        replay_endpoint_gap.stored.store(false, std::memory_order_relaxed);
+    }
+};
+
+}  // namespace
+
+/**
+ * @test_case TC_SD_SUBSCRIBE_ENDPOINT_REPLAY_RACE
+ * @tests REQ_SD_270, REQ_SD_340
+ * @brief Replay sends the endpoint stored when that Subscribe is committed.
+ *
+ * Endpoint A is stored, then a reboot replays the subscription. Before that
+ * Subscribe is sent, subscribe_eventgroup stores endpoint B. The replayed
+ * datagram and the endpoint left in the map both name B.
+ */
+TEST_F(SdIntegrationTest, SubscribeReplayDoesNotOverwriteNewerEndpoint) {
+    const ClearReplayEndpointGap clear_gap;
+    const uint16_t client_port = get_unique_port();
+    const uint16_t offerer_sd_port = get_unique_port();
+    auto client_config = create_test_config(get_unique_port(), client_port);
+    const transport::Endpoint endpoint_a("192.0.2.10", 41001);
+    const transport::Endpoint endpoint_b("192.0.2.11", 41002);
+
+    SdClient client(client_config);
+    ASSERT_TRUE(client.initialize());
+
+    transport::UdpTransportConfig offerer_cfg;
+    offerer_cfg.blocking = false;
+    transport::UdpTransport offerer(transport::Endpoint("0.0.0.0", offerer_sd_port), offerer_cfg);
+    ASSERT_EQ(offerer.start(), Result::SUCCESS);
+
+    auto offer_msg = build_offer_service_message(0x1234, 0x0001, 30, "127.0.0.1", 30509);
+    ASSERT_EQ(offerer.send_message(offer_msg, transport::Endpoint("127.0.0.1", client_port)),
+              Result::SUCCESS);
+
+    bool offer_seen = false;
+    for (int i = 0; i < 50 && !offer_seen; ++i) {
+        offer_seen = !client.get_available_services(0x1234).empty();
+        if (!offer_seen) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        }
+    }
+    if (!offer_seen) {
+        offerer.stop();
+        client.shutdown();
+        GTEST_SKIP() << "Offer not received (loopback may be unavailable)";
+    }
+
+    auto next_subscribe_endpoint = [&](transport::Endpoint& out) {
+        auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(1500);
+        while (std::chrono::steady_clock::now() < deadline) {
+            auto msg = offerer.receive_message();
+            if (!msg) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                continue;
+            }
+            SdMessage sd_msg;
+            if (!sd_msg.deserialize(msg->get_payload())) {
+                continue;
+            }
+            const EventGroupEntry* subscribe = nullptr;
+            for (const auto& entry_var : sd_msg.get_entries()) {
+                if (const auto* eg = std::get_if<EventGroupEntry>(&entry_var)) {
+                    if (eg->get_type() == EntryType::SUBSCRIBE_EVENTGROUP && eg->get_ttl() > 0) {
+                        subscribe = eg;
+                    }
+                }
+            }
+            if (subscribe == nullptr ||
+                subscribe->get_index1() >= sd_msg.get_options().size()) {
+                continue;
+            }
+            const auto* option = std::get_if<IPv4EndpointOption>(
+                &sd_msg.get_options()[subscribe->get_index1()]);
+            if (option == nullptr) {
+                continue;
+            }
+            out = transport::Endpoint(option->get_ipv4_address_string(), option->get_port());
+            return true;
+        }
+        return false;
+    };
+
+    ASSERT_TRUE(client.subscribe_eventgroup(0x1234, 0x0001, 0x0001, endpoint_a));
+    transport::Endpoint seen("0.0.0.0", 0);
+    ASSERT_TRUE(next_subscribe_endpoint(seen));
+    EXPECT_EQ(seen.get_address(), endpoint_a.get_address());
+    EXPECT_EQ(seen.get_port(), endpoint_a.get_port());
+
+    replay_endpoint_gap.client = &client;
+    replay_endpoint_gap.service_id = 0x1234;
+    replay_endpoint_gap.instance_id = 0x0001;
+    replay_endpoint_gap.eventgroup_id = 0x0001;
+    replay_endpoint_gap.endpoint = endpoint_b;
+    replay_endpoint_gap.stored.store(false, std::memory_order_relaxed);
+    set_replay_before_commit_hook(&store_endpoint_before_replay_send);
+
+    ASSERT_EQ(offerer.send_message(offer_msg, transport::Endpoint("127.0.0.1", client_port)),
+              Result::SUCCESS);
+
+    transport::Endpoint replaced("0.0.0.0", 0);
+    transport::Endpoint replayed("0.0.0.0", 0);
+    const bool saw_replacement = next_subscribe_endpoint(replaced);
+    const bool saw_replay = next_subscribe_endpoint(replayed);
+    EXPECT_TRUE(replay_endpoint_gap.stored.load(std::memory_order_acquire));
+    ASSERT_TRUE(saw_replacement);
+    ASSERT_TRUE(saw_replay);
+    EXPECT_EQ(replaced.get_address(), endpoint_b.get_address());
+    EXPECT_EQ(replaced.get_port(), endpoint_b.get_port());
+    EXPECT_EQ(replayed.get_address(), endpoint_b.get_address());
+    EXPECT_EQ(replayed.get_port(), endpoint_b.get_port());
+
+    set_replay_before_commit_hook(nullptr);
+    replay_endpoint_gap.client = nullptr;
+
+    ASSERT_EQ(offerer.send_message(offer_msg, transport::Endpoint("127.0.0.1", client_port)),
+              Result::SUCCESS);
+    transport::Endpoint still_stored("0.0.0.0", 0);
+    ASSERT_TRUE(next_subscribe_endpoint(still_stored));
+    EXPECT_EQ(still_stored.get_address(), endpoint_b.get_address());
+    EXPECT_EQ(still_stored.get_port(), endpoint_b.get_port());
+
+    offerer.stop();
+    client.shutdown();
+}
+
+/**
  * @test_case TC_SD_SPEC_613
  * @tests REQ_SD_119, feat_req_someipsd_613
  * @brief Client activates the subscription when SubscribeEventgroupAck (TTL>0) arrives.
