@@ -484,6 +484,102 @@ bool read_ipv6_option_tail(const platform::ByteBuffer& data, size_t& offset,
     return true;
 }
 
+int hex_value(char c)
+{
+    if (c >= '0' && c <= '9') {
+        return static_cast<int>(c - '0');
+    }
+    if (c >= 'a' && c <= 'f') {
+        return static_cast<int>(c - 'a') + 10;
+    }
+    if (c >= 'A' && c <= 'F') {
+        return static_cast<int>(c - 'A') + 10;
+    }
+    return -1;
+}
+
+bool parse_ipv6_text(const char* text, std::array<uint8_t, 16>& out)
+{
+    if (text == nullptr || text[0] == '\0') {
+        return false;
+    }
+    uint16_t groups[8]{};
+    int count = 0;
+    int compress = -1;
+    const char* p = text;
+    if (p[0] == ':') {
+        if (p[1] != ':') {
+            return false;
+        }
+        compress = 0;
+        p += 2;
+        if (*p == '\0') {
+            out.fill(0);
+            return true;
+        }
+    }
+    while (*p != '\0') {
+        if (count >= 8 || hex_value(*p) < 0) {
+            return false;
+        }
+        unsigned value = 0;
+        int digits = 0;
+        while (digits < 4 && hex_value(*p) >= 0) {
+            value = (value << 4U) | static_cast<unsigned>(hex_value(*p));
+            ++digits;
+            ++p;
+        }
+        if (digits == 0 || hex_value(*p) >= 0) {
+            return false;
+        }
+        groups[count++] = static_cast<uint16_t>(value);
+        if (*p == '\0') {
+            break;
+        }
+        if (*p != ':') {
+            return false;
+        }
+        ++p;
+        if (*p == ':') {
+            if (compress >= 0) {
+                return false;
+            }
+            compress = count;
+            ++p;
+        }
+        else if (*p == '\0') {
+            return false;
+        }
+    }
+    if (compress < 0) {
+        if (count != 8) {
+            return false;
+        }
+    }
+    else {
+        const int missing = 8 - count;
+        if (missing < 1) {
+            return false;
+        }
+        uint16_t expanded[8]{};
+        const int tail = count - compress;
+        for (int i = 0; i < compress; ++i) {
+            expanded[i] = groups[i];
+        }
+        for (int i = 0; i < tail; ++i) {
+            expanded[8 - tail + i] = groups[compress + i];
+        }
+        for (int i = 0; i < 8; ++i) {
+            groups[i] = expanded[i];
+        }
+    }
+    for (int i = 0; i < 8; ++i) {
+        out[static_cast<size_t>(i * 2)] = static_cast<uint8_t>((groups[i] >> 8U) & 0xFFU);
+        out[static_cast<size_t>((i * 2) + 1)] = static_cast<uint8_t>(groups[i] & 0xFFU);
+    }
+    return true;
+}
+
 platform::String<> format_ipv6_address(const std::array<uint8_t, 16>& address) {
     // Uncompressed 8-hextet form; codecs do not require AF_INET6.
     std::array<char, 40> buffer{};
@@ -507,6 +603,15 @@ platform::String<> format_ipv6_address(const std::array<uint8_t, 16>& address) {
 }
 
 }  // namespace
+
+platform::String<> canonical_ipv6_address(const platform::String<>& text)
+{
+    std::array<uint8_t, 16> raw{};
+    if (!parse_ipv6_text(text.c_str(), raw)) {
+        return text;
+    }
+    return format_ipv6_address(raw);
+}
 
 /** @implements REQ_SD_067, REQ_SD_068, REQ_SD_069, REQ_SD_070, REQ_SD_233
  *  @satisfies feat_req_someipsd_140, feat_req_someipsd_163, feat_req_someipsd_164 */
@@ -886,6 +991,16 @@ bool SdMessage::deserialize(const platform::ByteBuffer& data) {
             options_.emplace_back(std::move(option));
         }
         else if (option_type == OptionType::IPV6_SD_ENDPOINT) {
+            if (offset + 2 > options_end) {
+                return false;
+            }
+            const auto declared = static_cast<uint16_t>(
+                (static_cast<uint32_t>(data[offset]) << 8U) |
+                static_cast<uint32_t>(data[offset + 1]));
+            // Length, type, and the declared body must lie inside the options array.
+            if (static_cast<size_t>(offset) + 3U + static_cast<size_t>(declared) > options_end) {
+                return false;
+            }
             IPv6SdEndpointOption option;
             if (!option.deserialize(data, offset)) {
                 return false;
@@ -897,7 +1012,7 @@ bool SdMessage::deserialize(const platform::ByteBuffer& data) {
             if (wire_index == 0) {
                 ipv6_sd_endpoint_wire_first_ = true;
             }
-            if (wire_index <= 0xFFU) {
+            if (wire_index < ipv6_sd_endpoint_wire_bits_.size()) {
                 ipv6_sd_endpoint_wire_bits_.set(static_cast<std::size_t>(wire_index));
             }
         }
@@ -1034,10 +1149,8 @@ bool SdMessage::entry_references_ipv6_sd_endpoint(const SdEntry& entry) const
         const auto wire_hits = [this](uint8_t index, uint8_t count) {
             for (uint8_t i = 0; i < count; ++i) {
                 const unsigned pos = static_cast<unsigned>(index) + static_cast<unsigned>(i);
-                if (pos > 0xFFU) {
-                    continue;
-                }
-                if (ipv6_sd_endpoint_wire_bits_.test(pos)) {
+                if (pos < ipv6_sd_endpoint_wire_bits_.size() &&
+                    ipv6_sd_endpoint_wire_bits_.test(pos)) {
                     return true;
                 }
             }

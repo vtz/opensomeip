@@ -5189,10 +5189,27 @@ TEST_F(SdTest, IPv6SdEndpointOptionRoundTrip)
  */
 TEST_F(SdTest, IPv6SdEndpointOptionRejectsMalformedLength)
 {
-    platform::ByteBuffer data = {0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-                                 0x00, 0x00, 0x00, 0x04, 0x00, 0x14, 0x26, 0x00};
-    SdMessage message;
-    EXPECT_FALSE(message.deserialize(data));
+    IPv6SdEndpointOption option;
+    option.set_ipv6_address(ipv6_bytes_2001_db8_10());
+    option.set_port(30491);
+    option.set_protocol(0x11);
+    platform::ByteBuffer option_bytes = option.serialize();
+    ASSERT_EQ(option_bytes.size(), 24u);
+    option_bytes[1] = 0x14;
+
+    platform::ByteBuffer data(12, 0);
+    data[0] = 0xC0;
+    data[11] = static_cast<uint8_t>(option_bytes.size());
+    data.insert(data.end(), option_bytes.begin(), option_bytes.end());
+    SdMessage wrong_length;
+    EXPECT_FALSE(wrong_length.deserialize(data));
+
+    platform::ByteBuffer declared_short(12, 0);
+    declared_short[0] = 0xC0;
+    declared_short[11] = 4;
+    declared_short.insert(declared_short.end(), option.serialize().begin(), option.serialize().end());
+    SdMessage past_array;
+    EXPECT_FALSE(past_array.deserialize(declared_short));
 }
 
 /**
@@ -5469,6 +5486,163 @@ TEST_F(SdTest, IPv6SdEndpointSelectsRebootChannel)
                                   transport::Endpoint("2001:db8::2", 41001));
     EXPECT_EQ(unavailable.load(), 1);
     client.shutdown();
+}
+
+/**
+ * @test_case TC_SD_026_CANON
+ * @tests REQ_SD_123
+ * @brief A compressed source and the same address in 0x26 are one reboot channel.
+ */
+TEST_F(SdTest, IPv6SdEndpointCanonicalRebootChannel)
+{
+    someip::test::MulticastFake net;
+    SdClient client(quiet_sd_config(), net);
+    ASSERT_TRUE(client.initialize());
+    std::atomic<int> unavailable{0};
+    ASSERT_TRUE(client.subscribe_service(
+        0x1234, [](const ServiceInstance&) {},
+        [&unavailable](const ServiceInstance&) { unavailable.fetch_add(1); }));
+
+    IPv4EndpointOption service_ep;
+    service_ep.set_ipv4_address_from_string("192.0.2.40");
+    service_ep.set_port(30509);
+    service_ep.set_protocol(0x11);
+    ServiceEntry offer(EntryType::OFFER_SERVICE);
+    offer.set_service_id(0x1234);
+    offer.set_instance_id(0x0001);
+    offer.set_major_version(1);
+    offer.set_ttl(30);
+    offer.set_index1(0);
+    offer.set_num_opts1(1);
+    SdMessage first;
+    first.set_reboot(true);
+    first.set_unicast(true);
+    ASSERT_TRUE(first.add_entry(std::move(offer)));
+    ASSERT_TRUE(first.add_option(std::move(service_ep)));
+    const transport::Endpoint compressed("2001:db8::10", 30491);
+    auto listener = net.listener();
+    ASSERT_NE(listener, nullptr);
+    listener->on_message_received(sd_notification(std::move(first), 1), compressed);
+    EXPECT_EQ(unavailable.load(), 0);
+
+    IPv6SdEndpointOption sd_opt;
+    sd_opt.set_ipv6_address(ipv6_bytes_2001_db8_10());
+    sd_opt.set_port(30491);
+    sd_opt.set_protocol(0x11);
+    IPv4EndpointOption service_again;
+    service_again.set_ipv4_address_from_string("192.0.2.40");
+    service_again.set_port(30509);
+    service_again.set_protocol(0x11);
+    ServiceEntry reboot_offer(EntryType::OFFER_SERVICE);
+    reboot_offer.set_service_id(0x1234);
+    reboot_offer.set_instance_id(0x0001);
+    reboot_offer.set_major_version(1);
+    reboot_offer.set_ttl(30);
+    reboot_offer.set_index1(1);
+    reboot_offer.set_num_opts1(1);
+    SdMessage second;
+    second.set_reboot(true);
+    second.set_unicast(true);
+    ASSERT_TRUE(second.add_entry(std::move(reboot_offer)));
+    ASSERT_TRUE(second.add_option(std::move(sd_opt)));
+    ASSERT_TRUE(second.add_option(std::move(service_again)));
+    listener->on_message_received(sd_notification(std::move(second), 1), compressed);
+    EXPECT_EQ(unavailable.load(), 1);
+    client.shutdown();
+}
+
+/**
+ * @test_case TC_SD_026_SESSION
+ * @tests REQ_SD_123
+ * @brief Compressed and expanded spellings of one IPv6 peer share a unicast session.
+ */
+TEST_F(SdTest, IPv6SdEndpointSharesUnicastSession)
+{
+    EXPECT_EQ(canonical_ipv6_address("2001:db8::10"), ipv6_text_2001_db8_10());
+    EXPECT_EQ(canonical_ipv6_address(ipv6_text_2001_db8_10()), ipv6_text_2001_db8_10());
+    EXPECT_EQ(canonical_ipv6_address("192.0.2.20"), "192.0.2.20");
+
+    someip::test::MulticastFake net;
+    SdServer server(quiet_sd_config(), net);
+    ASSERT_TRUE(server.initialize());
+    ServiceInstance svc(0x1234, 0x0001, 1, 0);
+    svc.ttl_seconds = 30;
+    ASSERT_TRUE(server.offer_service(svc, "192.0.2.40:30509", "", {}));
+    const size_t before = net.messages.size();
+
+    ServiceEntry find(EntryType::FIND_SERVICE);
+    find.set_service_id(0x1234);
+    find.set_instance_id(0x0001);
+    find.set_major_version(1);
+    find.set_ttl(3);
+    SdMessage first;
+    first.set_reboot(true);
+    first.set_unicast(true);
+    ASSERT_TRUE(first.add_entry(find));
+    const transport::Endpoint sender("2001:db8::10", 30491);
+    net.listener()->on_message_received(sd_notification(std::move(first), 1), sender);
+
+    IPv6SdEndpointOption sd_opt;
+    sd_opt.set_ipv6_address(ipv6_bytes_2001_db8_10());
+    sd_opt.set_port(30491);
+    sd_opt.set_protocol(0x11);
+    ServiceEntry second_find(EntryType::FIND_SERVICE);
+    second_find.set_service_id(0x1234);
+    second_find.set_instance_id(0x0001);
+    second_find.set_major_version(1);
+    second_find.set_ttl(3);
+    SdMessage second;
+    second.set_reboot(true);
+    second.set_unicast(true);
+    ASSERT_TRUE(second.add_entry(std::move(second_find)));
+    ASSERT_TRUE(second.add_option(std::move(sd_opt)));
+    net.listener()->on_message_received(sd_notification(std::move(second), 2), sender);
+
+    ASSERT_GE(net.messages.size(), before + 2);
+    EXPECT_EQ(net.messages[before].get_session_id(), 1);
+    EXPECT_EQ(net.messages[before + 1].get_session_id(), 2);
+    server.shutdown();
+}
+
+/**
+ * @test_case TC_SD_026_PAST_255
+ * @tests REQ_SD_123
+ * @brief A run that starts at index 255 still sees a 0x26 in the next position.
+ */
+TEST_F(SdTest, IPv6SdEndpointRunPastIndex255)
+{
+    EventGroupEntry subscribe(EntryType::SUBSCRIBE_EVENTGROUP);
+    subscribe.set_service_id(0x1234);
+    subscribe.set_instance_id(0x0001);
+    subscribe.set_eventgroup_id(0x0001);
+    subscribe.set_ttl(3);
+    subscribe.set_index1(0);
+    subscribe.set_num_opts1(1);
+    subscribe.set_index2(255);
+    subscribe.set_num_opts2(2);
+    SdMessage message;
+    message.set_reboot(true);
+    ASSERT_TRUE(message.add_entry(std::move(subscribe)));
+    IPv4EndpointOption endpoint;
+    endpoint.set_ipv4_address_from_string("192.0.2.40");
+    endpoint.set_port(30509);
+    endpoint.set_protocol(0x11);
+    ASSERT_TRUE(message.add_option(std::move(endpoint)));
+    for (int i = 1; i < 256; ++i) {
+        if (!message.add_option(ConfigurationOption{})) {
+            GTEST_SKIP() << "Option storage cannot hold a run past index 255";
+        }
+    }
+    IPv6SdEndpointOption sd_opt;
+    sd_opt.set_ipv6_address(ipv6_bytes_2001_db8_10());
+    sd_opt.set_port(30491);
+    sd_opt.set_protocol(0x11);
+    ASSERT_TRUE(message.add_option(std::move(sd_opt)));
+
+    SdMessage parsed;
+    ASSERT_TRUE(parsed.deserialize(message.serialize()));
+    const SdEntry* entry = get_entry_ptr(parsed.get_entries().front());
+    EXPECT_TRUE(parsed.entry_references_ipv6_sd_endpoint(*entry));
 }
 
 /**

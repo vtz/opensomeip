@@ -505,12 +505,20 @@ public:
     std::bitset<256> ipv4_sd_endpoint_wire_bits_;
     /// True when wire index 0 was an IPv6 SD Endpoint Option.
     bool ipv6_sd_endpoint_wire_first_{false};
-    /// Wire indexes of type 0x26 options. An entry index is 8 bits, so every index fits.
-    std::bitset<256> ipv6_sd_endpoint_wire_bits_;
+    /// Wire indexes of type 0x26 options. A run is an 8-bit index plus a 4-bit count, so it can reach index 269.
+    std::bitset<270> ipv6_sd_endpoint_wire_bits_;
 
     platform::Vector<SdEntryStorage> entries_;
     platform::Vector<SdOptionStorage> options_;
 };
+
+/**
+ * @brief Expanded IPv6 text for one address.
+ *
+ * Compressed and expanded spellings of the same address return the same
+ * eight-hextet string. Text that is not an IPv6 address is returned unchanged.
+ */
+platform::String<> canonical_ipv6_address(const platform::String<>& text);
 
 /**
  * @brief Stamp Unicast Flag=1 and Reboot Flag from the session counter.

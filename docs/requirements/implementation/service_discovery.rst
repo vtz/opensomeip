@@ -1615,12 +1615,12 @@ SD Option Handling
    :status: implemented
    :priority: medium
    :category: happy_path
-   :verification: Unit test: Round-trip a type 0x26 option, reject a bad length, and answer an IPv6 Find at the option address rather than the datagram source. An IPv4 datagram does not use 0x26.
+   :verification: Unit test: Round-trip a type 0x26 option. Reject a fully populated option whose length is not 0x0015, and reject a complete option that starts outside the declared options array. Answer an IPv6 Find at the option address rather than the datagram source. An IPv4 datagram does not use 0x26. A compressed source and the same address written in the option share one reboot channel and one unicast session.
 
    The software shall support the IPv6 SD Endpoint Option (Type 0x26)
    for specifying the SD communication endpoint.
 
-   **Rationale**: When a peer sends SD over IPv6, this option replaces the datagram source for replies and for reboot detection. It is not a service or event port. The subnet check is a separate requirement.
+   **Rationale**: When a peer sends SD over IPv6, only a usable option in the first position replaces the datagram source for replies and for reboot detection. A later option, or a first option that is not UDP, has port 0, or is unspecified or multicast, leaves the datagram source in place. It is not a service or event port. The subnet check is a separate requirement.
 
    **Code Location**: ``src/sd/sd_message.cpp`` (IPv6SdEndpointOption, SdMessage::ipv6_sd_endpoint)
 

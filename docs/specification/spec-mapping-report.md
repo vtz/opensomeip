@@ -52,8 +52,8 @@ These spec-derived requirements should have `:satisfies:` links:
 - Unmapped: feat_req_someip_668
 
 ### someip-sd.rst
-- Total: 374, Mapped: 372, Coverage: 99%
-- Unmapped: feat_req_someipsd_203, feat_req_someipsd_204
+- Total: 374, Mapped: 371, Coverage: 99%
+- Unmapped: feat_req_someipsd_203, feat_req_someipsd_204, feat_req_someipsd_1135
 
 ### someip-tp.rst
 - Total: 43, Mapped: 43, Coverage: 100%

@@ -598,7 +598,7 @@ private:
     };
 
     static platform::String<> sd_channel_key(const platform::String<>& address, uint16_t port) {
-        platform::String<> key = address;
+        platform::String<> key = canonical_ipv6_address(address);
         key.push_back(':');
         uint16_t place = 10000;
         bool started = false;
@@ -1323,13 +1323,14 @@ private:
 
     uint16_t commit_unicast_send(SdMessage& sd_message, const platform::String<>& peer,
                                  const transport::Endpoint& destination) {
+        const platform::String<> key = canonical_ipv6_address(peer);
         auto publish = [&](uint16_t session_id) {
             return submit_sd(sd_message, session_id, destination);
         };
         if (sessions_ != nullptr) {
-            return sessions_->commit_unicast(sd_message, peer, publish);
+            return sessions_->commit_unicast(sd_message, key, publish);
         }
-        const uint16_t session_id = stamp_unicast_tx(sd_message, peer);
+        const uint16_t session_id = stamp_unicast_tx(sd_message, key);
         return publish(session_id) ? session_id : 0;
     }
 
