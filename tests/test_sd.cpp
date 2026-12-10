@@ -365,7 +365,7 @@ TEST_F(SdTest, SdMessagePreservesIPv6Options) {
 TEST_F(SdTest, Config) {
     SdConfig config;
 
-    EXPECT_EQ(config.multicast_address, "239.255.255.251");
+    EXPECT_EQ(config.multicast_address, "224.224.224.0");
     EXPECT_EQ(config.multicast_port, 30490u);
     EXPECT_EQ(config.unicast_address, "127.0.0.1");
     EXPECT_EQ(config.unicast_port, 0u);
@@ -5143,6 +5143,107 @@ SdConfig quiet_sd_config()
     config.cyclic_offer = std::chrono::milliseconds(600000);
     config.unicast_address = "192.0.2.20";
     return config;
+}
+
+MessagePtr sd_offer_message(uint16_t session_id) {
+    IPv4EndpointOption endpoint;
+    endpoint.set_ipv4_address_from_string("192.0.2.40");
+    endpoint.set_port(30509);
+    endpoint.set_protocol(0x11);
+    ServiceEntry offer(EntryType::OFFER_SERVICE);
+    offer.set_service_id(0x1234);
+    offer.set_instance_id(0x0001);
+    offer.set_major_version(1);
+    offer.set_minor_version(1);
+    offer.set_ttl(30);
+    offer.set_index1(0);
+    offer.set_num_opts1(1);
+    SdMessage sd_msg;
+    sd_msg.set_reboot(true);
+    sd_msg.set_unicast(true);
+    if (!sd_msg.add_entry(std::move(offer)) || !sd_msg.add_option(std::move(endpoint))) {
+        return nullptr;
+    }
+    return sd_notification(std::move(sd_msg), session_id);
+}
+
+/**
+ * @test_case TC_SD_PROTO_001
+ * @tests REQ_MSG_032, REQ_MSG_032_E02
+ * @brief An SD Offer whose Protocol Version is not 0x01 is ignored, and the
+ *        same Offer with 0x01 is installed.
+ */
+TEST_F(SdTest, WrongProtocolVersionOfferIsIgnored) {
+    someip::test::MulticastFake net;
+    SdClient client(quiet_sd_config(), net);
+    ASSERT_TRUE(client.initialize());
+    auto listener = net.listener();
+    ASSERT_NE(listener, nullptr);
+
+    const transport::Endpoint sender("192.0.2.10", 40000);
+    auto bad = sd_offer_message(1);
+    ASSERT_NE(bad, nullptr);
+    bad->set_protocol_version(0x02);
+    const size_t sent_before = net.destinations.size();
+    listener->on_message_received(std::move(bad), sender);
+    EXPECT_TRUE(client.get_available_services(0x1234).empty());
+    EXPECT_EQ(net.destinations.size(), sent_before);
+
+    auto good = sd_offer_message(1);
+    ASSERT_NE(good, nullptr);
+    listener->on_message_received(std::move(good), sender);
+    const auto available = client.get_available_services(0x1234);
+    ASSERT_EQ(available.size(), 1u);
+    EXPECT_EQ(available.front().ip_address, "192.0.2.40");
+    EXPECT_EQ(available.front().port, 30509);
+    client.shutdown();
+}
+
+/**
+ * @test_case TC_SD_PROTO_002
+ * @tests REQ_MSG_032, REQ_MSG_033
+ * @brief A Find whose Protocol Version is not 0x01 draws no Offer. Protocol
+ *        Version 0x01 still does.
+ */
+TEST_F(SdTest, WrongProtocolVersionFindIsIgnored) {
+    someip::test::MulticastFake net;
+    SdServer server(quiet_sd_config(), net);
+    ASSERT_TRUE(server.initialize());
+    ServiceInstance svc(0x1234, 0x0001, 1, 0);
+    svc.ttl_seconds = 30;
+    ASSERT_TRUE(server.offer_service(svc, "192.0.2.40:30509", "", {}));
+
+    ServiceEntry find(EntryType::FIND_SERVICE);
+    find.set_service_id(0x1234);
+    find.set_instance_id(0x0001);
+    find.set_major_version(1);
+    find.set_ttl(3);
+    SdMessage find_msg;
+    find_msg.set_reboot(true);
+    find_msg.set_unicast(true);
+    ASSERT_TRUE(find_msg.add_entry(std::move(find)));
+
+    auto listener = net.listener();
+    ASSERT_NE(listener, nullptr);
+    const transport::Endpoint sender("192.0.2.10", 40000);
+    auto bad = sd_notification(std::move(find_msg), 1);
+    bad->set_protocol_version(0x02);
+    const size_t sent_before = net.destinations.size();
+    listener->on_message_received(std::move(bad), sender);
+    EXPECT_EQ(net.destinations.size(), sent_before);
+
+    ServiceEntry find_again(EntryType::FIND_SERVICE);
+    find_again.set_service_id(0x1234);
+    find_again.set_instance_id(0x0001);
+    find_again.set_major_version(1);
+    find_again.set_ttl(3);
+    SdMessage good_msg;
+    good_msg.set_reboot(true);
+    good_msg.set_unicast(true);
+    ASSERT_TRUE(good_msg.add_entry(std::move(find_again)));
+    listener->on_message_received(sd_notification(std::move(good_msg), 2), sender);
+    EXPECT_GT(net.destinations.size(), sent_before);
+    server.shutdown();
 }
 
 /**

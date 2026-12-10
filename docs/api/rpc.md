@@ -31,6 +31,7 @@ The RPC layer provides high-level interfaces for making method calls between SOM
 - **Features**:
   - Method handler registration with request/response or fire-and-forget semantics
   - Binds an application RPC endpoint (default `127.0.0.1:30501`, not port 30490)
+  - `E_WRONG_PROTOCOL_VERSION` when a request's Protocol Version is not 0x01; a request-no-return is dropped with no reply
   - `E_WRONG_INTERFACE_VERSION` when a response-expecting request's major does not match
   - Automatic response generation
   - Error handling and return codes

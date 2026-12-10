@@ -20,6 +20,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Changed
+
+- **Service Discovery**: The default multicast group is `224.224.224.0`,
+  the address vsomeip uses when `service-discovery.multicast` is unset
+  (`VSOMEIP_SD_DEFAULT_MULTICAST` in COVESA/vsomeip
+  `implementation/service_discovery/include/defines.hpp`, tag 3.6.1 and
+  master). The port stays 30490. `SdConfig::multicast_address` can still
+  name another group
+  ([#273](https://github.com/vtz/opensomeip/issues/273)).
+
+- **Messages**: A Protocol Version other than 0x01 is no longer a
+  deserialize failure. A request is answered with
+  `E_WRONG_PROTOCOL_VERSION` (0x07) and is not delivered to the method
+  handler. A request-no-return is dropped with no reply. Service
+  discovery ignores the message and sends nothing. Notifications,
+  responses, and errors still parse. That is vsomeip's split
+  (`routing_manager_impl::check_error` and `on_message`,
+  `message_header_impl::deserialize`, and
+  `service_discovery_impl::check_static_header_fields`, tag 3.6.1 and
+  master). Return code 0x07 is obsolete in the specification; a vsomeip
+  peer still expects it on a request
+  ([#273](https://github.com/vtz/opensomeip/issues/273)).
+
 ### Fixed
 
 - **Build**: Shared builds of `opensomeip` export the supported C++ API

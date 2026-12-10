@@ -619,7 +619,7 @@ private:
         static_cast<void>(commit_multicast_send(sd_message, multicast_endpoint));
     }
 
-    /** @implements REQ_SD_290, REQ_SD_292, REQ_SD_818
+    /** @implements REQ_SD_290, REQ_SD_292, REQ_SD_818, REQ_MSG_032, REQ_MSG_032_E02
      *  @satisfies feat_req_someipsd_818
      */
     void on_message_received(MessagePtr message, const transport::Endpoint& sender) override {
@@ -630,6 +630,12 @@ private:
                             const transport::Endpoint& destination) override {
         // Check if this is an SD message (service ID 0xFFFF)
         if (message->get_service_id() != 0xFFFF) {
+            return;
+        }
+
+        // vsomeip service_discovery_impl::check_static_header_fields drops a
+        // protocol version other than 0x01 and does not send an error.
+        if (message->get_protocol_version() != SOMEIP_SD_PROTOCOL_VERSION) {
             return;
         }
 

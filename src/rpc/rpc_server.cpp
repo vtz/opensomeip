@@ -223,6 +223,10 @@ private:
         MethodSemantics semantics{MethodSemantics::REQUEST_RESPONSE};
     };
 
+    // vsomeip MT_REQUEST_NO_RETURN_ACK. Not a MessageType here; deserialize
+    // still rejects it. The compare matches check_error if that type is parsed.
+    static constexpr uint8_t kRequestNoReturnAck = 0x41;
+
     static bool message_expects_response(MessageType type) {
         return type == MessageType::REQUEST || type == MessageType::TP_REQUEST;
     }
@@ -232,14 +236,44 @@ private:
                type == MessageType::TP_REQUEST_NO_RETURN;
     }
 
-    /** @implements REQ_MSG_042, REQ_MSG_052, REQ_MSG_111, REQ_MSG_116, REQ_MSG_127, REQ_MSG_128, REQ_MSG_130, REQ_MSG_132A, REQ_MSG_133C, REQ_MSG_134, REQ_COMPAT_003 */
+    // vsomeip routing_manager_impl::check_error (tag 3.6.1 and master) inspects
+    // protocol version only when utility::is_request or is_request_no_return:
+    // types below NOTIFICATION (0x00 and 0x01) and REQUEST_ACK through
+    // REQUEST_NO_RETURN_ACK (0x40 and 0x41). TP requests are 0x20 and are not
+    // in that set, so they are delivered.
+    static bool routing_checks_protocol_version(MessageType type) {
+        const auto raw = static_cast<uint8_t>(type);
+        return raw < static_cast<uint8_t>(MessageType::NOTIFICATION) ||
+               (raw >= static_cast<uint8_t>(MessageType::REQUEST_ACK) &&
+                raw <= kRequestNoReturnAck);
+    }
+
+    static bool routing_request_no_return(MessageType type) {
+        const auto raw = static_cast<uint8_t>(type);
+        return raw == static_cast<uint8_t>(MessageType::REQUEST_NO_RETURN) ||
+               raw == kRequestNoReturnAck;
+    }
+
+    /** @implements REQ_MSG_032, REQ_MSG_032_E02, REQ_MSG_033, REQ_MSG_042, REQ_MSG_052, REQ_MSG_111, REQ_MSG_116, REQ_MSG_127, REQ_MSG_128, REQ_MSG_130, REQ_MSG_132A, REQ_MSG_133A, REQ_MSG_133C, REQ_MSG_134, REQ_COMPAT_003 */
     void on_message_received(MessagePtr message, const transport::Endpoint& sender) override {
+        const MessageType type = message->get_message_type();
+
+        // Protocol version is the first request check, before service, method,
+        // and interface version. A request-no-return is dropped with no reply.
+        // Other types are not answered here; SD drops its own messages.
+        if (routing_checks_protocol_version(type) &&
+            message->get_protocol_version() != SOMEIP_PROTOCOL_VERSION) {
+            if (!routing_request_no_return(type)) {
+                send_error_response(message, sender, ReturnCode::E_WRONG_PROTOCOL_VERSION);
+            }
+            return;
+        }
+
         // Check if this is for our service and is a request
         if (message->get_service_id() != service_id_ || !message->is_request()) {
             return;
         }
 
-        const MessageType type = message->get_message_type();
         const bool expects_response = message_expects_response(type);
 
         // Find method handler (needed before message-type/interface-version checks

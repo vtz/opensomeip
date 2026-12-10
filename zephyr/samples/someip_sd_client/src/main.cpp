@@ -80,7 +80,7 @@ int main() {
     printf("=== SOME/IP SD Client (Zephyr native_sim) ===\n");
 
     SdConfig cfg;
-    cfg.multicast_address = "239.255.255.251";
+    cfg.multicast_address = "224.224.224.0";
     cfg.multicast_port    = 30490;
 
     SdClient sd(cfg);
