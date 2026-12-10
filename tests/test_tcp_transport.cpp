@@ -856,6 +856,75 @@ TEST_F(TcpTransportTest, OversizedDeclaredLengthReportsBufferOverflow) {
 }
 
 /**
+ * @test_case TC_TCP_REJECT_005b
+ * @tests REQ_TRANSPORT_026
+ * @brief Oversized-frame draining ends with the connection that received the header
+ */
+TEST_F(TcpTransportTest, OversizedFrameSkipDoesNotSurviveReconnect) {
+    config.max_receive_buffer = 32;
+    config.max_connections = 1;
+    TcpTransport server(config);
+    ASSERT_EQ(server.initialize(Endpoint("127.0.0.1", 0)), Result::SUCCESS);
+    ASSERT_EQ(server.enable_server_mode(), Result::SUCCESS);
+    TestTcpListener server_listener;
+    server.set_listener(&server_listener);
+    ASSERT_EQ(server.start(), Result::SUCCESS);
+    const Endpoint server_ep = server.get_local_endpoint();
+
+    const someip_socket_t fd = someip_socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+    ASSERT_NE(fd, SOMEIP_INVALID_SOCKET);
+    sockaddr_in addr{};
+    addr.sin_family = AF_INET;
+    addr.sin_port = htons(server_ep.get_port());
+    ASSERT_EQ(someip_inet_pton(AF_INET, server_ep.get_address().c_str(), &addr.sin_addr), 1);
+    ASSERT_EQ(someip_connect(fd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)), 0);
+    ASSERT_TRUE(server_listener.wait_for_connection_established());
+
+    // Length 100 is representable and larger than max_receive_buffer, so the
+    // 16 bytes on the wire start a drain that must not outlive this socket.
+    const std::array<uint8_t, 16> header{0x12, 0x34, 0x56, 0x78, 0x00, 0x00, 0x00, 100,
+                                         0xAB, 0xCD, 0x00, 0x01, 0x01, 0x01, 0x00, 0x00};
+    ASSERT_EQ(someip_send(fd, header.data(), header.size(), 0),
+              static_cast<ssize_t>(header.size()));
+    ASSERT_TRUE(server_listener.wait_for_rejection());
+    ASSERT_EQ(server_listener.get_rejections().size(), 1u);
+    EXPECT_EQ(server_listener.get_rejections()[0].result, Result::BUFFER_OVERFLOW);
+
+    someip_close_socket(fd);
+    ASSERT_TRUE(server_listener.wait_for_connection_lost());
+    const auto down_deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+    while (server.connection_count() != 0U && std::chrono::steady_clock::now() < down_deadline) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    ASSERT_EQ(server.connection_count(), 0U);
+
+    TcpTransport client(config);
+    ASSERT_EQ(client.initialize(Endpoint("127.0.0.1", 0)), Result::SUCCESS);
+    ASSERT_EQ(client.start(), Result::SUCCESS);
+    ASSERT_EQ(client.connect(server_ep), Result::SUCCESS);
+    const auto up_deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+    while (server.connection_count() != 1U && std::chrono::steady_clock::now() < up_deadline) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    ASSERT_EQ(server.connection_count(), 1U);
+
+    Message followup(MessageId(0x1234, 0x0001), RequestId(0x0001, 0x0001), MessageType::REQUEST,
+                     ReturnCode::E_OK);
+    followup.set_payload(platform::ByteBuffer{0x42});
+    ASSERT_EQ(client.send_message(followup, server_ep), Result::SUCCESS);
+    ASSERT_TRUE(server_listener.wait_for_message());
+    const auto messages = server_listener.get_received_messages();
+    ASSERT_EQ(messages.size(), 1u);
+    ASSERT_NE(messages[0].first, nullptr);
+    ASSERT_EQ(messages[0].first->get_payload().size(), 1u);
+    EXPECT_EQ(messages[0].first->get_payload()[0], 0x42);
+
+    client.disconnect();
+    client.stop();
+    server.stop();
+}
+
+/**
  * @test_case TC_TCP_REJECT_002
  * @tests REQ_TRANSPORT_026
  * @brief A complete malformed TCP frame notifies once; an incomplete frame does not

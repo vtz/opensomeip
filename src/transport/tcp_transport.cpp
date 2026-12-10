@@ -408,6 +408,9 @@ void TcpTransport::finish_close(ConnectionSlot& slot) {
         slot.conn.socket_fd = SOMEIP_INVALID_SOCKET;
         slot.conn.state = TcpConnectionState::DISCONNECTED;
         slot.conn.receive_buffer.clear();
+        // The skip counter drains one stream. Leaving it set drops the next
+        // peer's frames when this slot is reused.
+        slot.conn.framing_skip_remaining = 0;
         // Retires every handle taken on the session that just ended, before the
         // slot can be handed to a new peer.
         ++slot.generation;
@@ -779,6 +782,7 @@ Result TcpTransport::connect_internal(const Endpoint& endpoint) {
             Endpoint(endpoint.get_address(), endpoint.get_port(), TransportProtocol::TCP);
         slot->conn.state = TcpConnectionState::CONNECTED;
         slot->conn.receive_buffer.clear();
+        slot->conn.framing_skip_remaining = 0;
         slot->conn.update_activity();
         slot->conn.last_magic_cookie = std::chrono::steady_clock::now();
         slot->state = SlotState::ACTIVE;
@@ -877,6 +881,7 @@ void TcpTransport::accept_pending_peer() {
             slot->conn.remote_endpoint = peer_ep;
             slot->conn.state = TcpConnectionState::CONNECTED;
             slot->conn.receive_buffer.clear();
+            slot->conn.framing_skip_remaining = 0;
             slot->conn.update_activity();
             slot->conn.last_magic_cookie = std::chrono::steady_clock::now();
             slot->state = SlotState::ACTIVE;
