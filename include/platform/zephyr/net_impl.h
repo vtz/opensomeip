@@ -53,6 +53,10 @@ typedef uint32_t in_addr_t;
 using someip_socket_t = int;
 #define SOMEIP_INVALID_SOCKET (-1)
 
+/* IP_ADD_MEMBERSHIP and IP_DROP_MEMBERSHIP take struct ip_mreqn here: Zephyr rejects the
+ * 8-byte struct ip_mreq with EINVAL. */
+#define SOMEIP_MULTICAST_USES_IP_MREQN 1
+
 /* ---------- Zephyr inet_addr helper (Zephyr lacks inet_addr) --------------- */
 
 static inline uint32_t someip_zephyr_inet_addr(const char *cp) {

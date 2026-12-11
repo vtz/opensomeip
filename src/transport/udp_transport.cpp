@@ -39,6 +39,30 @@ namespace someip::transport {
 // NOLINTBEGIN(misc-include-cleaner) - sockaddr_in/ip_mreq/INADDR_ANY and someip_* wrappers/macros
 // come from platform/net.h -> net_impl.h; misc-include-cleaner cannot trace through this abstraction.
 
+namespace {
+
+/**
+ * @brief Joins or leaves (IP_ADD_MEMBERSHIP / IP_DROP_MEMBERSHIP) a multicast group on the
+ * interface with address @p interface_address, or on any interface when it is empty.
+ */
+int set_multicast_membership(someip_socket_t socket_fd, int option, const char* group_address,
+                             const platform::String<>& interface_address) {
+    const in_addr_t interface_addr = interface_address.empty()
+        ? htonl(INADDR_ANY)
+        : someip_inet_addr(interface_address.c_str());
+#ifdef SOMEIP_MULTICAST_USES_IP_MREQN
+    struct ip_mreqn mreq = {};
+    mreq.imr_address.s_addr = interface_addr;
+#else
+    struct ip_mreq mreq = {};
+    mreq.imr_interface.s_addr = interface_addr;
+#endif
+    mreq.imr_multiaddr.s_addr = someip_inet_addr(group_address);
+    return someip_setsockopt(socket_fd, IPPROTO_IP, option, &mreq, sizeof(mreq));
+}
+
+}  // namespace
+
 /**
  * @brief UDP Transport constructor
  * @implements REQ_TRANSPORT_001a, REQ_TRANSPORT_001b, REQ_TRANSPORT_001c, REQ_TRANSPORT_005, REQ_TRANSPORT_012
@@ -278,15 +302,8 @@ Result UdpTransport::join_multicast_group(const platform::String<>& multicast_ad
         return Result::MULTICAST_ERROR;
     }
 
-    struct ip_mreq mreq = {};
-    mreq.imr_multiaddr.s_addr = someip_inet_addr(multicast_address.c_str());
-    if (!config_.multicast_interface.empty()) {
-        mreq.imr_interface.s_addr = someip_inet_addr(config_.multicast_interface.c_str());
-    } else {
-        mreq.imr_interface.s_addr = htonl(INADDR_ANY);
-    }
-
-    if (someip_setsockopt(socket_fd_, IPPROTO_IP, IP_ADD_MEMBERSHIP, &mreq, sizeof(mreq)) < 0) {
+    if (set_multicast_membership(socket_fd_, IP_ADD_MEMBERSHIP, multicast_address.c_str(),
+                                 config_.multicast_interface) < 0) {
         record_multicast_error(multicast_address, config_.multicast_interface);
         return Result::MULTICAST_ERROR;
     }
@@ -329,15 +346,8 @@ Result UdpTransport::leave_multicast_group(const platform::String<>& multicast_a
         return Result::INVALID_ENDPOINT;
     }
 
-    struct ip_mreq mreq = {};
-    mreq.imr_multiaddr.s_addr = someip_inet_addr(multicast_address.c_str());
-    if (!config_.multicast_interface.empty()) {
-        mreq.imr_interface.s_addr = someip_inet_addr(config_.multicast_interface.c_str());
-    } else {
-        mreq.imr_interface.s_addr = htonl(INADDR_ANY);
-    }
-
-    if (someip_setsockopt(socket_fd_, IPPROTO_IP, IP_DROP_MEMBERSHIP, &mreq, sizeof(mreq)) < 0) {
+    if (set_multicast_membership(socket_fd_, IP_DROP_MEMBERSHIP, multicast_address.c_str(),
+                                 config_.multicast_interface) < 0) {
         record_multicast_error(multicast_address, config_.multicast_interface);
         return Result::MULTICAST_ERROR;
     }
@@ -474,17 +484,8 @@ Result UdpTransport::configure_multicast(const Endpoint& endpoint) {
         return Result::NOT_CONNECTED;
     }
 
-    struct ip_mreq mreq = {};
-    mreq.imr_multiaddr.s_addr = someip_inet_addr(endpoint.get_address().c_str());
-
-    // Use configured interface or INADDR_ANY
-    if (!config_.multicast_interface.empty()) {
-        mreq.imr_interface.s_addr = someip_inet_addr(config_.multicast_interface.c_str());
-    } else {
-        mreq.imr_interface.s_addr = htonl(INADDR_ANY);
-    }
-
-    if (someip_setsockopt(socket_fd_, IPPROTO_IP, IP_ADD_MEMBERSHIP, &mreq, sizeof(mreq)) < 0) {
+    if (set_multicast_membership(socket_fd_, IP_ADD_MEMBERSHIP, endpoint.get_address().c_str(),
+                                 config_.multicast_interface) < 0) {
         record_multicast_error(endpoint.get_address(), config_.multicast_interface);
         return Result::MULTICAST_ERROR;
     }
