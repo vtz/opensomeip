@@ -862,7 +862,7 @@ TEST_F(SdIntegrationTest, ShutdownReturnsWhileFindServiceKeepsArriving) {
 
     for (int round = 1; round <= 20; ++round) {
         const uint16_t server_port = get_unique_port();
-        auto server = std::make_unique<SdServer>(create_test_config(server_port, server_port));
+        auto server = std::make_shared<SdServer>(create_test_config(server_port, server_port));
         ASSERT_TRUE(server->initialize()) << "round " << round;
         ServiceInstance svc(0x1234, 0x0001, 1, 0);
         svc.ttl_seconds = 30;
@@ -884,20 +884,21 @@ TEST_F(SdIntegrationTest, ShutdownReturnsWhileFindServiceKeepsArriving) {
         });
         std::this_thread::sleep_for(std::chrono::milliseconds(20));
 
-        std::atomic<bool> returned{false};
-        std::thread stopper([&] {
+        // The stopper owns what it touches, so a detached stopper never outlives its state.
+        auto returned = std::make_shared<std::atomic<bool>>(false);
+        std::thread stopper([server, returned] {
             server->shutdown();
-            returned = true;
+            *returned = true;
         });
-        for (int i = 0; i < 500 && !returned; ++i) {
+        for (int i = 0; i < 500 && !*returned; ++i) {
             std::this_thread::sleep_for(std::chrono::milliseconds(10));
         }
         flood = false;
         flooder.join();
         sender.stop();
-        if (!returned) {
-            // A deadlocked server cannot be destroyed: leak it so the test fails, not hangs.
-            (void)server.release();
+        if (!*returned) {
+            // A deadlocked server cannot be destroyed: the detached stopper keeps it alive,
+            // so the test fails instead of hanging.
             stopper.detach();
             FAIL() << "round " << round << ": shutdown() has not returned after 5 s";
         }
