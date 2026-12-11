@@ -168,9 +168,13 @@ public:
         // Send stop offer messages for all services
         send_stop_offer_messages();
 
-        // Clear offered services
-        platform::ScopedLock const lock(offered_services_mutex_);
-        offered_services_.clear();
+        // Clear offered services. The lock must be released before the transport stops:
+        // stop() joins the receive thread, which may be waiting for this lock to answer a
+        // FindService.
+        {
+            platform::ScopedLock const lock(offered_services_mutex_);
+            offered_services_.clear();
+        }
 
         // Leave multicast group (cancels any pending re-attempt)
         leave_multicast_group();
