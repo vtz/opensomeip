@@ -31,6 +31,7 @@
 #include <atomic>
 #include <array>
 #include <cstdio>
+#include <memory>
 #include <utility>
 #include "multicast_fake.h"
 #include "static_pool_init.h"
@@ -841,6 +842,66 @@ TEST_F(SdIntegrationTest, ServerInitializeAndShutdown) {
 
     server.shutdown();
     EXPECT_FALSE(server.is_ready());
+}
+
+// shutdown() must return while FindService datagrams keep arriving: answering a Find takes
+// the offered-services lock on the receive thread, and stopping the transport waits for
+// that thread.
+TEST_F(SdIntegrationTest, ShutdownReturnsWhileFindServiceKeepsArriving) {
+    ServiceEntry find(EntryType::FIND_SERVICE);
+    find.set_service_id(0x1234);
+    find.set_instance_id(0xFFFF);
+    find.set_major_version(0xFF);
+    find.set_ttl(3);
+    SdMessage sd_msg;
+    sd_msg.add_entry(std::move(find));
+    Message find_msg(MessageId(0xFFFF, 0x8100), RequestId(0x0000, 0x0001),
+                     MessageType::NOTIFICATION, ReturnCode::E_OK);
+    find_msg.set_payload(sd_msg.serialize());
+
+    for (int round = 1; round <= 20; ++round) {
+        const uint16_t server_port = get_unique_port();
+        auto server = std::make_unique<SdServer>(create_test_config(server_port, server_port));
+        ASSERT_TRUE(server->initialize()) << "round " << round;
+        ServiceInstance svc(0x1234, 0x0001, 1, 0);
+        svc.ttl_seconds = 30;
+        ASSERT_TRUE(server->offer_service(svc, "127.0.0.1:30509"));
+
+        transport::UdpTransportConfig sender_cfg;
+        sender_cfg.blocking = false;
+        transport::UdpTransport sender(transport::Endpoint("0.0.0.0", get_unique_port()),
+                                       sender_cfg);
+        ASSERT_EQ(sender.start(), Result::SUCCESS);
+        const transport::Endpoint server_ep("127.0.0.1", server_port);
+
+        std::atomic<bool> flood{true};
+        std::thread flooder([&] {
+            while (flood) {
+                (void)sender.send_message(find_msg, server_ep);
+                std::this_thread::sleep_for(std::chrono::microseconds(100));
+            }
+        });
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+
+        std::atomic<bool> returned{false};
+        std::thread stopper([&] {
+            server->shutdown();
+            returned = true;
+        });
+        for (int i = 0; i < 500 && !returned; ++i) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        }
+        flood = false;
+        flooder.join();
+        sender.stop();
+        if (!returned) {
+            // A deadlocked server cannot be destroyed: leak it so the test fails, not hangs.
+            (void)server.release();
+            stopper.detach();
+            FAIL() << "round " << round << ": shutdown() has not returned after 5 s";
+        }
+        stopper.join();
+    }
 }
 
 TEST_F(SdIntegrationTest, ClientInitializeAndShutdown) {
