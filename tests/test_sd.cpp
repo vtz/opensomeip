@@ -804,7 +804,8 @@ TEST_F(SdTest, SdMessageSerialization) {
 
 class SdIntegrationTest : public ::testing::Test {
 protected:
-    static constexpr uint16_t TEST_PORT_BASE = 40000;
+    // Below the Linux ephemeral range (32768-60999), so no socket bound to port 0 takes one.
+    static constexpr uint16_t TEST_PORT_BASE = 20000;
     static std::atomic<uint16_t> port_counter;
 
     uint16_t get_unique_port() {
