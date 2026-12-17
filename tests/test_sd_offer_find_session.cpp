@@ -20,7 +20,7 @@
  * StopOffer is that same Offer entry with TTL 0. FindService for an offered
  * instance is answered with a unicast Offer. After the multicast SD session
  * counter passes 0xFFFF, the next datagram still parses and the reboot flag
- * is clear. The library default multicast group stays 239.255.255.251.
+ * is clear. The library default multicast group stays 224.224.224.0.
  */
 
 #include <array>
@@ -48,7 +48,7 @@ using namespace someip;
 using namespace someip::sd;
 
 constexpr char kConfiguredMulticast[] = "239.0.0.1";
-constexpr char kLibraryDefaultMulticast[] = "239.255.255.251";
+constexpr char kLibraryDefaultMulticast[] = "224.224.224.0";
 constexpr char kLoopback[] = "127.0.0.1";
 constexpr char kServiceEndpoint[] = "127.0.0.1:30509";
 constexpr uint16_t kOfferServiceId = 0x1234;

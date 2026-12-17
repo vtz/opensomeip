@@ -11,6 +11,7 @@
  * SPDX-License-Identifier: Apache-2.0
  ********************************************************************************/
 
+#include <atomic>
 #include <chrono>
 #include <common/result.h>
 #include <events/event_publisher.h>
@@ -1158,9 +1159,8 @@ TEST_F(EventsTest, SubscribeUnsubscribeDoNotInterfereWithFields)
     EXPECT_TRUE(subscriber.request_field(0x1234, 0x0001, 0x0100, field_waiter(getter_wait)));
 
     // subscribe_eventgroup sends method 0x0001 session 0x0001
-    ASSERT_EQ(Result::SUCCESS,
-              subscriber.subscribe_eventgroup(0x1234, 0x0001, 0x0001,
-                                              [](const EventNotification&) {}));
+    ASSERT_EQ(Result::SUCCESS, subscriber.subscribe_eventgroup(0x1234, 0x0001, 0x0001,
+                                                               [](const EventNotification&) {}));
     // unsubscribe_eventgroup sends method 0x0002 session 0x0002
     ASSERT_TRUE(subscriber.unsubscribe_eventgroup(0x1234, 0x0001, 0x0001));
 
@@ -1285,4 +1285,85 @@ TEST_F(EventsTest, InterfaceVersionOnFieldRequestsAndResponses)
 
     subscriber.shutdown();
     publisher.shutdown();
+}
+
+/**
+ * @test_case TC_EVT_FIELD_PROTO_001
+ * @tests REQ_MSG_032, REQ_MSG_032_E02, REQ_MSG_033
+ * @brief A field REQUEST with Protocol Version other than 0x01 is answered with 0x07
+ *        before lookup or the setter, and the stored value is unchanged.
+ */
+TEST_F(EventsTest, FieldRequestRejectsWrongProtocolVersion)
+{
+    std::atomic<int> setter_calls{0};
+    EventPublisher publisher(0x1234, 0x0001);
+    publisher.set_field_setter(
+        [&setter_calls](uint16_t, const platform::ByteBuffer&, platform::ByteBuffer&) {
+            setter_calls.fetch_add(1);
+            return FieldSetOutcome::ACCEPTED;
+        });
+    ASSERT_TRUE(publisher.initialize());
+    ASSERT_TRUE(publisher.register_event(field_with_accessors(0x8001, 0x0100, 0x0101)));
+
+    platform::ByteBuffer initial;
+    initial.push_back(0x11);
+    ASSERT_TRUE(publisher.publish_field(0x8001, initial));
+
+    const auto dest = loopback_port(publisher.get_local_endpoint().get_port());
+    auto rx_cfg = nonblocking_udp_config();
+    transport::UdpTransport probe(transport::Endpoint("0.0.0.0", 0), rx_cfg);
+    ASSERT_EQ(probe.start(), Result::SUCCESS);
+
+    Message getter(MessageId(0x1234, 0x0100), RequestId(0x0002, 0x0001), MessageType::REQUEST,
+                   ReturnCode::E_OK);
+    getter.set_protocol_version(0x02);
+    getter.set_interface_version(0x09);
+    ASSERT_EQ(probe.send_message(getter, dest), Result::SUCCESS);
+    MessagePtr getter_reply = wait_for_method(probe, 0x0100, std::chrono::milliseconds(1000));
+    ASSERT_NE(getter_reply, nullptr);
+    EXPECT_EQ(getter_reply->get_message_type(), MessageType::ERROR);
+    EXPECT_EQ(getter_reply->get_return_code(), ReturnCode::E_WRONG_PROTOCOL_VERSION);
+    EXPECT_EQ(getter_reply->get_protocol_version(), SOMEIP_PROTOCOL_VERSION);
+    EXPECT_EQ(getter_reply->get_interface_version(), 0x09);
+    EXPECT_EQ(getter_reply->get_client_id(), 0x0002);
+    EXPECT_EQ(getter_reply->get_session_id(), 0x0001);
+    EXPECT_TRUE(getter_reply->get_payload().empty());
+    EXPECT_EQ(setter_calls.load(), 0);
+
+    Message setter(MessageId(0x1234, 0x0101), RequestId(0x0002, 0x0002), MessageType::REQUEST,
+                   ReturnCode::E_OK);
+    setter.set_protocol_version(0x02);
+    platform::ByteBuffer replacement;
+    replacement.push_back(0x22);
+    setter.set_payload(replacement);
+    ASSERT_EQ(probe.send_message(setter, dest), Result::SUCCESS);
+    MessagePtr setter_reply = wait_for_method(probe, 0x0101, std::chrono::milliseconds(1000));
+    ASSERT_NE(setter_reply, nullptr);
+    EXPECT_EQ(setter_reply->get_message_type(), MessageType::ERROR);
+    EXPECT_EQ(setter_reply->get_return_code(), ReturnCode::E_WRONG_PROTOCOL_VERSION);
+    EXPECT_EQ(setter_reply->get_protocol_version(), SOMEIP_PROTOCOL_VERSION);
+    EXPECT_TRUE(setter_reply->get_payload().empty());
+    EXPECT_EQ(setter_calls.load(), 0);
+
+    Message unknown(MessageId(0x1234, 0x01FF), RequestId(0x0002, 0x0003), MessageType::REQUEST,
+                    ReturnCode::E_OK);
+    unknown.set_protocol_version(0x00);
+    ASSERT_EQ(probe.send_message(unknown, dest), Result::SUCCESS);
+    MessagePtr unknown_reply = wait_for_method(probe, 0x01FF, std::chrono::milliseconds(1000));
+    ASSERT_NE(unknown_reply, nullptr);
+    EXPECT_EQ(unknown_reply->get_return_code(), ReturnCode::E_WRONG_PROTOCOL_VERSION);
+    EXPECT_EQ(setter_calls.load(), 0);
+
+    Message kept(MessageId(0x1234, 0x0100), RequestId(0x0002, 0x0004), MessageType::REQUEST,
+                 ReturnCode::E_OK);
+    ASSERT_EQ(probe.send_message(kept, dest), Result::SUCCESS);
+    MessagePtr kept_reply = wait_for_method(probe, 0x0100, std::chrono::milliseconds(1000));
+    ASSERT_NE(kept_reply, nullptr);
+    EXPECT_EQ(kept_reply->get_message_type(), MessageType::RESPONSE);
+    EXPECT_EQ(kept_reply->get_return_code(), ReturnCode::E_OK);
+    ASSERT_EQ(kept_reply->get_payload().size(), 1u);
+    EXPECT_EQ(kept_reply->get_payload()[0], 0x11);
+
+    publisher.shutdown();
+    probe.stop();
 }

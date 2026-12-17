@@ -834,7 +834,8 @@ TEST(EventDrivenTcpTransport, CompleteMalformedFrameNotifiesRejection) {
     adapter.inject_connected(Endpoint{"10.0.0.1", 5000, TransportProtocol::TCP});
 
     Message bad = make_tcp_sample_message(0x3001, 1);
-    bad.set_protocol_version(0x99);
+    // Protocol Version is not a deserialize failure. An unknown message type is.
+    bad.set_message_type(static_cast<MessageType>(0x03));
     Message good = make_tcp_sample_message(0x3002, 2);
     adapter.inject_receive(concatenate_frames({bad, good}));
 

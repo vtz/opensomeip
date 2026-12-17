@@ -81,7 +81,7 @@ int main() {
     std::signal(SIGTERM, signal_handler);
 
     std::string host = env("SD_SERVICE_HOST", "127.0.0.1");
-    std::string sd_multicast = env("SD_MULTICAST", "239.255.255.251");
+    std::string sd_multicast = env("SD_MULTICAST", "224.224.224.0");
 
     // 1) Start the actual service transport on SERVICE_PORT
     auto service_transport = std::make_shared<UdpTransport>(Endpoint("0.0.0.0", SERVICE_PORT));

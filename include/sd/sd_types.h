@@ -103,7 +103,10 @@ struct OPENSOMEIP_API SdConfig {
     /// Minimum wall-clock spacing between re-attempts. SD periodic loops tick
     /// faster than a link typically comes up, so attempts are spaced by time.
     std::chrono::milliseconds multicast_rejoin_interval{1000};
-    platform::String<> multicast_address{"239.255.255.251"};  // Deployment default SD multicast group
+    /// vsomeip's unset default (VSOMEIP_SD_DEFAULT_MULTICAST in
+    /// implementation/service_discovery/include/defines.hpp, tag 3.6.1 and
+    /// master). Port 30490 is unchanged. Callers can still set another group.
+    platform::String<> multicast_address{"224.224.224.0"};
     platform::String<> unicast_address{"127.0.0.1"};         // Local unicast address
     /// IPv4 subnet for endpoint and SD-endpoint checks. Prefix 0 leaves the
     /// check off so existing deployments keep accepting every address.

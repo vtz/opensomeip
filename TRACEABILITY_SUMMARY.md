@@ -29,18 +29,18 @@ to implementation and test coverage. No safety certification is claimed.
 | Metric | Value | Assessment |
 |--------|-------|------------|
 | Total requirements (RST) | 709 | - |
-| Fully traced (code + tests) | 656 (92.5%) | Good |
-| Requirements with code refs | 656 | Good |
+| Fully traced (code + tests) | 657 (92.7%) | Good |
+| Requirements with code refs | 657 | Good |
 | Requirements with test coverage | 708 | Good |
-| Orphaned (no code annotation) | 53 | Needs improvement |
+| Orphaned (no code annotation) | 52 | Needs improvement |
 | Missing spec links | 2 | REQ_MSG_150, REQ_TRANSPORT_026 known-unlinked (accepted); REQ_E2E_RECEIVE_001, REQ_TRANSPORT_030, REQ_MSG_151 exempt implementation-derived IDs with no spec ID |
-| Code references extracted | 656 | - |
+| Code references extracted | 657 | - |
 | Test references extracted | 792 | - |
 
 ### Status
 
-656 of 709 requirements are fully traced with both code implementation references
-and test coverage annotations. 53 requirements remain without code annotations.
+657 of 709 requirements are fully traced with both code implementation references
+and test coverage annotations. 52 requirements remain without code annotations.
 The extraction script parses comma-separated requirement IDs from
 `@implements` and `@tests` annotations, including `.inc` files.
 
@@ -121,13 +121,13 @@ Current validated traceability metrics should be read from the most recent
 ### Short-term
 
 - Implement remaining serialization requirements (REQ_SER_090 through REQ_SER_107)
-- Add `@implements` annotations for the 53 orphaned requirements
+- Add `@implements` annotations for the 52 orphaned requirements
 - Add test coverage for REQ_CAPI_006
 - Add performance, stress, and fault-injection tests
 
 ### Long-term
 
-- Achieve >95% full traceability (currently 92.5%)
+- Achieve >95% full traceability (currently 92.7%)
 - Implement advanced SD features (load balancing, IPv6)
 - Add cross-platform test coverage (FreeRTOS, ThreadX hardware)
 - Implement Win32 and LwIP platform backends

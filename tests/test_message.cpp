@@ -205,9 +205,12 @@ TEST_F(MessageTest, Validation) {
     EXPECT_TRUE(msg.is_valid());
     EXPECT_TRUE(msg.has_valid_header());
 
-    // Invalid protocol version (must remain 0x01)
+    // A protocol version other than 0x01 is stored and still a valid header.
+    // RpcServer and service discovery apply vsomeip's accept-or-drop decision.
     msg.set_protocol_version(0xFF);
-    EXPECT_FALSE(msg.is_valid());
+    EXPECT_TRUE(msg.is_valid());
+    EXPECT_TRUE(msg.has_valid_header());
+    EXPECT_EQ(msg.get_protocol_version(), 0xFF);
     msg.set_protocol_version(SOMEIP_PROTOCOL_VERSION);
 
     // Interface Version is the service major: any uint8_t is valid at the header layer
@@ -747,9 +750,19 @@ TEST_F(MessageTest, TryDeserializeDistinguishesRejectionClasses) {
 
     platform::ByteBuffer bad_protocol = valid_request_wire();
     bad_protocol[12] = 0x02;
-    EXPECT_EQ(msg.try_deserialize(bad_protocol), Result::INVALID_PROTOCOL_VERSION);
+    EXPECT_EQ(msg.try_deserialize(bad_protocol), Result::SUCCESS);
+    EXPECT_TRUE(msg.deserialize(bad_protocol));
     EXPECT_EQ(msg.get_protocol_version(), 0x02);
+    EXPECT_EQ(msg.get_message_type(), MessageType::REQUEST);
     EXPECT_EQ(msg.get_service_id(), 0x1234);
+
+    Message note(MessageId(0x1234, 0x8001), RequestId(0x0001, 0x0001),
+                 MessageType::NOTIFICATION, ReturnCode::E_OK);
+    platform::ByteBuffer note_wire = note.serialize();
+    note_wire[12] = 0x00;
+    EXPECT_EQ(msg.try_deserialize(note_wire), Result::SUCCESS);
+    EXPECT_EQ(msg.get_protocol_version(), 0x00);
+    EXPECT_EQ(msg.get_message_type(), MessageType::NOTIFICATION);
 
     Message sd(MessageId(SOMEIP_SD_SERVICE_ID, SOMEIP_SD_METHOD_ID),
                RequestId(SOMEIP_SD_CLIENT_ID, 0x0001),
