@@ -31,6 +31,8 @@
 #include <thread>
 #include <chrono>
 #include <atomic>
+#include <condition_variable>
+#include <mutex>
 #include <array>
 #include <vector>
 #include <cstdio>
@@ -7374,4 +7376,104 @@ TEST_F(SdIntegrationTest, SharedSocketConcurrentStartWaitsForBind) {
         ASSERT_EQ(server_view.stop(), Result::SUCCESS);
         ASSERT_EQ(client_view.stop(), Result::SUCCESS);
     }
+}
+
+/**
+ * @brief Both views can stop while a datagram is still inside a listener.
+ *
+ * Delivery counts both roles in flight before either callback returns.
+ * ThreadX keeps one event flag for notify_all, so the view that leaves
+ * stop() first has to wake the other or that stop stays blocked.
+ */
+TEST_F(SdIntegrationTest, SharedSocketConcurrentStopDuringDelivery) {
+    struct Gate {
+        void enter() {
+            std::unique_lock<std::mutex> lock(mu);
+            cv.wait(lock, [&] { return open; });
+        }
+
+        void release() {
+            std::lock_guard<std::mutex> lock(mu);
+            open = true;
+            cv.notify_all();
+        }
+
+        std::mutex mu;
+        std::condition_variable cv;
+        bool open{false};
+    };
+
+    struct BlockingListener final : transport::ITransportListener {
+        explicit BlockingListener(Gate& gate, std::atomic<int>& entered)
+            : gate_(gate), entered_(entered) {}
+
+        void on_message_received(MessagePtr /*message*/,
+                                 const transport::Endpoint& /*sender*/) override {
+            entered_.fetch_add(1, std::memory_order_release);
+            gate_.enter();
+        }
+        void on_connection_lost(const transport::Endpoint& /*endpoint*/) override {}
+        void on_connection_established(const transport::Endpoint& /*endpoint*/) override {}
+        void on_error(Result /*error*/) override {}
+
+        Gate& gate_;
+        std::atomic<int>& entered_;
+    };
+
+    struct ReleaseGate {
+        Gate& gate;
+        ~ReleaseGate() { gate.release(); }
+    };
+
+    const uint16_t sd_port = get_unique_port();
+    auto config = quiet_session_config(sd_port);
+    Gate gate;
+    std::atomic<int> entered{0};
+    BlockingListener server_listener(gate, entered);
+    BlockingListener client_listener(gate, entered);
+    SdSharedSocket shared(config);
+    // Unblock a listener before the socket destructor joins the receive thread.
+    ReleaseGate release{gate};
+    auto& server_view = shared.server();
+    auto& client_view = shared.client();
+    server_view.set_listener(&server_listener);
+    client_view.set_listener(&client_listener);
+    ASSERT_EQ(server_view.start(), Result::SUCCESS);
+    ASSERT_EQ(client_view.start(), Result::SUCCESS);
+
+    transport::UdpTransportConfig peer_cfg;
+    peer_cfg.blocking = false;
+    peer_cfg.multicast_interface = "127.0.0.1";
+    transport::UdpTransport peer(transport::Endpoint("0.0.0.0", 0), peer_cfg);
+    ASSERT_EQ(peer.start(), Result::SUCCESS);
+    const Message probe(MessageId(0xFFFF, 0x8100), RequestId(0x0000, 0x0001));
+    const transport::Endpoint sd_unicast("127.0.0.1", sd_port);
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+    while (entered.load(std::memory_order_acquire) == 0 &&
+           std::chrono::steady_clock::now() < deadline) {
+        ASSERT_EQ(peer.send_message(probe, sd_unicast), Result::SUCCESS);
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+    peer.stop();
+    ASSERT_GT(entered.load(std::memory_order_acquire), 0)
+        << "unicast datagram was not delivered to the shared socket";
+
+    std::atomic<int> server_stopped{-1};
+    std::atomic<int> client_stopped{-1};
+    std::thread server_stop([&] {
+        const int stopped = server_view.stop() == Result::SUCCESS ? 1 : 0;
+        server_stopped.store(stopped, std::memory_order_release);
+    });
+    std::thread client_stop([&] {
+        const int stopped = client_view.stop() == Result::SUCCESS ? 1 : 0;
+        client_stopped.store(stopped, std::memory_order_release);
+    });
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    gate.release();
+    server_stop.join();
+    client_stop.join();
+    EXPECT_EQ(server_stopped.load(std::memory_order_acquire), 1);
+    EXPECT_EQ(client_stopped.load(std::memory_order_acquire), 1);
+    EXPECT_FALSE(server_view.is_running());
+    EXPECT_FALSE(client_view.is_running());
 }

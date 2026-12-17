@@ -262,6 +262,10 @@ public:
         while (role.inflight > 0) {
             idle_.wait(mutex_);
         }
+        // ThreadX notify_all is one event flag, and the first waiter clears it.
+        // This stop can consume that wakeup while the other role is still blocked
+        // with inflight == 0, so pass the wakeup on before returning.
+        idle_.notify_all();
         --users_;
         stop_socket = users_ == 0;
         if (stop_socket) {
