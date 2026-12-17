@@ -1212,13 +1212,25 @@ class EventPublisherImpl : public transport::ITransportListener {
         }
     }
 
-    /** @implements REQ_MSG_123, REQ_MSG_123_E01, REQ_MSG_124, REQ_MSG_124_E01 */
+    /**
+     * @implements REQ_MSG_123, REQ_MSG_123_E01, REQ_MSG_124, REQ_MSG_124_E01
+     * @implements REQ_MSG_032, REQ_MSG_032_E02, REQ_MSG_033
+     */
     void handle_field_request(const MessagePtr& message, const transport::Endpoint& sender)
     {
         if (!message || message->get_service_id() != service_id_) {
             return;
         }
         if (message->get_message_type() != MessageType::REQUEST) {
+            return;
+        }
+
+        // Protocol version is the first request check, before method lookup and
+        // the setter callback. A mismatched REQUEST is not applied to the field.
+        // Request-no-return already returned above, with no reply.
+        if (message->get_protocol_version() != SOMEIP_PROTOCOL_VERSION) {
+            send_field_result(message, sender, MessageType::ERROR,
+                              ReturnCode::E_WRONG_PROTOCOL_VERSION, {}, false);
             return;
         }
 

@@ -548,7 +548,7 @@ Protocol Version Parsing
    **Error Handling**: See REQ_MSG_033 for when return code 0x07 is sent.
    Request-no-return and SD messages are discarded with no response.
 
-   **Code Location**: ``src/rpc/rpc_server.cpp``, ``src/sd/sd_client.cpp``, ``src/sd/sd_server.cpp``
+   **Code Location**: ``src/rpc/rpc_server.cpp``, ``src/events/event_publisher.cpp``, ``src/sd/sd_client.cpp``, ``src/sd/sd_server.cpp``
 
 .. requirement:: Error - Return Wrong Protocol Version Code
    :id: REQ_MSG_033
@@ -576,7 +576,7 @@ Protocol Version Parsing
    the request's service, method, client, session, and interface version.
    The error's protocol version is 0x01.
 
-   **Code Location**: ``src/rpc/rpc_server.cpp``
+   **Code Location**: ``src/rpc/rpc_server.cpp``, ``src/events/event_publisher.cpp``
 
 .. requirement:: Error - Retain Unknown Protocol Version
    :id: REQ_MSG_032_E01
@@ -616,7 +616,7 @@ Protocol Version Parsing
    **Error Handling**: Do not run the method handler. Send 0x07 only for
    a request that is not request-no-return (REQ_MSG_033).
 
-   **Code Location**: ``src/rpc/rpc_server.cpp``, ``src/sd/sd_client.cpp``, ``src/sd/sd_server.cpp``
+   **Code Location**: ``src/rpc/rpc_server.cpp``, ``src/events/event_publisher.cpp``, ``src/sd/sd_client.cpp``, ``src/sd/sd_server.cpp``
 
 Interface Version Parsing
 =========================
