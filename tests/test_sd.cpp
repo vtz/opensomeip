@@ -7468,10 +7468,20 @@ TEST_F(SdIntegrationTest, SharedSocketConcurrentStopDuringDelivery) {
         const int stopped = client_view.stop() == Result::SUCCESS ? 1 : 0;
         client_stopped.store(stopped, std::memory_order_release);
     });
-    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    // stop() clears is_running() before it waits out an in-flight listener.
+    // Both flags false, with the gate still closed, means both stops are in
+    // that wait. Release and join before a fatal check so a timeout cannot
+    // leave the listener blocked.
+    const auto stop_deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+    while ((server_view.is_running() || client_view.is_running()) &&
+           std::chrono::steady_clock::now() < stop_deadline) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+    const bool both_waiting = !server_view.is_running() && !client_view.is_running();
     gate.release();
     server_stop.join();
     client_stop.join();
+    ASSERT_TRUE(both_waiting) << "both stops did not reach the in-flight wait";
     EXPECT_EQ(server_stopped.load(std::memory_order_acquire), 1);
     EXPECT_EQ(client_stopped.load(std::memory_order_acquire), 1);
     EXPECT_FALSE(server_view.is_running());
