@@ -23,7 +23,7 @@
  * compiler finds the right implementation.
  */
 
-#include "thread_impl.h"
+#include "thread_impl.h"  // IWYU pragma: export
 
 namespace someip::platform {
 
