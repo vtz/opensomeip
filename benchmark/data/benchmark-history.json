@@ -643,5 +643,134 @@
       "total_bytes": 575128
     },
     "timestamp": "2026-12-11T17:21:39Z"
+  },
+  {
+    "schema": 1,
+    "git_sha": "ef725e148455e6fed1e85fbcfcc711e52872bb09",
+    "build_type": "RELEASE",
+    "static_alloc": false,
+    "compiler": "gcc 15.2.0",
+    "os": "Linux 7.0.0-1020-azure x86_64",
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "cases": [
+      {
+        "name": "serialize",
+        "payload_bytes": 0,
+        "samples": 7717885,
+        "errors": 0,
+        "duration_ns": 1000000093,
+        "ops_per_sec": 7717884,
+        "bytes_per_sec": 0,
+        "latency_ns": {
+          "p50": 80,
+          "p99": 81,
+          "max": 50386
+        }
+      },
+      {
+        "name": "serialize",
+        "payload_bytes": 64,
+        "samples": 7238162,
+        "errors": 0,
+        "duration_ns": 1000000146,
+        "ops_per_sec": 7238160,
+        "bytes_per_sec": 463242300,
+        "latency_ns": {
+          "p50": 80,
+          "p99": 100,
+          "max": 321786
+        }
+      },
+      {
+        "name": "serialize",
+        "payload_bytes": 1400,
+        "samples": 5272738,
+        "errors": 0,
+        "duration_ns": 1000000042,
+        "ops_per_sec": 5272737,
+        "bytes_per_sec": 7381832889,
+        "latency_ns": {
+          "p50": 120,
+          "p99": 150,
+          "max": 57285
+        }
+      },
+      {
+        "name": "udp_rpc",
+        "payload_bytes": 64,
+        "samples": 933,
+        "errors": 0,
+        "duration_ns": 1000225451,
+        "ops_per_sec": 932,
+        "bytes_per_sec": 59698,
+        "latency_ns": {
+          "p50": 1067631,
+          "p99": 1217545,
+          "max": 1327178
+        }
+      },
+      {
+        "name": "udp_rpc",
+        "payload_bytes": 1400,
+        "samples": 937,
+        "errors": 0,
+        "duration_ns": 1000202517,
+        "ops_per_sec": 936,
+        "bytes_per_sec": 1311534,
+        "latency_ns": {
+          "p50": 1067441,
+          "p99": 1077346,
+          "max": 1209062
+        }
+      },
+      {
+        "name": "udp_notify",
+        "payload_bytes": 64,
+        "samples": 83944,
+        "errors": 0,
+        "duration_ns": 1000001427,
+        "ops_per_sec": 83943,
+        "bytes_per_sec": 5372408,
+        "latency_ns": {
+          "p50": 11317,
+          "p99": 18247,
+          "max": 583790
+        }
+      },
+      {
+        "name": "udp_notify",
+        "payload_bytes": 1400,
+        "samples": 84089,
+        "errors": 0,
+        "duration_ns": 1000009624,
+        "ops_per_sec": 84088,
+        "bytes_per_sec": 117723467,
+        "latency_ns": {
+          "p50": 11166,
+          "p99": 18267,
+          "max": 2155162
+        }
+      },
+      {
+        "name": "udp_rpc_demux",
+        "payload_bytes": 64,
+        "samples": 935,
+        "errors": 0,
+        "duration_ns": 1000796708,
+        "ops_per_sec": 934,
+        "bytes_per_sec": 59792,
+        "latency_ns": {
+          "p50": 1065819,
+          "p99": 1205978,
+          "max": 1417042
+        }
+      }
+    ],
+    "static_footprint": {
+      "source": "scripts/static_memory_budget.py",
+      "kind": "estimate of reserved static storage, not a measured process size",
+      "total_bytes": 575128
+    },
+    "timestamp": "2026-12-17T07:54:50Z"
   }
 ]
